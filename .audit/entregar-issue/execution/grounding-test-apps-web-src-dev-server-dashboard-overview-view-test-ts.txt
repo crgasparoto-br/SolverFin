@@ -1,8 +1,6 @@
-HEAD: 6b571c87e0dd32965cb2bc06c9c6b429da4e6a3d
-COMMAND: npm run test
+HEAD: 59a18e079ad964114e43bb160b4c03b2695d4a26
+COMMAND: npm run test --workspace @solverfin/web
 EXIT_CODE: 0
 REACHED: apps/web/src/dev-server/dashboard-overview-view.test.ts
-SOURCE: GitHub Actions CRITICAL validation job 137712943579, Repository CI run 45180442401
-ORIGINAL_OBSERVATION: 2026-11-23T13:09:19.9781689Z [test] dev-server/dashboard-overview-view.test.js
-SOURCE_URL: https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401
-NOTE: This is a derived reachability receipt, not a verbatim GitHub runner log; exact source line and run/job identified above.
+SOURCE: Local execution on material 59a18e07; @solverfin/web 168 compiled test files passed; node_modules from npm ci --ignore-scripts
+ORIGINAL_OBSERVATION: [test] dashboard-overview-view.test.js

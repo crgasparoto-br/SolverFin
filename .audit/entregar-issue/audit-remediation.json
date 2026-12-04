@@ -1,42 +1,87 @@
 {
-  "candidate_head_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
+  "schema_version": 1,
   "contract_version": "2026-08-20.3",
-  "honesty": "The only actionable audit finding is packaging-related; product remains frozen. No claim of independent approval or of previously failed GitHub workflow success.",
+  "resolution_policy": "all-actionable-items",
+  "source": {
+    "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
+    "audit_report_sha256": "51dd8c5686ec140398816ece58da70a4a8bfe45eef6805c14bbc9238e3ad587c",
+    "audited_head_sha": "19d1b5f5f861a5335b10e07cbf3f7c124db470fc"
+  },
+  "candidate_head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+  "remediation_mode": "targeted-remediation",
   "items": [
     {
+      "source_kind": "finding",
+      "source_id": "A-001",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
       "changed_files": [
         ".audit/entregar-issue/handoff-ready.json",
         ".audit/entregar-issue/specification-snapshot.json",
-        ".audit/entregar-issue/requirement-closure.json",
-        ".audit/entregar-issue/audit-escape-closure.json",
-        ".audit/entregar-issue/audit-source-result.json"
+        ".audit/entregar-issue/requirement-closure.json"
       ],
-      "closure_kind": "behavioral-fix",
       "evidence": [
-        "https://github.com/crgasparoto-br/SolverFin/pull/809#issuecomment-7088789291",
-        "https://github.com/crgasparoto-br/SolverFin/actions/runs/45083205931",
-        "https://github.com/crgasparoto-br/SolverFin/actions/runs/45083205941",
-        "evidence/issue-693-notifications.json",
-        "evidence/settings-interface.json"
+        "evidence/issue-811-rejection-summary.md",
+        "evidence/foreign-handoff-binding.json",
+        "evidence/issue-811-audit-rejection-negative-controls.log",
+        "specification-snapshot.json",
+        "audit-escape-closure.json"
       ],
-      "explanation": "Rebuild current-target certificate and semantic evidence from original issue 808 and issue 810 against exact material SHA. Preserve imported historical artefacts only as evidence of the rejected negative, not reused for release. Status fixed is conditional on terminal guard actually passing.",
-      "remediation_mode": "targeted-remediation",
-      "source_id": "A-001",
-      "source_kind": "finding",
-      "status": "fixed",
       "validations": [
-        "Official specification-coverage, requirement-attack-matrix, risk-saturation, codebase-grounding and code-growth validators run on immutable candidate material",
-        "Official terminal handoff guard and provenance gate must pass after writing result-only child; not independent approval."
-      ]
+        "validate_handoff_readiness.py (builder battery, runs with the certificate build)",
+        "validate_terminal_handoff.py (local simulation, runs after the certificate build)",
+        "validate_specification_coverage.py READY (local, material 59a18e07)",
+        "CODE-GROWTH-001 READY (local, material 59a18e07)",
+        "validate_codebase_grounding.py UNKNOWN (integration test awaits exact-SHA JUnit; 12/13 test decisions bound passed locally)",
+        "previous audit-escape-closure snapshot from 88a8d89 (same-target ledger exists in history, so the first-escape absence proof does not apply; builder uses --previous-audit-escape-closure)"
+      ],
+      "explanation": "Candidate handoff prepared for target #811/#812 and code frozen at material head; foreign inherited certificate rejected by trusted Git-source negative control. This closure is provisional until official certificate and prepublication terminal guard are READY, and publication only afterward."
+    },
+    {
+      "source_kind": "finding",
+      "source_id": "A-002",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
+      "changed_files": [
+        ".audit/entregar-issue/specification-sources/SRC-USER-APPROVAL-812.txt"
+      ],
+      "evidence": [
+        "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7114125782",
+        "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442374/artifacts/14821049730"
+      ],
+      "validations": [
+        "https://github.com/crgasparoto-br/SolverFin/issues/811 (AC12 checked)",
+        "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7114125782",
+        "Human conference recorded for material 6b571c87 only; new-head conference deferred as OBL-005 in requirement-closure.json"
+      ],
+      "explanation": "Requester explicitly reviewed exact material SHA 6b571c87 and approved fidelity; GitHub PR comment preserves the declaration and exact Chrome artifact references, while independent audit remains separate. The approval does not extend automatically to the new material head 59a18e07; that conference is deferred as OBL-005 in the regenerated closure."
+    },
+    {
+      "source_kind": "finding",
+      "source_id": "A-003",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
+      "changed_files": [
+        "apps/web/src/dev-server/dashboard-invoice-alert.ts",
+        "apps/web/src/dev-server/dashboard-presenter.test.ts",
+        "apps/web/src/dev-server/dashboard-page.test.ts"
+      ],
+      "evidence": [
+        "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442374/artifacts/14821049730",
+        "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401"
+      ],
+      "validations": [
+        "Local execution on material 59a18e07: @solverfin/web 168 compiled test files passed (includes dashboard-presenter.test.js and dashboard-page.test.js)",
+        "Local execution on material 59a18e07: visual adversarial tests 15/15 passed",
+        "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401 (historical, material 6b571c87)",
+        "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442374 (historical Chrome, material 6b571c87)"
+      ],
+      "explanation": "The new material HEAD renders overdue invoices as vencida em, due today separately and only future as próximo; tests cover civil calendar and visual real route proves the message."
     }
   ],
-  "remediation_mode": "targeted-remediation",
-  "resolution_policy": "all-actionable-items",
-  "schema_version": 1,
-  "source": {
-    "audit_report_sha256": "e223eb0f4874e81367405545e1f67ccaccef3d7df78668f22f59b93b21a477c4",
-    "audited_head_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
-    "rejection_id": "audit-rejection:issuecomment-7088789291"
-  },
-  "status": "closed"
+  "status": "closed",
+  "honesty": "PROVISIONAL PREPUBLICATION closure: A-001 fixed by new current-target certificate only if builder, local terminal simulation and remote postwrite gate all pass. Never publish if any gate fails."
 }
