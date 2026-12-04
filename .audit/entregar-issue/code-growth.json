@@ -2,7 +2,7 @@
   "schema_version": 1,
   "control_id": "CODE-GROWTH-001",
   "status": "passed",
-  "subject_sha": "6b571c87e0dd32965cb2bc06c9c6b429da4e6a3d",
+  "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
   "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
   "comparison_base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
   "policy": {
@@ -19,101 +19,54 @@
   },
   "files": [
     {
-      "path": "apps/api/src/dashboard-overview-handler.ts",
+      "path": "apps/web/src/dev-server/notifications-page.ts",
+      "lines_before": 297,
+      "lines_after": 386
+    },
+    {
+      "path": "apps/web/src/dev-server/settings-page-css.ts",
+      "lines_before": 91,
+      "lines_after": 122
+    },
+    {
+      "path": "apps/web/src/dev-server/settings-page.ts",
+      "lines_before": 776,
+      "lines_after": 794
+    },
+    {
+      "path": "apps/web/src/dev-server/settings-rules-ui.ts",
       "lines_before": null,
-      "lines_after": 24
+      "lines_after": 81
     },
     {
-      "path": "apps/api/src/repositories/dashboard-overview.ts",
+      "path": "scripts/statement-visual/issue-693-notifications-behavior-evidence.mjs",
+      "lines_before": 67,
+      "lines_after": 111
+    },
+    {
+      "path": "scripts/statement-visual/issue-693-notifications.mjs",
+      "lines_before": 184,
+      "lines_after": 385
+    },
+    {
+      "path": "scripts/statement-visual/notification-populated-chrome.mjs",
       "lines_before": null,
-      "lines_after": 406,
-      "justification": "Consulta consolidada de contas, despesas planejadas, faturas e cartões segregados por perfil e moeda; mantém o cálculo financeiro na API e contém agregados coerentes com os testes integrados, sem duplicá-los no frontend."
+      "lines_after": 207
     },
     {
-      "path": "apps/api/src/router.ts",
-      "lines_before": 1143,
-      "lines_after": 1145
-    },
-    {
-      "path": "apps/web/src/dev-server.ts",
-      "lines_before": 407,
-      "lines_after": 407
-    },
-    {
-      "path": "apps/web/src/dev-server/dashboard-cashflow-chart.ts",
+      "path": "scripts/statement-visual/notification-populated-fixtures.mjs",
       "lines_before": null,
-      "lines_after": 37
+      "lines_after": 188
     },
     {
-      "path": "apps/web/src/dev-server/dashboard-cashflow-presenter.ts",
+      "path": "scripts/statement-visual/settings-interface-adversarial.mjs",
+      "lines_before": 633,
+      "lines_after": 652
+    },
+    {
+      "path": "scripts/statement-visual/settings-rule-progressive.mjs",
       "lines_before": null,
-      "lines_after": 48
-    },
-    {
-      "path": "apps/web/src/dev-server/dashboard-invoice-alert.ts",
-      "lines_before": null,
-      "lines_after": 34
-    },
-    {
-      "path": "apps/web/src/dev-server/dashboard-kpi-view.ts",
-      "lines_before": null,
-      "lines_after": 259
-    },
-    {
-      "path": "apps/web/src/dev-server/dashboard-overview-view.ts",
-      "lines_before": null,
-      "lines_after": 356,
-      "justification": "Composição SSR dos widgets do cockpit aprovado #811 com estados e links operacionais, separada do presenter e dos cálculos de domínio; 356 linhas de renderização e acessibilidade sem nova fonte financeira."
-    },
-    {
-      "path": "apps/web/src/dev-server/dashboard-page.ts",
-      "lines_before": 484,
-      "lines_after": 458
-    },
-    {
-      "path": "apps/web/src/dev-server/dashboard-presenter.ts",
-      "lines_before": 521,
-      "lines_after": 513
-    },
-    {
-      "path": "apps/web/src/dev-server/dashboard-styles.ts",
-      "lines_before": 125,
-      "lines_after": 354
-    },
-    {
-      "path": "apps/web/src/dev-server/transactions-page-v2.ts",
-      "lines_before": 1069,
-      "lines_after": 1063
-    },
-    {
-      "path": "packages/shared/src/financial-calendar.ts",
-      "lines_before": null,
-      "lines_after": 11
-    },
-    {
-      "path": "packages/shared/src/index.ts",
-      "lines_before": 6,
-      "lines_after": 7
-    },
-    {
-      "path": "scripts/statement-visual/dashboard-724-behavior-evidence.mjs",
-      "lines_before": 142,
-      "lines_after": 157
-    },
-    {
-      "path": "scripts/statement-visual/issue-606-core-pages-execution.mjs",
-      "lines_before": 380,
-      "lines_after": 384
-    },
-    {
-      "path": "scripts/statement-visual/issue-724-dashboard-inspect.mjs",
-      "lines_before": null,
-      "lines_after": 196
-    },
-    {
-      "path": "scripts/statement-visual/issue-724-dashboard-scenarios.mjs",
-      "lines_before": 422,
-      "lines_after": 486
+      "lines_after": 87
     }
   ],
   "blocking_files": []

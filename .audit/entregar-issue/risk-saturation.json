@@ -1,224 +1,219 @@
 {
-  "schema_version": 1,
-  "head_sha": "6b571c87e0dd32965cb2bc06c9c6b429da4e6a3d",
   "families": [
     {
+      "applicable": true,
+      "control_ids": [
+        "NEG-001-01",
+        "NEG-008-01",
+        "NEG-026-01",
+        "NEG-027-01",
+        "NEG-030-01",
+        "NEG-037-01",
+        "NEG-048-01",
+        "NEG-056-01"
+      ],
+      "dimensions": [
+        {
+          "applicable": true,
+          "control_ids": [
+            "NEG-001-01",
+            "NEG-008-01",
+            "NEG-026-01",
+            "NEG-027-01",
+            "NEG-030-01",
+            "NEG-037-01",
+            "NEG-048-01",
+            "NEG-056-01"
+          ],
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-056. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "server-profile-check"
+        }
+      ],
       "family": "authorization",
-      "applicable": true,
-      "reason": "Exact material SHA 6b571c87 validated by Repository CI 45180442401 and focused tests; negative controls in requirement-attack-matrix.json for family authorization.",
-      "control_ids": [
-        "NEG-811-04-01",
-        "NEG-811-14-02"
-      ],
-      "dimensions": [
-        {
-          "surface": "authorized-session-read",
-          "reason": "Verified by controls ['NEG-811-04-01', 'NEG-811-14-02'] in exact-SHA matrix; CI run 45180442401 success.",
-          "control_ids": [
-            "NEG-811-04-01",
-            "NEG-811-14-02"
-          ],
-          "status": "passed"
-        }
-      ],
+      "reason": "Matrix risk family authorization is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
+      "applicable": false,
+      "control_ids": [],
+      "dimensions": [],
       "family": "tenant-isolation",
-      "applicable": true,
-      "reason": "Exact material SHA 6b571c87 validated by Repository CI 45180442401 and focused tests; negative controls in requirement-attack-matrix.json for family tenant-isolation.",
-      "control_ids": [
-        "NEG-811-08-01",
-        "NEG-811-14-01"
-      ],
-      "dimensions": [
-        {
-          "surface": "tenant-scope-isolation",
-          "reason": "Verified by controls ['NEG-811-08-01', 'NEG-811-14-01'] in exact-SHA matrix; CI run 45180442401 success.",
-          "control_ids": [
-            "NEG-811-08-01",
-            "NEG-811-14-01"
-          ],
-          "status": "passed"
-        }
-      ],
-      "status": "passed"
+      "reason": "No current contract or diff signal requires this family.",
+      "status": "not-applicable"
     },
     {
+      "applicable": false,
+      "control_ids": [],
+      "dimensions": [],
       "family": "public-boundary",
-      "applicable": false,
       "reason": "No current contract or diff signal requires this family.",
-      "control_ids": [],
-      "dimensions": [],
       "status": "not-applicable"
     },
     {
+      "applicable": true,
+      "control_ids": [
+        "NEG-008-02",
+        "NEG-015-01",
+        "NEG-052-01"
+      ],
+      "dimensions": [
+        {
+          "applicable": true,
+          "control_ids": [
+            "NEG-008-02",
+            "NEG-015-01",
+            "NEG-052-01"
+          ],
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-052. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "notification-origin-check"
+        }
+      ],
       "family": "reference-liveness",
-      "applicable": true,
-      "reason": "Exact material SHA 6b571c87 validated by Repository CI 45180442401 and focused tests; negative controls in requirement-attack-matrix.json for family reference-liveness.",
-      "control_ids": [
-        "NEG-811-04-02",
-        "NEG-811-16-03-SUBJECT",
-        "NEG-811-05-02-HUMAN"
-      ],
-      "dimensions": [
-        {
-          "surface": "exact-head-evidence",
-          "reason": "Verified by controls ['NEG-811-04-02'] in exact-SHA matrix; CI run 45180442401 success.",
-          "control_ids": [
-            "NEG-811-04-02"
-          ],
-          "status": "passed"
-        },
-        {
-          "surface": "handoff-provenance",
-          "reason": "Enforce exact issue/PR/base target binding for the inherited certificate before constructing a new result-only child. Evidence: evidence/foreign-handoff-binding.json",
-          "control_ids": [
-            "NEG-811-16-03-SUBJECT"
-          ],
-          "status": "passed"
-        },
-        {
-          "surface": "approval-provenance",
-          "reason": "Reject attempts to treat image fixtures alone as a user approval by removing the direct user-decision source from canonical closure. Evidence: evidence/issue-811-audit-rejection-negative-controls.log",
-          "control_ids": [
-            "NEG-811-05-02-HUMAN"
-          ],
-          "status": "passed"
-        }
-      ],
+      "reason": "Matrix risk family reference-liveness is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
+      "applicable": true,
+      "control_ids": [
+        "NEG-010-01",
+        "NEG-016-02",
+        "NEG-027-02"
+      ],
+      "dimensions": [
+        {
+          "applicable": true,
+          "control_ids": [
+            "NEG-010-01",
+            "NEG-016-02",
+            "NEG-027-02"
+          ],
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-027. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "view-state-after-error"
+        }
+      ],
       "family": "temporal-consistency",
-      "applicable": true,
-      "reason": "Exact material SHA 6b571c87 validated by Repository CI 45180442401 and focused tests; negative controls in requirement-attack-matrix.json for family temporal-consistency.",
-      "control_ids": [
-        "NEG-811-02-01",
-        "NEG-811-04-03",
-        "NEG-811-13-01",
-        "NEG-811-06-02-DUE"
-      ],
-      "dimensions": [
-        {
-          "surface": "date-boundary",
-          "reason": "Verified by controls ['NEG-811-04-03', 'NEG-811-13-01'] in exact-SHA matrix; CI run 45180442401 success.",
-          "control_ids": [
-            "NEG-811-04-03",
-            "NEG-811-13-01"
-          ],
-          "status": "passed"
-        },
-        {
-          "surface": "reporting-availability-window",
-          "reason": "Verified by controls ['NEG-811-02-01'] in exact-SHA matrix; CI run 45180442401 success.",
-          "control_ids": [
-            "NEG-811-02-01"
-          ],
-          "status": "passed"
-        },
-        {
-          "surface": "invoice-due-semantics",
-          "reason": "Exercise overdue-only, overdue-and-future, due today and timezone-boundary test cases in presenter after introducing the new due-date helper. Evidence: apps/web/src/dev-server/dashboard-presenter.test.ts",
-          "control_ids": [
-            "NEG-811-06-02-DUE"
-          ],
-          "status": "passed"
-        }
-      ],
+      "reason": "Matrix risk family temporal-consistency is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
+      "applicable": false,
+      "control_ids": [],
+      "dimensions": [],
       "family": "temporal-destination",
-      "applicable": true,
-      "reason": "Exact material SHA 6b571c87 validated by Repository CI 45180442401 and focused tests; negative controls in requirement-attack-matrix.json for family temporal-destination.",
-      "control_ids": [
-        "NEG-811-02-02",
-        "NEG-811-13-02"
-      ],
-      "dimensions": [
-        {
-          "surface": "due-date-target",
-          "reason": "Verified by controls ['NEG-811-02-02', 'NEG-811-13-02'] in exact-SHA matrix; CI run 45180442401 success.",
-          "control_ids": [
-            "NEG-811-02-02",
-            "NEG-811-13-02"
-          ],
-          "status": "passed"
-        }
-      ],
-      "status": "passed"
+      "reason": "No current contract or diff signal requires this family.",
+      "status": "not-applicable"
     },
     {
+      "applicable": false,
+      "control_ids": [],
+      "dimensions": [],
       "family": "concurrency-atomicity",
-      "applicable": false,
       "reason": "No current contract or diff signal requires this family.",
-      "control_ids": [],
-      "dimensions": [],
       "status": "not-applicable"
     },
     {
-      "family": "idempotency",
       "applicable": true,
-      "reason": "Exact material SHA 6b571c87 validated by Repository CI 45180442401 and focused tests; negative controls in requirement-attack-matrix.json for family idempotency.",
       "control_ids": [
-        "NEG-811-15-01"
+        "NEG-006-01"
       ],
       "dimensions": [
         {
-          "surface": "duplicate-processing",
-          "reason": "Verified by controls ['NEG-811-15-01'] in exact-SHA matrix; CI run 45180442401 success.",
+          "applicable": true,
           "control_ids": [
-            "NEG-811-15-01"
+            "NEG-006-01"
           ],
-          "status": "passed"
+          "reason": "Retry, callback duplication, replay or reprocessing can execute the same logical operation more than once. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "duplicate-processing"
         }
       ],
+      "family": "idempotency",
+      "reason": "Matrix risk family idempotency is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
-      "family": "rollback",
-      "applicable": false,
-      "reason": "No current contract or diff signal requires this family.",
-      "control_ids": [],
-      "dimensions": [],
-      "status": "not-applicable"
-    },
-    {
-      "family": "historical-immutability",
-      "applicable": false,
-      "reason": "No current contract or diff signal requires this family.",
-      "control_ids": [],
-      "dimensions": [],
-      "status": "not-applicable"
-    },
-    {
-      "family": "structural-contract",
-      "applicable": false,
-      "reason": "No current contract or diff signal requires this family.",
-      "control_ids": [],
-      "dimensions": [],
-      "status": "not-applicable"
-    },
-    {
-      "family": "documentation",
       "applicable": true,
-      "reason": "Exact material SHA 6b571c87 validated by Repository CI 45180442401 and focused tests; negative controls in requirement-attack-matrix.json for family documentation.",
       "control_ids": [
-        "NEG-811-16-01"
+        "NEG-016-01",
+        "NEG-026-02"
       ],
       "dimensions": [
         {
-          "surface": "documentation-consistency",
-          "reason": "Verified by controls ['NEG-811-16-01'] in exact-SHA matrix; CI run 45180442401 success.",
+          "applicable": true,
           "control_ids": [
-            "NEG-811-16-01"
+            "NEG-016-01",
+            "NEG-026-02"
           ],
-          "status": "passed"
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-026. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "preferences-put-rollback"
         }
       ],
+      "family": "rollback",
+      "reason": "Matrix risk family rollback is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
+      "status": "passed"
+    },
+    {
+      "applicable": false,
+      "control_ids": [],
+      "dimensions": [],
+      "family": "historical-immutability",
+      "reason": "No current contract or diff signal requires this family.",
+      "status": "not-applicable"
+    },
+    {
+      "applicable": true,
+      "control_ids": [
+        "NEG-005-01",
+        "NEG-036-01",
+        "NEG-037-02"
+      ],
+      "dimensions": [
+        {
+          "applicable": true,
+          "control_ids": [
+            "NEG-005-01",
+            "NEG-036-01",
+            "NEG-037-02"
+          ],
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-037. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "stable-contract-fields"
+        }
+      ],
+      "family": "structural-contract",
+      "reason": "Matrix risk family structural-contract is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
+      "status": "passed"
+    },
+    {
+      "applicable": true,
+      "control_ids": [
+        "NEG-020-01",
+        "NEG-049-01",
+        "NEG-CERT-809-COMPLETE"
+      ],
+      "dimensions": [
+        {
+          "applicable": true,
+          "control_ids": [
+            "NEG-020-01",
+            "NEG-049-01",
+            "NEG-CERT-809-COMPLETE"
+          ],
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-049. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "documented-ssr-contract"
+        }
+      ],
+      "family": "documentation",
+      "reason": "Matrix risk family documentation is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     }
   ],
-  "material_families_missing_controls": []
+  "head_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
+  "material_families_missing_controls": [],
+  "schema_version": 1
 }
