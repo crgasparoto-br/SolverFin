@@ -4,40 +4,12 @@
   "resolution_policy": "all-actionable-items",
   "source": {
     "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
-    "audit_report_sha256": "51dd8c5686ec140398816ece58da70a4a8bfe45eef6805c14bbc9238e3ad587c",
+    "audit_report_sha256": "c0b2b20485f9e03731d609b514857964bbd43ea387b8218a1495b205b147aeda",
     "audited_head_sha": "19d1b5f5f861a5335b10e07cbf3f7c124db470fc"
   },
-  "candidate_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+  "candidate_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
   "remediation_mode": "targeted-remediation",
   "items": [
-    {
-      "source_kind": "finding",
-      "source_id": "A-001",
-      "remediation_mode": "targeted-remediation",
-      "status": "fixed",
-      "closure_kind": "behavioral-fix",
-      "changed_files": [
-        ".audit/entregar-issue/handoff-ready.json",
-        ".audit/entregar-issue/specification-snapshot.json",
-        ".audit/entregar-issue/requirement-closure.json"
-      ],
-      "evidence": [
-        "evidence/issue-811-rejection-summary.md",
-        "evidence/foreign-handoff-binding.json",
-        "evidence/issue-811-audit-rejection-negative-controls.log",
-        "specification-snapshot.json",
-        "audit-escape-closure.json"
-      ],
-      "validations": [
-        "validate_handoff_readiness.py (builder battery, runs with the certificate build)",
-        "validate_terminal_handoff.py (local simulation, runs after the certificate build)",
-        "validate_specification_coverage.py READY (local, material 84bb40b1)",
-        "CODE-GROWTH-001 READY (local, material 84bb40b1)",
-        "validate_codebase_grounding.py UNKNOWN (integration test awaits exact-SHA JUnit; 13/14 test decisions bound passed locally)",
-        "previous audit-escape-closure snapshot from 88a8d89 (same-target ledger exists in history, so the first-escape absence proof does not apply; builder uses --previous-audit-escape-closure)"
-      ],
-      "explanation": "Candidate handoff prepared for target #811/#812 and code frozen at material head; foreign inherited certificate rejected by trusted Git-source negative control. This closure is provisional until official certificate and prepublication terminal guard are READY, and publication only afterward."
-    },
     {
       "source_kind": "finding",
       "source_id": "A-002",
@@ -48,15 +20,18 @@
         ".audit/entregar-issue/specification-sources/SRC-USER-APPROVAL-812.txt"
       ],
       "evidence": [
+        "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7436304786",
+        "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7429320836",
         "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7114125782",
         "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442374/artifacts/14821049730"
       ],
       "validations": [
         "https://github.com/crgasparoto-br/SolverFin/issues/811 (AC12 checked)",
-        "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7114125782",
-        "Human conference recorded for material 6b571c87 only; new-head conference deferred as OBL-005 in requirement-closure.json"
+        "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7436304786",
+        "Human conference recorded for material 84bb40b1 (05/12/2026 10:13:54 UTC); previous conferences for 59a18e07 (7429320836) and 6b571c87 (7114125782) preserved; re-homologation for the new material 3cf88754 is pending (OBL-005 does not extend automatically)"
       ],
-      "explanation": "Requester explicitly reviewed exact material SHA 6b571c87 and approved fidelity; GitHub PR comment preserves the declaration and exact Chrome artifact references, while independent audit remains separate. The approval does not extend automatically to the new material head 84bb40b1; that conference is deferred as OBL-005 in the regenerated closure."
+      "explanation": "Requester explicitly reviewed exact material SHA 84bb40b1 and approved fidelity; GitHub PR comment preserves the declaration and exact Chrome artifact references, while independent audit remains separate. The approval does not extend automatically to the new material head 3cf88754; that conference is pending as OBL-005 in the regenerated closure.",
+      "source_rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c"
     },
     {
       "source_kind": "finding",
@@ -74,14 +49,94 @@
         "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401"
       ],
       "validations": [
-        "Local execution on material 84bb40b1: @solverfin/web 168 compiled test files passed (includes dashboard-presenter.test.js and dashboard-page.test.js)",
-        "Local execution on material 84bb40b1: visual adversarial tests 15/15 passed",
+        "Local execution on material 3cf88754: @solverfin/web 168 compiled test files passed (includes dashboard-presenter.test.js and dashboard-page.test.js)",
+        "Local execution on material 3cf88754: visual adversarial tests 15/15 passed",
         "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401 (historical, material 6b571c87)",
         "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442374 (historical Chrome, material 6b571c87)"
       ],
-      "explanation": "The new material HEAD renders overdue invoices as vencida em, due today separately and only future as próximo; tests cover civil calendar and visual real route proves the message."
+      "explanation": "The new material HEAD renders overdue invoices as vencida em, due today separately and only future as próximo; tests cover civil calendar and visual real route proves the message.",
+      "source_rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c"
+    },
+    {
+      "source_kind": "finding",
+      "source_id": "A-006",
+      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
+      "changed_files": [
+        "apps/api/src/card-currency-contract.ts",
+        "apps/api/src/card-currency-contract.test.ts",
+        "apps/api/src/repositories/dashboard-overview.test.ts",
+        "docs/API_DASHBOARD_OVERVIEW.md",
+        "docs/CARDS.md",
+        "docs/DASHBOARD.md"
+      ],
+      "evidence": [
+        "Material 3cf88754 (published commit 3cf887541b7fb8e16f788feca46cf448cf64d29c, parent f8110bef)",
+        "apps/api/src/card-currency-contract.ts (canonical ISO_4217_CURRENCY_CODES, 162 codes from Intl.supportedValuesOf(\"currency\"))",
+        "card-currency-contract.test.ts + dashboard-overview.test.ts (10/10 tests pass locally, including BRL/USD/EUR positive and ZZZ/XXX/short/absent negatives)"
+      ],
+      "validations": [
+        "Local execution on material 3cf88754: card-currency-contract.test.js + dashboard-overview.test.js 10/10 passed",
+        "CI CRITICAL validation run 47512656211 success on exact head 3cf88754 (PostgreSQL 16)",
+        "CI Chrome visual validation run 47512656247 success on exact head 3cf88754"
+      ],
+      "explanation": "normalizeRequiredCardCurrency now rejects non-ISO-4217 codes with CARD_CURRENCY_INVALID/400 (ZZZ/XXX rejected; BRL/USD/EUR/JPY accepted); docs corrected so invalid currency maps to 400 and only absence maps to 409; the currency-change lock tolerates an invalid current currency so a card recorded with ZZZ can still be corrected (the new currency is strictly validated)."
     }
   ],
-  "status": "closed",
-  "honesty": "PROVISIONAL PREPUBLICATION closure: A-001 fixed by new current-target certificate only if builder, local terminal simulation and remote postwrite gate all pass. Never publish if any gate fails."
+  "status": "open",
+  "honesty": "OPEN ledger: A-001 is NOT fixed (no #811 certificate exists); A-005 and A-007 are open; A-006 is fixed in material 3cf88754; A-002/A-003 remain fixed for the 23/11 rejection. The top-level status is 'open' because the schema's 'closed' value would falsely assert closure. No certificate may be built from this ledger until the open findings are resolved and an independent audit returns APROVADA.",
+  "open_findings": [
+    {
+      "source_id": "A-001",
+      "source_kind": "finding",
+      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "first_rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
+      "status": "open",
+      "reason": "No genuine #811 certificate exists: handoff-ready.json still carries the #808/PR #809 certificate (material 06903c04). A certificate can only be built after the documentation (OBL-016/AC11) blocker and the grounding binding (A-005) are resolved, followed by an independent audit. Do not close A-001 before the certificate and the terminal replay."
+    },
+    {
+      "source_id": "A-005",
+      "source_kind": "finding",
+      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "status": "open",
+      "reason": "Grounding decision for apps/api/src/dashboard-overview.integration.test.ts remains unknown (awaiting-exact-SHA-JUnit): the CRITICAL job log proves the module executed, but the formal case/command/exit/head binding in the dossier is missing. The authenticated raw log for run 47512656211 is not retrievable from this context; do not invent JUnit."
+    },
+    {
+      "source_id": "A-007",
+      "source_kind": "finding",
+      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "status": "open",
+      "reason": "This reconciliation (part 1) addresses lineage and states. A-007 closes only when the ledger, escape closure and learning closure all represent the current event AND the negative controls are re-run with the canonical inputs with the benign control preserved (part 2)."
+    }
+  ],
+  "subsequent_rejections": [
+    {
+      "rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "verdict": "REPROVADA",
+      "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "published_head_sha": "f8110bef00aa5f3134199ec3bbd7ff53ecd25557",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+      "audit_date": "2026-12-05",
+      "finding_ids": [
+        "A-001",
+        "A-005",
+        "A-006",
+        "A-007"
+      ],
+      "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash."
+    }
+  ],
+  "prior_provisional_closures": [
+    {
+      "source_id": "A-001",
+      "source_rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
+      "prior_status": "fixed",
+      "prior_candidate_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "withdrawn_in": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "reason": "The 05/12/2026 independent audit (f1fe90e5) proved the certificate does not exist (preflight inherited-base-artifact, handoff-not-produced). The provisional closure of A-001 is WITHDRAWN by this reconciliation, not deleted from history: the item is removed from items and recorded as open in open_findings."
+    }
+  ]
 }

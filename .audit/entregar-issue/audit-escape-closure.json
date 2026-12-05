@@ -4,7 +4,7 @@
     "repository": "crgasparoto-br/SolverFin",
     "issue_number": 811,
     "pull_request_number": 812,
-    "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a"
+    "material_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c"
   },
   "escapes": [
     {
@@ -14,7 +14,7 @@
         "head_sha": "19d1b5f5f861a5335b10e07cbf3f7c124db470fc",
         "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
         "finding_id": "A-001",
-        "audit_report_sha256": "51dd8c5686ec140398816ece58da70a4a8bfe45eef6805c14bbc9238e3ad587c"
+        "audit_report_sha256": "c0b2b20485f9e03731d609b514857964bbd43ea387b8218a1495b205b147aeda"
       },
       "plausible_wrong_implementation": "Inherited certificate names issue #806 and PR #807 rather than the target #811/#812.",
       "literal_case": {
@@ -73,7 +73,7 @@
       "required_risk_families": [
         "reference-liveness"
       ],
-      "revalidated_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "revalidated_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "status": "passed"
     },
     {
@@ -83,13 +83,13 @@
         "head_sha": "19d1b5f5f861a5335b10e07cbf3f7c124db470fc",
         "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
         "finding_id": "A-002",
-        "audit_report_sha256": "51dd8c5686ec140398816ece58da70a4a8bfe45eef6805c14bbc9238e3ad587c"
+        "audit_report_sha256": "c0b2b20485f9e03731d609b514857964bbd43ea387b8218a1495b205b147aeda"
       },
       "plausible_wrong_implementation": "Source-bound specification validator rejects a closure missing the independently supplied user approval.",
       "literal_case": {
         "procedure": "Reject attempts to treat image fixtures alone as a user approval by removing the direct user-decision source from canonical closure.",
         "status": "passed",
-        "observed": "Two actual negative mutations removed SRC-USER-APPROVAL-812 and SRC-ISSUE-811; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 84bb40b1.",
+        "observed": "Two actual negative mutations removed SRC-USER-APPROVAL-812 and SRC-ISSUE-811; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 3cf88754. Negative mutations were executed on material 84bb40b1 and are re-run in the part-2 cycle; the mechanism is head-independent (source-bound validation).",
         "evidence": "evidence/issue-811-audit-rejection-negative-controls.log"
       },
       "sibling_cases": [
@@ -142,7 +142,7 @@
       "required_risk_families": [
         "reference-liveness"
       ],
-      "revalidated_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "revalidated_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "status": "passed"
     },
     {
@@ -152,13 +152,13 @@
         "head_sha": "19d1b5f5f861a5335b10e07cbf3f7c124db470fc",
         "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
         "finding_id": "A-003",
-        "audit_report_sha256": "51dd8c5686ec140398816ece58da70a4a8bfe45eef6805c14bbc9238e3ad587c"
+        "audit_report_sha256": "c0b2b20485f9e03731d609b514857964bbd43ea387b8218a1495b205b147aeda"
       },
       "plausible_wrong_implementation": "A past invoice must never be captioned as the next upcoming due, including sole overdue invoice and Sao Paulo civil day boundary.",
       "literal_case": {
         "procedure": "Exercise overdue-only, overdue-and-future, due today and timezone-boundary test cases in presenter after introducing the new due-date helper.",
         "status": "passed",
-        "observed": "Local execution on material 84bb40b1: @solverfin/web 168 compiled test files passed, including dev-server/dashboard-presenter.test.js; historical browser artifact 14821049730 (material 6b571c87) showed overdue invoice as 1 fatura vencida em 10/07/2026; source tests name the three negative date cases.",
+        "observed": "Local execution on material 3cf88754: @solverfin/web 168 compiled test files passed, including dev-server/dashboard-presenter.test.js; historical browser artifact 14821049730 (material 6b571c87) showed overdue invoice as 1 fatura vencida em 10/07/2026; source tests name the three negative date cases.",
         "evidence": "apps/web/src/dev-server/dashboard-presenter.test.ts"
       },
       "sibling_cases": [
@@ -211,8 +211,26 @@
       "required_risk_families": [
         "temporal-consistency"
       ],
-      "revalidated_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "revalidated_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "status": "passed"
+    }
+  ],
+  "subsequent_rejections": [
+    {
+      "rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "verdict": "REPROVADA",
+      "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "published_head_sha": "f8110bef00aa5f3134199ec3bbd7ff53ecd25557",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+      "audit_date": "2026-12-05",
+      "finding_ids": [
+        "A-001",
+        "A-005",
+        "A-006",
+        "A-007"
+      ],
+      "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash."
     }
   ]
 }

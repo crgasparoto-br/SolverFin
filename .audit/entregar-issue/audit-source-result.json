@@ -47,5 +47,24 @@
     }
   ],
   "recommendations": [],
-  "provenance_note": "Faithful structured transcription of the independent auditor GitHub comment 7101592293 (public and immutable conversation audit), preserving IDs and audited SHA. The original comment is authoritative; this JSON is a derived delivery input, not a new independent approval."
+  "provenance_note": "Faithful structured transcription of the independent auditor GitHub comment 7101592293 (public and immutable conversation audit), preserving IDs and audited SHA. The original comment is authoritative; this JSON is a derived delivery input, not a new independent approval.",
+  "subsequent_rejections": [
+    {
+      "rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "verdict": "REPROVADA",
+      "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "published_head_sha": "f8110bef00aa5f3134199ec3bbd7ff53ecd25557",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+      "audit_date": "2026-12-05",
+      "finding_ids": [
+        "A-001",
+        "A-005",
+        "A-006",
+        "A-007"
+      ],
+      "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
+      "reconciliation": "Finding-by-finding reconciliation is recorded in audit-remediation.json (open_findings and items): A-006 was fixed in material 3cf88754; A-001, A-005 and A-007 remain open."
+    }
+  ]
 }

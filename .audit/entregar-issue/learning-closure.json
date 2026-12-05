@@ -9,11 +9,28 @@
       "A-002",
       "A-003"
     ],
-    "audit_report_sha256": "51dd8c5686ec140398816ece58da70a4a8bfe45eef6805c14bbc9238e3ad587c"
+    "audit_report_sha256": "c0b2b20485f9e03731d609b514857964bbd43ea387b8218a1495b205b147aeda"
   },
   "generalized_learning": {
     "promotion_status": "not-required",
     "reason": "This delivery inherited a foreign-target certificate, but the trusted skill already enforces target-binding and an exact-SHA result-only child; the failure was producer execution, not a missing general control. Human acceptance was a missing deliverable now provided by the requester. The overdue invoice label was a product rendering bug corrected in a dedicated helper plus discriminant regressions. No generic Skill change is justified without a separately proven systemic defect."
   },
-  "skill_changes": []
+  "skill_changes": [],
+  "subsequent_events": [
+    {
+      "kind": "independent-rejection",
+      "rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "finding_ids": [
+        "A-001",
+        "A-005",
+        "A-006",
+        "A-007"
+      ],
+      "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "audit_date": "2026-12-05",
+      "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
+      "learning_note": "A-006 (ISO 4217 membership, not just three-letter shape) was a candidate defect fixed in material 3cf88754; A-005 (grounding binding) and A-007 (ledger currency) are process learnings about evidence binding and ledger honesty. No systemic Skill defect is separately proven; the candidate fix and the ledger reconciliation are implementation-level. No promotion is made."
+    }
+  ]
 }

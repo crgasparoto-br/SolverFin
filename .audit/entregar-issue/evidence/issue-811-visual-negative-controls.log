@@ -1,20 +1,20 @@
-HEAD: 59a18e079ad964114e43bb160b4c03b2695d4a26
+HEAD: 3cf887541b7fb8e16f788feca46cf448cf64d29c
 COMMAND: node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs
-✔ Dashboard #724 multi-currency produces evidence only after all three widths pass (4.414876ms)
-✔ Dashboard #724 multi-currency-partial produces evidence only after all three widths pass (0.595582ms)
-✔ Dashboard #724 partial produces evidence only after all three widths pass (0.403555ms)
-✔ Dashboard #724 error produces evidence only after all three widths pass (0.457165ms)
-✔ Dashboard #724 long-content produces evidence only after all three widths pass (0.465868ms)
-✔ Dashboard #724 rejects mobile navigation stretching and a bypassed negative control (2.356311ms)
-✔ Dashboard #724 rejects missing compact-mobile coverage (1.726187ms)
-✔ Dashboard #724 rejects an overwritten SSR and a missing Chrome screenshot (1.413338ms)
-✔ Dashboard #724 rejects a missing keyboard action (1.98842ms)
-✔ Dashboard #724 multi-currency rejects a mobile first-fold regression (3.214758ms)
-✔ Dashboard #724 multi-currency-partial rejects a mobile first-fold regression (1.334981ms)
-✔ Dashboard #724 multi-currency rejects an unfocusable first action (0.625938ms)
-✔ Dashboard #724 multi-currency-partial rejects an unfocusable first action (0.266689ms)
-✔ Dashboard #811 rejects KPI hierarchy regression at 320px (0.780129ms)
-✔ Dashboard #811 rejects KPI hierarchy regression at 1366px (0.341993ms)
+✔ Dashboard #724 multi-currency produces evidence only after all three widths pass (3.418357ms)
+✔ Dashboard #724 multi-currency-partial produces evidence only after all three widths pass (0.389064ms)
+✔ Dashboard #724 partial produces evidence only after all three widths pass (0.27981ms)
+✔ Dashboard #724 error produces evidence only after all three widths pass (0.263295ms)
+✔ Dashboard #724 long-content produces evidence only after all three widths pass (0.270696ms)
+✔ Dashboard #724 rejects mobile navigation stretching and a bypassed negative control (1.718418ms)
+✔ Dashboard #724 rejects missing compact-mobile coverage (4.535283ms)
+✔ Dashboard #724 rejects an overwritten SSR and a missing Chrome screenshot (0.991958ms)
+✔ Dashboard #724 rejects a missing keyboard action (0.52653ms)
+✔ Dashboard #724 multi-currency rejects a mobile first-fold regression (2.928432ms)
+✔ Dashboard #724 multi-currency-partial rejects a mobile first-fold regression (0.788153ms)
+✔ Dashboard #724 multi-currency rejects an unfocusable first action (0.553851ms)
+✔ Dashboard #724 multi-currency-partial rejects an unfocusable first action (0.201683ms)
+✔ Dashboard #811 rejects KPI hierarchy regression at 320px (0.568593ms)
+✔ Dashboard #811 rejects KPI hierarchy regression at 1366px (0.325949ms)
 ℹ tests 15
 ℹ suites 0
 ℹ pass 15
@@ -22,5 +22,5 @@ COMMAND: node --test scripts/statement-visual/dashboard-724-behavior-evidence.te
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 161.277079
+ℹ duration_ms 144.079539
 EXIT_CODE: 0
