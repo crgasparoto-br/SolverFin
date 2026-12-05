@@ -203,16 +203,16 @@
     {
       "family": "documentation",
       "applicable": true,
-      "reason": "Exact material SHA af4730c6 validated locally: Local execution on material af4730c6 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family documentation.",
+      "reason": "Exact material SHA af4730c6 validated locally: Local execution on material af4730c6 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); documentary coverage proved by negative control NEG-811-16-04-DOCS in requirement-attack-matrix.json for family documentation.",
       "control_ids": [
-        "NEG-811-16-01"
+        "NEG-811-16-04-DOCS"
       ],
       "dimensions": [
         {
           "surface": "documentation-consistency",
-          "reason": "Verified by controls ['NEG-811-16-01'] in exact-SHA matrix on material af4730c6; Local execution on material af4730c6 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-16-04-DOCS'] in exact-SHA matrix on material af4730c6; documentary verifier evidence/verify-doc-currency-contract.mjs exit 0, 12/12 claims match code (evidence/issue-811-doc-currency-contract.json, sha256 ef9a41e8...), with discriminating negative exit 2 naming DOC-CARDS-CREATION-MISSING on mutated docs; NEG-811-16-01 remains in the matrix as the legacy screenshot-absence control. Local execution on material af4730c6 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
-            "NEG-811-16-01"
+            "NEG-811-16-04-DOCS"
           ],
           "status": "passed"
         }

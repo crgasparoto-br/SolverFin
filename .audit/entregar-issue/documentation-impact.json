@@ -1,24 +1,321 @@
 {
   "schema_version": 1,
-  "material_head_sha": "4e91bf5c36b76d5ca1e03d74d8c345bce9ce3c7f",
-  "last_scanned_head": "4e91bf5c36b76d5ca1e03d74d8c345bce9ce3c7f",
-  "input_fingerprint": "b12ff8b1e4f566a98de79610e627e7eed476773c4fa785948d5e7e8ed60d2068",
+  "material_head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+  "last_scanned_head": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+  "input_fingerprint": "c0e72141e4c05ad3e1580154766cdadb927e6f90c26fbc6318811257217f0df2",
   "status": "updated",
-  "context": {"repository":"crgasparoto-br/SolverFin","base_branch":"main","work_branch":"issue-662-fix-installment-purchases","pull_request":664,"mode":"internal-verification"},
-  "categories": ["functional", "api", "data", "interface", "tests"],
-  "instructions_consulted": ["AGENTS.md", ".github/copilot-instructions.md"],
-  "canonical_sources": [
-    {"path":"docs/API_CREDIT_CARDS_INVOICES.md","reason":"Invoice summary and edit contract changed.","action":"updated","status":"verificado"},
-    {"path":"docs/API_INSTALLMENTS.md","reason":"Installment linkage and invoice query contract changed.","action":"updated","status":"verificado"},
-    {"path":"docs/CARDS.md","reason":"Purchase input and visible occurrence semantics changed.","action":"updated","status":"verificado"},
-    {"path":"docs/STATUS_MATRIX.md","reason":"Issue capability status changed.","action":"updated","status":"verificado"}
+  "context": {
+    "repository": "crgasparoto-br/SolverFin",
+    "base_branch": "develop",
+    "work_branch": "feat/811-dashboard-financial-cockpit",
+    "pull_request": 812,
+    "mode": "internal-verification"
+  },
+  "categories": [
+    "functional",
+    "api",
+    "data",
+    "interface",
+    "tests"
   ],
-  "discovery": {"root":"repository","mechanism":"rg --files plus targeted rg contract-term delta scan","include":["README.md","docs/**","AGENTS.md",".github/copilot-instructions.md"],"exclude":["node_modules/**",".git/**"],"discovered_paths":["README.md","docs/PRODUCT.md","docs/EVOLUTION_STRATEGY.md","docs/ARCHITECTURE.md","docs/BRAND.md","docs/DESIGN_SYSTEM.md","docs/adr/README.md","docs/API_CREDIT_CARDS_INVOICES.md","docs/API_INSTALLMENTS.md","docs/CARDS.md","docs/STATUS_MATRIX.md"],"declared_paths":["docs/API_CREDIT_CARDS_INVOICES.md","docs/API_INSTALLMENTS.md","docs/CARDS.md","docs/STATUS_MATRIX.md"],"omitted":[{"paths":"other docs/**","reason":"No installment purchase contract or status assertion affected by the delta."}]},
-  "old_contract_terms": ["ambiguous installment value", "mutable installment amount/date", "source purchase as invoice row"],
-  "new_contract_terms": ["valueInterpretation total", "transactionId and invoiceId", "CARD_INSTALLMENT_PURCHASE_STRUCTURE_LOCKED", "Parcela X de Y"],
-  "repository_wide_search": {"head_sha":"4e91bf5c36b76d5ca1e03d74d8c345bce9ce3c7f","mechanism":"targeted rg for old/new contract terms and transitional status language","result":"No unresolved current-contract contradiction."},
-  "classified_occurrences": [],
-  "validations": [{"name":"format-check","status":"passed","evidence":".audit/entregar-issue/attestations/stdout.log"},{"name":"contract-consistency","status":"passed","evidence":"requirement-closure documentation_consistency"}],
+  "instructions_consulted": [
+    "AGENTS.md",
+    ".github/copilot-instructions.md"
+  ],
+  "canonical_sources": [
+    {
+      "path": "docs/CARDS.md",
+      "reason": "Card currency contract corrected (creation 400, purchase 409, invalid 400; ZZZ rejected).",
+      "action": "updated",
+      "status": "verificado"
+    },
+    {
+      "path": "docs/API_CREDIT_CARDS_INVOICES.md",
+      "reason": "Currency mandatory on creation; example includes currency BRL.",
+      "action": "updated",
+      "status": "verificado"
+    },
+    {
+      "path": "docs/API_DASHBOARD_OVERVIEW.md",
+      "reason": "Card eligibility reuses the canonical currency rule; ZZZ excluded from ranking.",
+      "action": "updated",
+      "status": "verificado"
+    },
+    {
+      "path": "docs/DASHBOARD.md",
+      "reason": "Best-card recommendation excludes cards without a valid ISO 4217 currency.",
+      "action": "updated",
+      "status": "verificado"
+    }
+  ],
+  "discovery": {
+    "root": "repository",
+    "mechanism": "git ls-tree --name-only at the frozen material SHA plus targeted git grep contract-term delta scan",
+    "include": [
+      "README.md",
+      "docs/**",
+      "AGENTS.md",
+      ".github/copilot-instructions.md"
+    ],
+    "exclude": [
+      "node_modules/**",
+      ".git/**"
+    ],
+    "discovered_paths": [
+      ".github/copilot-instructions.md",
+      "AGENTS.md",
+      "README.md",
+      "docs/ACCOUNTS_CARDS_UI.md",
+      "docs/ACCOUNT_CARD_DELETION.md",
+      "docs/ACCOUNT_REMUNERATION_CDI.md",
+      "docs/ACCOUNT_REMUNERATION_OPERATION_DIAGNOSTICS.md",
+      "docs/AI_REVIEW_QUEUE.md",
+      "docs/AI_SUGGESTION_PAYLOADS.md",
+      "docs/ANDROID_NOTIFICATION_CAPTURE_SPIKE.md",
+      "docs/API_ACCOUNTS.md",
+      "docs/API_ACCOUNT_REMUNERATION.md",
+      "docs/API_BUDGETS_GOALS_ALERTS.md",
+      "docs/API_CARD_PURCHASE_INVOICE_PERIOD_MOVE.md",
+      "docs/API_CASH_FLOW_PROJECTION.md",
+      "docs/API_CATEGORIES.md",
+      "docs/API_CREDIT_CARDS_INVOICES.md",
+      "docs/API_DASHBOARD_OVERVIEW.md",
+      "docs/API_FINANCIAL_SUMMARY.md",
+      "docs/API_FUTURE_COMMITMENTS.md",
+      "docs/API_INSTALLMENTS.md",
+      "docs/API_PAYABLES_RECEIVABLES.md",
+      "docs/API_RECURRENCES_INSTALLMENTS.md",
+      "docs/API_REPORTS.md",
+      "docs/API_TRANSACTIONS.md",
+      "docs/API_TRANSACTION_BULK_ACTIONS.md",
+      "docs/API_TRANSACTION_GROUP_ACTIONS.md",
+      "docs/APP_SHELL.md",
+      "docs/ARCHITECTURE.md",
+      "docs/ATTACHMENTS.md",
+      "docs/AUDIT.md",
+      "docs/AUTH.md",
+      "docs/AUTOMATION_RULES.md",
+      "docs/BANK_MESSAGE_INBOX.md",
+      "docs/BRAND.md",
+      "docs/CARDS.md",
+      "docs/CI_INDEPENDENT.md",
+      "docs/CONVENTIONS.md",
+      "docs/CREDIT_CARD_GROUPING_MODEL.md",
+      "docs/CURRENCY_CONVERSION.md",
+      "docs/DASHBOARD.md",
+      "docs/DEDUPLICATION.md",
+      "docs/DESIGN_SYSTEM.md",
+      "docs/DETERMINISTIC_DEDUP_RECONCILIATION.md",
+      "docs/DOMAIN_MODEL.md",
+      "docs/ENTRY_FILL_RULES.md",
+      "docs/ENVIRONMENT.md",
+      "docs/EVOLUTION_STRATEGY.md",
+      "docs/FINANCIAL_ASSISTANT.md",
+      "docs/FINANCIAL_CATALOG.md",
+      "docs/FINANCIAL_INSIGHTS.md",
+      "docs/FINANCIAL_NOTIFICATIONS.md",
+      "docs/GOLDEN_STATEMENT.md",
+      "docs/IMPORTS.md",
+      "docs/IMPORT_STATEMENT_VISIBILITY.md",
+      "docs/INSTITUTION_LOGOS_R2.md",
+      "docs/INSTITUTION_LOGO_QUALITY.md",
+      "docs/LEGACY_HTML_POST_PROCESSORS.md",
+      "docs/LOCAL_DEVELOPMENT.md",
+      "docs/MOBILE_PWA_SHARE_TARGET.md",
+      "docs/MULTI_CURRENCY_AGGREGATION.md",
+      "docs/PAYABLES_RECEIVABLES.md",
+      "docs/PAYABLES_RECEIVABLES_TRANSITION.md",
+      "docs/PRIVACY.md",
+      "docs/PRODUCT.md",
+      "docs/README.md",
+      "docs/RECONCILIATION.md",
+      "docs/RECURRENCES_INSTALLMENTS_WEB.md",
+      "docs/REPORTS.md",
+      "docs/RUNBOOK.md",
+      "docs/SCREEN_ARCHETYPES.md",
+      "docs/SOLO_AUDIT_ATTESTATION.md",
+      "docs/STATUS_MATRIX.md",
+      "docs/TENANT.md",
+      "docs/TENANT_AUTHORIZATION.md",
+      "docs/TRANSACTIONS.md",
+      "docs/TRANSACTION_DATES.md",
+      "docs/UI_PRIMITIVES.md",
+      "docs/VISUAL_VALIDATION.md",
+      "docs/WEB_MAINTENANCE_COVERAGE.md",
+      "docs/WHATSAPP_CHANNEL.md",
+      "docs/adr/0001-stack-inicial.md",
+      "docs/adr/0002-mvp-web-runtime-and-session.md",
+      "docs/adr/0003-epic-133-mvp-consolidation.md",
+      "docs/adr/0004-autenticacao-produtiva.md",
+      "docs/adr/0004a-hardening-operacional-cognito.md",
+      "docs/adr/0005-financial-indexes-shared-domain.md",
+      "docs/adr/0006-csv-import-structured-human-review.md",
+      "docs/adr/0007-durable-financial-set-idempotency.md",
+      "docs/adr/0008-ambiguous-installment-submission-recovery.md",
+      "docs/adr/0009-versioned-ai-suggestion-payloads.md",
+      "docs/adr/0010-openai-provider-inicial.md",
+      "docs/adr/0011-read-only-financial-assistant.md",
+      "docs/adr/0012-separate-account-agency-identifiers.md",
+      "docs/adr/0013-multi-currency-financial-aggregation.md",
+      "docs/adr/0014-incremental-component-ui-architecture.md",
+      "docs/adr/0015-safe-monetary-minor-unit-range.md",
+      "docs/adr/0016-actionable-financial-insight-lifecycle.md",
+      "docs/adr/0017-private-operational-attachment-storage.md",
+      "docs/adr/0018-golden-statement-consolidated-by-currency.md",
+      "docs/adr/0019-operator-attested-session-review.md",
+      "docs/adr/README.md",
+      "docs/ai/TROUBLESHOOTING.md",
+      "docs/ai/assistant-and-insights.md",
+      "docs/ai/bank-message-parser.md",
+      "docs/ai/category-learning.md",
+      "docs/ai/extraction-schema.md",
+      "docs/ai/provider-runtime-safety.md",
+      "docs/ai/providers.md",
+      "docs/ai/review-queue.md",
+      "docs/audit/SOLO_ATTESTATION_BOOTSTRAP.md",
+      "docs/audits/ISSUE_479.md",
+      "docs/audits/ISSUE_714_CLOSEOUT_LEDGER.md",
+      "docs/audits/ISSUE_728_PREEDIT_CHROME_BASELINE.md",
+      "docs/finance/daily-availability.md",
+      "docs/frontend-view-model-presenters.md",
+      "docs/instructions/implementation.md",
+      "docs/instructions/issue_revision.md",
+      "docs/integrations/agenda-profissional.md",
+      "docs/integrations/limite-mei.md",
+      "docs/integrations/open-finance.md",
+      "docs/privacy/consent-masking-soft-delete.md",
+      "docs/privacy/data-retention.md",
+      "docs/product/GOLDEN_SCREEN_PHASE2_INVENTORY.md",
+      "docs/product/INTERFACE_INVENTORY.md",
+      "docs/quality/SESSION_REVIEW_BOOTSTRAP.md",
+      "docs/quality/TRUSTED_SESSION_REVIEW_BOOTSTRAP.md",
+      "docs/quality/accessibility-performance.md",
+      "docs/quality/observability-errors.md",
+      "docs/quality/testing-strategy.md",
+      "docs/reports/accountant-csv-export.md"
+    ],
+    "declared_paths": [
+      "docs/API_CREDIT_CARDS_INVOICES.md",
+      "docs/API_DASHBOARD_OVERVIEW.md",
+      "docs/CARDS.md",
+      "docs/DASHBOARD.md"
+    ],
+    "omitted": [
+      {
+        "paths": "other docs/**",
+        "reason": "No card-currency contract assertion affected by the delta."
+      }
+    ]
+  },
+  "old_contract_terms": [
+    "card creation without currency returns HTTP 409",
+    "valid currency = three uppercase letters (^[A-Z]{3}$)",
+    "ZZZ accepted as valid currency for ranking and purchase"
+  ],
+  "new_contract_terms": [
+    "card creation without currency returns HTTP 400 CARD_CURRENCY_REQUIRED",
+    "invalid currency returns HTTP 400 CARD_CURRENCY_INVALID",
+    "purchase on existing card without currency returns HTTP 409 CARD_CURRENCY_REQUIRED",
+    "valid currency = real ISO 4217 code in ISO_4217_CURRENCY_CODES (162 codes)"
+  ],
+  "repository_wide_search": {
+    "head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+    "mechanism": "targeted git grep for old/new contract terms (409, ZZZ, ISO 4217, CARD_CURRENCY_REQUIRED, CARD_CURRENCY_INVALID, 'tres letras', 'moeda válida') across docs/**, apps/**, packages/** at the frozen material SHA",
+    "result": "No unresolved current-contract contradiction."
+  },
+  "classified_occurrences": [
+    {
+      "path": "docs/CARDS.md",
+      "line": 102,
+      "text": "creation absent -> 400 CARD_CURRENCY_REQUIRED; invalid -> 400 CARD_CURRENCY_INVALID; purchase on existing card without currency -> 409",
+      "classification": "current-contract"
+    },
+    {
+      "path": "docs/CARDS.md",
+      "line": 66,
+      "text": "purchase on legacy card without currency rejected with HTTP 409",
+      "classification": "current-contract"
+    },
+    {
+      "path": "docs/API_CREDIT_CARDS_INVOICES.md",
+      "line": 58,
+      "text": "currency mandatory on creation; absent -> 400 CARD_CURRENCY_REQUIRED; nonexistent (ZZZ) -> 400 CARD_CURRENCY_INVALID",
+      "classification": "current-contract"
+    },
+    {
+      "path": "docs/API_DASHBOARD_OVERVIEW.md",
+      "line": 91,
+      "text": "purchase blocked with HTTP 409 CARD_CURRENCY_REQUIRED when currency absent; HTTP 400 CARD_CURRENCY_INVALID when currency is not a real ISO 4217 code",
+      "classification": "current-contract"
+    },
+    {
+      "path": "docs/DASHBOARD.md",
+      "line": 230,
+      "text": "purchase blocked with HTTP 409 when currency absent; informed currency that is not a real ISO 4217 code (ZZZ) rejected with HTTP 400 CARD_CURRENCY_INVALID",
+      "classification": "current-contract"
+    },
+    {
+      "path": "apps/api/src/card-currency-contract.ts",
+      "line": 32,
+      "text": "any three-letter code outside the ISO 4217 list (e.g. ZZZ) is invalid",
+      "classification": "current-contract"
+    },
+    {
+      "path": "apps/web/src/dev-server/budgets-view-model.ts",
+      "line": 341,
+      "text": "(left.currency ?? \"ZZZ\").localeCompare(right.currency ?? \"ZZZ\") — ZZZ only as a sort-key fallback for rows without currency; never a validity claim, never reaches the purchase contract",
+      "classification": "compatibility"
+    },
+    {
+      "path": "docs/CURRENCY_CONVERSION.md",
+      "line": 45,
+      "text": "code normalized to three uppercase letters compatible with ISO 4217 — format step, not a validity claim",
+      "classification": "historical"
+    },
+    {
+      "path": "docs/FINANCIAL_INSIGHTS.md",
+      "line": 86,
+      "text": "ISO 4217 code of three letters — format description of the code shape",
+      "classification": "historical"
+    },
+    {
+      "path": "docs/TRANSACTIONS.md",
+      "line": 44,
+      "text": "three letters normalized in uppercase — renderer format",
+      "classification": "historical"
+    },
+    {
+      "path": "docs/CONVENTIONS.md",
+      "line": 35,
+      "text": "default display currency for financial values is BRL — not a card-currency claim; cards never infer BRL (docs/CARDS.md:104)",
+      "classification": "historical"
+    },
+    {
+      "path": "docs/** (29 lines with HTTP 409)",
+      "line": null,
+      "text": "HTTP 409 occurrences referring to unrelated flows (ACCOUNT_REMUNERATION_MUST_BE_DISABLED, CARD_PURCHASE_INVOICE_LOCKED, CARD_INSTALLMENT_RECONCILED_LOCKED, INSTALLMENT_EDIT_BLOCKED, INSTALLMENT_IDEMPOTENCY_CONFLICT, TRANSACTION_IDEMPOTENCY_CONFLICT, IMPORT_REVIEW_CANDIDATE_PENDING, IMPORT_APPROVED_TRANSACTION_MISSING, TRANSACTION_GROUP_INSTALLMENT_MEMBER_INELIGIBLE, etc.)",
+      "classification": "unrelated"
+    }
+  ],
+  "validations": [
+    {
+      "name": "format-check",
+      "status": "passed",
+      "evidence": "UTF-8 decode + heading structure check on the 4 changed docs at the material SHA (CARDS.md 497 lines/27 headings, API_CREDIT_CARDS_INVOICES.md 331/21, API_DASHBOARD_OVERVIEW.md 130/9, DASHBOARD.md 260/18)"
+    },
+    {
+      "name": "contract-consistency",
+      "status": "passed",
+      "evidence": "requirement-closure documentation_consistency (status passed, 6 occurrences) and evidence/issue-811-doc-currency-contract.json (verifier 12/12 PASS, exit 0)"
+    }
+  ],
   "unresolved_contradictions": [],
-  "handoff": {"phase":"independent-audit","responsible_skill":"independent auditor","pending":["Re-derive documentation consistency independently."],"evidence":".audit/entregar-issue/attestations/stdout.log"}
+  "handoff": {
+    "phase": "independent-audit",
+    "responsible_skill": "independent auditor",
+    "pending": [
+      "Re-derive documentation consistency independently."
+    ],
+    "evidence": ".audit/entregar-issue/evidence/issue-811-doc-currency-contract.json"
+  }
 }

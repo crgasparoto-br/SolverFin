@@ -68,7 +68,7 @@
       "dimension": "no-human-approval-source",
       "procedure": "Reject attempts to treat image fixtures alone as a user approval by removing the direct user-decision source from canonical closure.",
       "expected": "Audited escape is detected by a source-bound discriminant condition, not by green CI alone.",
-      "observed": "A001 exit 3 (requires_fresh_handoff, observed subject #808/#809), HUMAN mutations on material af4730c6: two mutations exit 2 (orphan sets 1 and 16 candidates, identical to the canonical re-runs), while the unmutated 17-obligation closure is READY on material af4730c6. The regenerated negative-controls log is recorded at evidence/issue-811-audit-rejection-negative-controls.log (sha256 6e7e8bba16027a582f7a4636429def20c46f93acbe0282a5e0d7296faf624189)."
+      "observed": "A001 exit 3 (requires_fresh_handoff, observed subject #808/#809), HUMAN mutations on material af4730c6: two mutations exit 2 (orphan sets 1 and 16 candidates, identical to the canonical re-runs), while the unmutated 17-obligation closure is READY on material af4730c6. The regenerated negative-controls log is recorded at evidence/issue-811-audit-rejection-negative-controls.log (sha256 1e388d2a03a98bd832bc6cc34f81ba50bf52d49b2d8787b2408a8b0481a0f542)."
     },
     {
       "id": "AUD-812-A003-OVERDUE-DATE",

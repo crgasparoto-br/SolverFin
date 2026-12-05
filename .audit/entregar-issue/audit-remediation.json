@@ -180,20 +180,27 @@
         ".audit/entregar-issue/evidence/verify-doc-currency-contract.mjs",
         ".audit/entregar-issue/evidence/issue-811-doc-currency-contract.json",
         ".audit/entregar-issue/requirement-attack-matrix.json",
-        ".audit/entregar-issue/requirement-closure.json"
+        ".audit/entregar-issue/requirement-closure.json",
+        ".audit/entregar-issue/documentation-impact.json",
+        ".audit/entregar-issue/documentacao-repositorio-result.json",
+        ".audit/entregar-issue/risk-saturation.json",
+        ".audit/entregar-issue/inherited-controls.json"
       ],
       "evidence": [
         "evidence/issue-811-doc-currency-contract.json (sha256 ef9a41e859771e038d511e1e8f8e6721a0eefdfcb2c761dd7260ac5289f02a02): 12/12 currency-contract claims in the four docs match the code behavior derived from card-currency-contract.ts on material af4730c6",
         "evidence/verify-doc-currency-contract.mjs (oracle: derives (code, statusCode) from the source throws and checks required + forbidden substrings per doc claim)",
         "Real negative control: the verifier run against a mutated docs copy restoring the old CARDS.md:102 sentence (creation absence as HTTP 409) exits 2 naming DOC-CARDS-CREATION-MISSING; a verifier passing both variants would not discriminate",
-        "Matrix control NEG-811-16-04-DOCS added to REQ-811-16 (risk_family documentation, surface documentation-consistency)"
+        "Matrix control NEG-811-16-04-DOCS added to REQ-811-16 (risk_family documentation, surface documentation-consistency)",
+        "Independent audit #4 (05/12/2026, material af4730c6, published head d1f019fa; verdict file audit-verdict-af4730c6.md, no rejection_id in the verdict text) judged A-008 partial on three residual points: risk-saturation.json still referenced NEG-811-16-01, OBL-016 primary matrix mapping still linked the old control, and documentation-impact.json / documentacao-repositorio-result.json still belonged to issue #662/PR #664",
+        "Regen12 (commit 816943f1, parent 1adf1d1b) remediated the three residual points on material af4730c6: documentation-impact.json regenerated for #811/PR #812 (status updated, unresolved_contradictions [], input_fingerprint c0e72141e4c05ad3e1580154766cdadb927e6f90c26fbc6318811257217f0df2, 131 discovered paths, zero open contradictions) and documentacao-repositorio-result.json regenerated (status passed, reused false, summary \"Delta documental da issue 811 verificado sem contradições abertas.\"); REQ-811-16 primary_negative_control_id re-anchored NEG-811-16-01 -> NEG-811-16-04-DOCS (old control kept as legacy); risk-saturation.json documentation family now cites NEG-811-16-04-DOCS; stale textual hash 6e7e8bba in the A002 observed field corrected to 1e388d2a (structured evidence_sha256 unchanged)"
       ],
       "validations": [
         "Verifier positive run on material af4730c6: exit 0, DOC-CURRENCY-CONTRACT PASS 12/12",
         "Verifier negative run on mutated docs: exit 2, 1 contradiction named (DOC-CARDS-CREATION-MISSING)",
-        "Local execution on material af4730c6: card-currency-contract assertions pass; dashboard-overview.test.js 9/9 passed"
+        "Local execution on material af4730c6: card-currency-contract assertions pass; dashboard-overview.test.js 9/9 passed",
+        "Regen12 re-runs on material af4730c6: documentary verifier positive exit 0 (12/12), negative exit 2 naming DOC-CARDS-CREATION-MISSING; requirement attack matrix validator exit 2 BLOCK \"documentation consistency passed but attack matrix omits documentation risk family\" (persists honestly: the rule keys on covered obligations and OBL-016 remains deferred)"
       ],
-      "explanation": "OBL-016 now has discriminating documentary coverage: the currency contract (the concrete contradiction of audit #3) is verified against the executed code with a real positive and a real negative control. This does NOT close AC11/OBL-016: the terminal independent exact-SHA audit is still open, OBL-016 stays deferred, and the official matrix/readiness validator still BLOCKs on the documentation family because its rule keys on covered obligations. Clearing that BLOCK honestly requires the independent audit (or a Skill-side normative change decomposing OBL-016); no family was renamed and nothing was marked covered to force the validator."
+      "explanation": "OBL-016 now has discriminating documentary coverage: the currency contract (the concrete contradiction of audit #3) is verified against the executed code with a real positive and a real negative control. This does NOT close AC11/OBL-016: the terminal independent exact-SHA audit is still open, OBL-016 stays deferred, and the official matrix/readiness validator still BLOCKs on the documentation family because its rule keys on covered obligations. Clearing that BLOCK honestly requires the independent audit (or a Skill-side normative change decomposing OBL-016); no family was renamed and nothing was marked covered to force the validator. Audit #4 (05/12/2026) judged this finding partial on the three residual points above; regen12 remediated them. The matrix/readiness validator BLOCK persists honestly because its rule keys on covered obligations and OBL-016 stays deferred; clearing it requires the independent audit (or a Skill-side normative change). No rejection_id was stated in the audit #4 verdict, so none is recorded for it."
     }
   ],
   "status": "open",
