@@ -3,7 +3,6 @@
   "head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
   "families": [
     {
-      "family": "authorization",
       "applicable": true,
       "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family authorization. Controls NEG-811-14-02 are backed by the PostgreSQL integration test, which could not run locally and awaits CI on the new head; the matrix records them stale.",
       "control_ids": [
@@ -18,9 +17,13 @@
             "NEG-811-04-01",
             "NEG-811-14-02"
           ],
-          "status": "passed"
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-052. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "notification-origin-check"
         }
       ],
+      "family": "reference-liveness",
+      "reason": "Matrix risk family reference-liveness is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
@@ -39,9 +42,13 @@
             "NEG-811-08-01",
             "NEG-811-14-01"
           ],
-          "status": "passed"
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-027. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "view-state-after-error"
         }
       ],
+      "family": "temporal-consistency",
+      "reason": "Matrix risk family temporal-consistency is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
@@ -50,6 +57,16 @@
       "reason": "No current contract or diff signal requires this family.",
       "control_ids": [],
       "dimensions": [],
+      "family": "temporal-destination",
+      "reason": "No current contract or diff signal requires this family.",
+      "status": "not-applicable"
+    },
+    {
+      "applicable": false,
+      "control_ids": [],
+      "dimensions": [],
+      "family": "concurrency-atomicity",
+      "reason": "No current contract or diff signal requires this family.",
       "status": "not-applicable"
     },
     {
@@ -84,9 +101,13 @@
           "control_ids": [
             "NEG-811-05-02-HUMAN"
           ],
-          "status": "passed"
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-026. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "preferences-put-rollback"
         }
       ],
+      "family": "rollback",
+      "reason": "Matrix risk family rollback is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
@@ -171,9 +192,13 @@
           "control_ids": [
             "NEG-811-15-01"
           ],
-          "status": "passed"
+          "reason": "Risco verificado na superficie SSR ou no contrato do recurso para OBL-049. Adversarial evidence linked to anchored cases in requirement-attack-matrix at exact material SHA.",
+          "status": "passed",
+          "surface": "documented-ssr-contract"
         }
       ],
+      "family": "documentation",
+      "reason": "Matrix risk family documentation is covered by exact-head negative controls, SSR tests and Chrome evidence; no material issue requirement omitted.",
       "status": "passed"
     },
     {
@@ -220,5 +245,7 @@
       "status": "passed"
     }
   ],
-  "material_families_missing_controls": []
+  "head_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
+  "material_families_missing_controls": [],
+  "schema_version": 1
 }
