@@ -1,17 +1,51 @@
 {
+  "schema_version": 1,
   "classification": "implementation-only",
+  "source_event": {
+    "kind": "independent-rejection",
+    "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
+    "finding_ids": [
+      "A-001",
+      "A-002",
+      "A-003"
+    ],
+    "audit_report_sha256": "c4859649091649701b938365e4cff947fecff2077f955c9a8b3cc449cf824e00"
+  },
   "generalized_learning": {
     "promotion_status": "not-required",
-    "reason": "The governing Skill already enforces target binding, immutable base inheritance checks and terminal exact-head checks; this delivery omitted an existing handoff rather than exposing a reusable Skill design defect."
+    "reason": "This delivery inherited a foreign-target certificate, but the trusted skill already enforces target-binding and an exact-SHA result-only child; the failure was producer execution, not a missing general control. Human acceptance was a missing deliverable now provided by the requester. The overdue invoice label was a product rendering bug corrected in a dedicated helper plus discriminant regressions. No generic Skill change is justified without a separately proven systemic defect."
   },
-  "schema_version": 1,
   "skill_changes": [],
-  "source_event": {
-    "audit_report_sha256": "2ea44a883eaa596d8a411fc5fa1864982ee2e01fb5da77afc2266ad4f36a3e89",
-    "finding_ids": [
-      "A-001"
-    ],
-    "kind": "independent-rejection",
-    "rejection_id": "audit-rejection:issuecomment-7088789291"
-  }
+  "subsequent_events": [
+    {
+      "kind": "independent-rejection",
+      "rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "finding_ids": [
+        "A-001",
+        "A-005",
+        "A-006",
+        "A-007"
+      ],
+      "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "audit_date": "2026-12-05",
+      "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
+      "learning_note": "A-006 (ISO 4217 membership, not just three-letter shape) was a candidate defect fixed in material 3cf88754; A-005 (grounding binding) and A-007 (ledger currency) are process learnings about evidence binding and ledger honesty. No systemic Skill defect is separately proven; the candidate fix and the ledger reconciliation are implementation-level. No promotion is made."
+    },
+    {
+      "kind": "independent-rejection",
+      "rejection_id": "audit-rejection:f522c058-1cff-4dc3-8944-dca9cdd5078b",
+      "finding_ids": [
+        "A-001",
+        "A-006",
+        "A-007",
+        "A-008"
+      ],
+      "material_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "audit_date": "2026-12-05",
+      "delivered_file_sha256": "8f531933b52df5426d49b296bdd033bf3afc53e7a19b1dac7dc22c317878e2b9",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
+      "learning_note": "A-006 partial was a documentation residual (400/409 per flow), fixed in material af4730c6 and proven in CI; A-007 (ledger/provenance staleness, including two inherited-control hashes) and A-008 (no discriminating documentary coverage) are process learnings about ledger currency and documentary oracles. No systemic Skill defect is separately proven; the candidate fix, the ledger reconciliation and the documentary verifier are implementation-level. The documentation-family validator BLOCK persists while OBL-016 is deferred — a contract coupling to be resolved by the independent audit or a Skill-side normative change, not by forcing the validator. No promotion is made."
+    }
+  ]
 }

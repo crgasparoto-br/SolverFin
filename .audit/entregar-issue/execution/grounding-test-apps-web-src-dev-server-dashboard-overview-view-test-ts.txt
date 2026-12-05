@@ -1,0 +1,6 @@
+HEAD: af4730c65ba0029f5f1fe045009ffe8305ea2421
+COMMAND: npm run test --workspace @solverfin/web
+EXIT_CODE: 0
+REACHED: apps/web/src/dev-server/dashboard-overview-view.test.ts
+SOURCE: Local execution on material af4730c6; @solverfin/web 168 compiled test files passed
+ORIGINAL_OBSERVATION: [test] dev-server/dashboard-overview-view.test.js

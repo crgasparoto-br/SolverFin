@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "expected_subject": {
+    "repository": "crgasparoto-br/SolverFin",
+    "issue_number": 811,
+    "pull_request_number": 812,
+    "work_item_kind": "pr",
+    "work_item_number": 812,
+    "pull_request": 812,
+    "base_ref": "develop",
+    "head_ref": "feat/811-dashboard-financial-cockpit"
+  },
+  "checked_paths": [
+    "/home/hatch/workspace/repos/solverfin/.audit/entregar-issue/handoff-ready.json",
+    "/home/hatch/workspace/repos/solverfin/.audit/entregar-issue/specification-snapshot.json"
+  ],
+  "base_origin": {
+    "checked": true,
+    "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+    "present_identity_artifacts": [
+      "handoff-ready.json",
+      "specification-snapshot.json"
+    ],
+    "inherited_paths": [
+      "handoff-ready.json"
+    ],
+    "all_present_identity_artifacts_inherited": false,
+    "comparison_mode": "git-exact-base-sha"
+  },
+  "status": "foreign-target",
+  "reuse_allowed": false,
+  "requires_fresh_handoff": true,
+  "foreign_target_detected": true,
+  "inherited_from_base": false,
+  "observed_subject": {
+    "repository": "crgasparoto-br/SolverFin",
+    "issue_number": 808,
+    "pull_request_number": 809,
+    "work_item_kind": "issue",
+    "work_item_number": 808,
+    "pull_request": 809,
+    "base_ref": "develop",
+    "head_ref": "feat/808-notifications-experience"
+  },
+  "reasons": [
+    "subject.work_item_kind differs: observed='issue' expected='pr'",
+    "subject.work_item_number differs: observed=808 expected=812",
+    "subject.issue_number differs: observed=808 expected=811",
+    "subject.pull_request_number differs: observed=809 expected=812",
+    "subject.pull_request differs: observed=809 expected=812",
+    "subject.head_ref differs: observed='feat/808-notifications-experience' expected='feat/811-dashboard-financial-cockpit'"
+  ]
+}

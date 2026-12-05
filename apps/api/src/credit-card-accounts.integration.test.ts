@@ -22,6 +22,7 @@ async function main(): Promise<void> {
   const token = await loginAndReadToken();
 
   await runRejectsAccountWithoutActiveInstrument(token);
+  await runRejectsAccountWithoutCurrency(token);
   await runRejectsInstrumentLimitsAboveAccountLimit(token);
   await runRegistersPurchaseWithDefaultInstrument(token);
   await runRejectsPurchaseWithArchivedInstrument(token);
@@ -42,6 +43,26 @@ async function runRejectsAccountWithoutActiveInstrument(token: string): Promise<
 
   assert.equal(response.statusCode, 400);
   assert.equal(readErrorCode(response), "CARD_INSTRUMENT_REQUIRED");
+}
+
+async function runRejectsAccountWithoutCurrency(token: string): Promise<void> {
+  const response = await apiRequest(token, "POST", "/api/credit-card-accounts", {
+    name: "Cartao sem moeda",
+    closingDay: 20,
+    dueDay: 10,
+    creditLimitMinor: 50_000,
+    instruments: [
+      {
+        type: "physical",
+        holder: "primary",
+        name: "Fisico sem moeda",
+        maskedIdentifier: "**** 9999",
+      },
+    ],
+  });
+
+  assert.equal(response.statusCode, 400);
+  assert.equal(readErrorCode(response), "CARD_CURRENCY_REQUIRED");
 }
 
 async function runRejectsInstrumentLimitsAboveAccountLimit(token: string): Promise<void> {

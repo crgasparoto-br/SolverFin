@@ -1,0 +1,26 @@
+HEAD: af4730c65ba0029f5f1fe045009ffe8305ea2421
+COMMAND: node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs
+✔ Dashboard #724 multi-currency produces evidence only after all three widths pass (3.026904ms)
+✔ Dashboard #724 multi-currency-partial produces evidence only after all three widths pass (0.391727ms)
+✔ Dashboard #724 partial produces evidence only after all three widths pass (0.266319ms)
+✔ Dashboard #724 error produces evidence only after all three widths pass (0.238507ms)
+✔ Dashboard #724 long-content produces evidence only after all three widths pass (0.292979ms)
+✔ Dashboard #724 rejects mobile navigation stretching and a bypassed negative control (1.701509ms)
+✔ Dashboard #724 rejects missing compact-mobile coverage (1.338155ms)
+✔ Dashboard #724 rejects an overwritten SSR and a missing Chrome screenshot (0.964304ms)
+✔ Dashboard #724 rejects a missing keyboard action (1.654588ms)
+✔ Dashboard #724 multi-currency rejects a mobile first-fold regression (3.104711ms)
+✔ Dashboard #724 multi-currency-partial rejects a mobile first-fold regression (1.199157ms)
+✔ Dashboard #724 multi-currency rejects an unfocusable first action (0.496353ms)
+✔ Dashboard #724 multi-currency-partial rejects an unfocusable first action (0.188122ms)
+✔ Dashboard #811 rejects KPI hierarchy regression at 320px (0.558527ms)
+✔ Dashboard #811 rejects KPI hierarchy regression at 1366px (0.272639ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.08671
+EXIT_CODE: 0
