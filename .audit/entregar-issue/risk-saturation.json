@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+  "head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
   "families": [
     {
       "family": "authorization",
       "applicable": true,
-      "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family authorization. Controls NEG-811-14-02 are backed by the PostgreSQL integration test, which could not run locally and awaits CI on the new head; the matrix records them stale.",
+      "reason": "Exact material SHA 84bb40b1 validated locally: Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family authorization. Controls NEG-811-14-02 are backed by the PostgreSQL integration test, executed in CI 47501613576 (CRITICAL validation, exact head 84bb40b1, success); the matrix records them passed on the exact head.",
       "control_ids": [
         "NEG-811-04-01",
         "NEG-811-14-02"
@@ -13,7 +13,7 @@
       "dimensions": [
         {
           "surface": "authorized-session-read",
-          "reason": "Verified by controls ['NEG-811-04-01', 'NEG-811-14-02'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77). Controls NEG-811-14-02 await CI (integration test).",
+          "reason": "Verified by controls ['NEG-811-04-01', 'NEG-811-14-02'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77). Controls NEG-811-14-02 verified in CI 47501613576 (CRITICAL validation, exact head 84bb40b1).",
           "control_ids": [
             "NEG-811-04-01",
             "NEG-811-14-02"
@@ -26,7 +26,7 @@
     {
       "family": "tenant-isolation",
       "applicable": true,
-      "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family tenant-isolation. Controls NEG-811-08-01, NEG-811-14-01 are backed by the PostgreSQL integration test, which could not run locally and awaits CI on the new head; the matrix records them stale.",
+      "reason": "Exact material SHA 84bb40b1 validated locally: Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family tenant-isolation. Controls NEG-811-08-01, NEG-811-14-01 are backed by the PostgreSQL integration test, executed in CI 47501613576 (CRITICAL validation, exact head 84bb40b1, success); the matrix records them passed on the exact head.",
       "control_ids": [
         "NEG-811-08-01",
         "NEG-811-14-01"
@@ -34,7 +34,7 @@
       "dimensions": [
         {
           "surface": "tenant-scope-isolation",
-          "reason": "Verified by controls ['NEG-811-08-01', 'NEG-811-14-01'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77). Controls NEG-811-08-01, NEG-811-14-01 await CI (integration test).",
+          "reason": "Verified by controls ['NEG-811-08-01', 'NEG-811-14-01'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77). Controls NEG-811-08-01, NEG-811-14-01 verified in CI 47501613576 (CRITICAL validation, exact head 84bb40b1).",
           "control_ids": [
             "NEG-811-08-01",
             "NEG-811-14-01"
@@ -55,7 +55,7 @@
     {
       "family": "reference-liveness",
       "applicable": true,
-      "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family reference-liveness.",
+      "reason": "Exact material SHA 84bb40b1 validated locally: Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family reference-liveness.",
       "control_ids": [
         "NEG-811-04-02",
         "NEG-811-16-03-SUBJECT",
@@ -64,7 +64,7 @@
       "dimensions": [
         {
           "surface": "exact-head-evidence",
-          "reason": "Verified by controls ['NEG-811-04-02'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-04-02'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-04-02"
           ],
@@ -72,7 +72,7 @@
         },
         {
           "surface": "handoff-provenance",
-          "reason": "Verified by controls ['NEG-811-16-03-SUBJECT'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-16-03-SUBJECT'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-16-03-SUBJECT"
           ],
@@ -80,7 +80,7 @@
         },
         {
           "surface": "approval-provenance",
-          "reason": "Verified by controls ['NEG-811-05-02-HUMAN'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-05-02-HUMAN'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-05-02-HUMAN"
           ],
@@ -92,7 +92,7 @@
     {
       "family": "temporal-consistency",
       "applicable": true,
-      "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family temporal-consistency.",
+      "reason": "Exact material SHA 84bb40b1 validated locally: Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family temporal-consistency.",
       "control_ids": [
         "NEG-811-02-01",
         "NEG-811-04-03",
@@ -102,7 +102,7 @@
       "dimensions": [
         {
           "surface": "date-boundary",
-          "reason": "Verified by controls ['NEG-811-04-03', 'NEG-811-13-01'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-04-03', 'NEG-811-13-01'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-04-03",
             "NEG-811-13-01"
@@ -111,7 +111,7 @@
         },
         {
           "surface": "reporting-availability-window",
-          "reason": "Verified by controls ['NEG-811-02-01'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-02-01'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-02-01"
           ],
@@ -119,7 +119,7 @@
         },
         {
           "surface": "invoice-due-semantics",
-          "reason": "Verified by controls ['NEG-811-06-02-DUE'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-06-02-DUE'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-06-02-DUE"
           ],
@@ -131,7 +131,7 @@
     {
       "family": "temporal-destination",
       "applicable": true,
-      "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family temporal-destination.",
+      "reason": "Exact material SHA 84bb40b1 validated locally: Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family temporal-destination.",
       "control_ids": [
         "NEG-811-02-02",
         "NEG-811-13-02"
@@ -139,7 +139,7 @@
       "dimensions": [
         {
           "surface": "due-date-target",
-          "reason": "Verified by controls ['NEG-811-02-02', 'NEG-811-13-02'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-02-02', 'NEG-811-13-02'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-02-02",
             "NEG-811-13-02"
@@ -160,14 +160,14 @@
     {
       "family": "idempotency",
       "applicable": true,
-      "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family idempotency. Controls NEG-811-15-01 are backed by the PostgreSQL integration test, which could not run locally and awaits CI on the new head; the matrix records them stale.",
+      "reason": "Exact material SHA 84bb40b1 validated locally: Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family idempotency. Controls NEG-811-15-01 are backed by the PostgreSQL integration test, executed in CI 47501613576 (CRITICAL validation, exact head 84bb40b1, success); the matrix records them passed on the exact head.",
       "control_ids": [
         "NEG-811-15-01"
       ],
       "dimensions": [
         {
           "surface": "duplicate-processing",
-          "reason": "Verified by controls ['NEG-811-15-01'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77). Controls NEG-811-15-01 await CI (integration test).",
+          "reason": "Verified by controls ['NEG-811-15-01'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77). Controls NEG-811-15-01 verified in CI 47501613576 (CRITICAL validation, exact head 84bb40b1).",
           "control_ids": [
             "NEG-811-15-01"
           ],
@@ -203,14 +203,14 @@
     {
       "family": "documentation",
       "applicable": true,
-      "reason": "Exact material SHA 59a18e07 validated locally: Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family documentation.",
+      "reason": "Exact material SHA 84bb40b1 validated locally: Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77); negative controls in requirement-attack-matrix.json for family documentation.",
       "control_ids": [
         "NEG-811-16-01"
       ],
       "dimensions": [
         {
           "surface": "documentation-consistency",
-          "reason": "Verified by controls ['NEG-811-16-01'] in exact-SHA matrix on material 59a18e07; Local execution on material 59a18e07 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
+          "reason": "Verified by controls ['NEG-811-16-01'] in exact-SHA matrix on material 84bb40b1; Local execution on material 84bb40b1 (web 168 compiled test files, api 53 compiled test files, shared 3 test files, visual adversarial 15/15, visual coverage 77/77).",
           "control_ids": [
             "NEG-811-16-01"
           ],

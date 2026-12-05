@@ -1,6 +1,6 @@
 A001_FOREIGN_CERT_BOUNDARY: PASS (negative: rejected/requires_fresh_handoff)
 
-COMMAND: python3 /home/hatch/workspace/repos/skill/entregar-issue/scripts/delivery_target_binding.py --audit-dir /home/hatch/workspace/repos/solverfin/.audit/entregar-issue --repository crgasparoto-br/SolverFin --issue-number 811 --work-item-kind pr --work-item-number 812 --pull-request 812 --base-ref develop --head-ref feat/811-dashboard-financial-cockpit --repository-path /home/hatch/workspace/repos/solverfin --base-sha c58212582cb89d6f6a0f7462f63c05be0f02211b --out /tmp/regen2/dossier/evidence/foreign-handoff-binding.json
+COMMAND: python3 /home/hatch/workspace/repos/skill/entregar-issue/scripts/delivery_target_binding.py --audit-dir /home/hatch/workspace/repos/solverfin/.audit/entregar-issue --repository crgasparoto-br/SolverFin --issue-number 811 --work-item-kind pr --work-item-number 812 --pull-request 812 --base-ref develop --head-ref feat/811-dashboard-financial-cockpit --repository-path /home/hatch/workspace/repos/solverfin --base-sha c58212582cb89d6f6a0f7462f63c05be0f02211b --out /tmp/regen6-part2-binding.json
 
 EXIT_CODE: 3
 
@@ -28,17 +28,16 @@ EXIT_CODE: 3
       "specification-snapshot.json"
     ],
     "inherited_paths": [
-      "handoff-ready.json",
-      "specification-snapshot.json"
+      "handoff-ready.json"
     ],
-    "all_present_identity_artifacts_inherited": true,
+    "all_present_identity_artifacts_inherited": false,
     "comparison_mode": "git-exact-base-sha"
   },
-  "status": "inherited-base-artifact",
+  "status": "foreign-target",
   "reuse_allowed": false,
   "requires_fresh_handoff": true,
   "foreign_target_detected": true,
-  "inherited_from_base": true,
+  "inherited_from_base": false,
   "observed_subject": {
     "repository": "crgasparoto-br/SolverFin",
     "issue_number": 808,
@@ -55,42 +54,38 @@ EXIT_CODE: 3
     "subject.issue_number differs: observed=808 expected=811",
     "subject.pull_request_number differs: observed=809 expected=812",
     "subject.pull_request differs: observed=809 expected=812",
-    "subject.head_ref differs: observed='feat/808-notifications-experience' expected='feat/811-dashboard-financial-cockpit'",
-    "snapshot.issue differs: observed=808 expected=811",
-    "foreign identity artifacts are byte-identical to the exact base SHA; treat them as inherited history, never as output of the current delivery"
+    "subject.head_ref differs: observed='feat/808-notifications-experience' expected='feat/811-dashboard-financial-cockpit'"
   ]
 }
 
 A002_NO_USER_APPROVAL: PASS (negative control correctly rejected, exit 2)
 
-COMMAND: python3 /home/hatch/workspace/repos/skill/entregar-issue/scripts/validate_specification_coverage.py --specification-snapshot /tmp/regen2/specification-snapshot.json --requirement-closure /tmp/negctl-fvc6pyli/closure.json
+COMMAND: python3 /home/hatch/workspace/repos/skill/entregar-issue/scripts/validate_specification_coverage.py --specification-snapshot /tmp/regen6-part2-negctl/specification-snapshot.json --requirement-closure /tmp/regen6-part2-negctl/closure.json
 
-OUTPUT: BLOCK: specification source file missing: SRC-ISSUE-811
-BLOCK: specification source file missing: SRC-USER-APPROVAL-812
-BLOCK: cannot read textual specification source SRC-ISSUE-811: [Errno 2] No such file or directory: '/tmp/regen2/specification-sources/SRC-ISSUE-811.txt'
-BLOCK: cannot read textual specification source SRC-USER-APPROVAL-812: [Errno 2] No such file or directory: '/tmp/regen2/specification-sources/SRC-USER-APPROVAL-812.txt'
-BLOCK: closure contains candidates not present in canonical specification: ['19d87935bc2f92b6157fa65e865506b956b869db7569cfbd57819251a42dc4ce', '2bf2c69eb28df90452c8def91938aa0aa754348062c7f576210cd89a35b8bab7', '38fbf48c21b3ce1431edfb5496e8980de431e2e22f156ac8c07671d6b17405c3', '3edc883d8a4df6054f481c6b5272630bc5c45b23c867664af45610a0458f5140', '43c5248cd2ac81ee6d46cdf697ef526097718be2ecbf5d3f333a764a5db30c65', '51cd739dede097d7f348c3374789ab0fdeaacd3b1a59c052f2be88c3a8bba5b2', '66282726959fd643ffce61e0b3ec44715e421a597b297d1e4b01c3c82e77efc8', '6c03cd68d48d9643a68d5550d31aa3f7f2e6a544f1cf14aa1c03326072dda947', '7374798117b02a547885c6b0ebcee8e774fea078815932894f414b93f3fed13f', '8e42d0859fc3e6ed51cc6bda58ceda3e845486930166c67ae60fef48835eca81', '8fd06210de74f6db22179f079cdb3d8d0c66f705e436cf229869d98ebdc450e3', '9f41c15f91c098c5b630aae744fd5eb79a541b321fac7712038e17a3d0cce0ae', 'd39382c16f6b7b59037b9a5062cb2c227694a53608a01aabd75175dc6802f350', 'e06c3103981b57abb1c3bce9e79ba3cfbbec1e4913edd5e9ef03a93da5bd795f', 'f71a8ea513820ccac554ccfc51e96beec137a063db7094b81e06742dbcb19d00', 'ff7806211554301cd50be070f2c43253002db6b157729f8e6236dd41b19283cf']
+OUTPUT: BLOCK: specification source file missing: SRC-USER-APPROVAL-812
+BLOCK: cannot read textual specification source SRC-USER-APPROVAL-812: [Errno 2] No such file or directory: '/tmp/regen6-part2-negctl/specification-sources/SRC-USER-APPROVAL-812.txt'
+BLOCK: closure contains candidates not present in canonical specification: ['4edf944af725767ad9dfba1de534d7a94bbbcd5b485684af2eb039e084be7c35']
 BLOCK: requirement closure obligation count differs from canonical specification candidate count
 
 A002_NO_BINDING_ISSUE: PASS (negative control correctly rejected, exit 2)
 
-COMMAND: python3 /home/hatch/workspace/repos/skill/entregar-issue/scripts/validate_specification_coverage.py --specification-snapshot /tmp/regen2/specification-snapshot.json --requirement-closure /tmp/negctl-g_lrpuxl/closure.json
+COMMAND: python3 /home/hatch/workspace/repos/skill/entregar-issue/scripts/validate_specification_coverage.py --specification-snapshot /tmp/regen6-part2-negctl/specification-snapshot.json --requirement-closure /tmp/regen6-part2-negctl/closure.json
 
 OUTPUT: BLOCK: specification source file missing: SRC-ISSUE-811
-BLOCK: specification source file missing: SRC-USER-APPROVAL-812
-BLOCK: cannot read textual specification source SRC-ISSUE-811: [Errno 2] No such file or directory: '/tmp/regen2/specification-sources/SRC-ISSUE-811.txt'
-BLOCK: cannot read textual specification source SRC-USER-APPROVAL-812: [Errno 2] No such file or directory: '/tmp/regen2/specification-sources/SRC-USER-APPROVAL-812.txt'
-BLOCK: closure contains candidates not present in canonical specification: ['4edf944af725767ad9dfba1de534d7a94bbbcd5b485684af2eb039e084be7c35']
+BLOCK: cannot read textual specification source SRC-ISSUE-811: [Errno 2] No such file or directory: '/tmp/regen6-part2-negctl/specification-sources/SRC-ISSUE-811.txt'
+BLOCK: closure contains candidates not present in canonical specification: ['19d87935bc2f92b6157fa65e865506b956b869db7569cfbd57819251a42dc4ce', '2bf2c69eb28df90452c8def91938aa0aa754348062c7f576210cd89a35b8bab7', '38fbf48c21b3ce1431edfb5496e8980de431e2e22f156ac8c07671d6b17405c3', '3edc883d8a4df6054f481c6b5272630bc5c45b23c867664af45610a0458f5140', '43c5248cd2ac81ee6d46cdf697ef526097718be2ecbf5d3f333a764a5db30c65', '51cd739dede097d7f348c3374789ab0fdeaacd3b1a59c052f2be88c3a8bba5b2', '66282726959fd643ffce61e0b3ec44715e421a597b297d1e4b01c3c82e77efc8', '6c03cd68d48d9643a68d5550d31aa3f7f2e6a544f1cf14aa1c03326072dda947', '7374798117b02a547885c6b0ebcee8e774fea078815932894f414b93f3fed13f', '8e42d0859fc3e6ed51cc6bda58ceda3e845486930166c67ae60fef48835eca81', '8fd06210de74f6db22179f079cdb3d8d0c66f705e436cf229869d98ebdc450e3', '9f41c15f91c098c5b630aae744fd5eb79a541b321fac7712038e17a3d0cce0ae', 'd39382c16f6b7b59037b9a5062cb2c227694a53608a01aabd75175dc6802f350', 'e06c3103981b57abb1c3bce9e79ba3cfbbec1e4913edd5e9ef03a93da5bd795f', 'f71a8ea513820ccac554ccfc51e96beec137a063db7094b81e06742dbcb19d00', 'ff7806211554301cd50be070f2c43253002db6b157729f8e6236dd41b19283cf']
 BLOCK: requirement closure obligation count differs from canonical specification candidate count
+
+UNMUTATED: READY (exit 0) — unmutated 17-obligation closure is READY
 
 A003_SOURCE_BRANCH_CONTROL: PASS
 
-EXACT_HEAD: 59a18e079ad964114e43bb160b4c03b2695d4a26
+EXACT_HEAD: 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a
 
 TEST_MODULE: apps/web/src/dev-server/dashboard-presenter.test.ts
 
-RUN: Local workspace test run on material 59a18e07 (@solverfin/web 168 compiled test files passed, includes dev-server/dashboard-presenter.test.js; node_modules from npm ci --ignore-scripts, Prisma engine download unavailable in this environment)
+RUN: Local workspace test run on material 84bb40b1 (@solverfin/web 168 compiled test files passed, includes dev-server/dashboard-presenter.test.js)
 
 OBSERVED: overdue/due-today/future branches and named regression tests found in immutable source
 
-REAL_CHROME: 45180442374, issue-606-core-dashboard-1366.png showed 1 fatura vencida em 10/07/2026. (historical run on material 6b571c87; no new Chrome run on 59a18e07 yet — pending CI after push)
+REAL_CHROME: 47501613506, issue-606-core-dashboard.json on material 84bb40b1: 320, 390, 1366 viewport measurements, globalOverflow=false, failures=[]; visual-gate-index.json: 77 scenarios passed.

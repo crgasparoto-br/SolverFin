@@ -1,0 +1,6 @@
+HEAD: 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a
+COMMAND: npm run test --workspace @solverfin/api
+EXIT_CODE: 0
+REACHED: apps/api/src/card-currency-contract.test.ts
+SOURCE: Local execution on material 84bb40b1; @solverfin/api 53 compiled test files passed
+ORIGINAL_OBSERVATION: [test] card-currency-contract.test.js

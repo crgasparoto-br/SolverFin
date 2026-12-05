@@ -4,7 +4,7 @@
     "repository": "crgasparoto-br/SolverFin",
     "issue_number": 811,
     "pull_request_number": 812,
-    "material_head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26"
+    "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a"
   },
   "escapes": [
     {
@@ -20,7 +20,7 @@
       "literal_case": {
         "procedure": "Enforce exact issue/PR/base target binding for the inherited certificate before constructing a new result-only child.",
         "status": "passed",
-        "observed": "Official delivery_target_binding.py with immutable Git base comparison yields status inherited-base-artifact, reuse_allowed=false and requires_fresh_handoff=true, observed subject issue #808 / PR #809 on base c582125; classify_handoff_recovery.py yields fresh-handoff-required.",
+        "observed": "Official delivery_target_binding.py with immutable Git base comparison yields status foreign-target, reuse_allowed=false and requires_fresh_handoff=true, observed subject issue #808 / PR #809 on base c582125; classify_handoff_recovery.py yields fresh-handoff-required.",
         "evidence": "evidence/foreign-handoff-binding.json"
       },
       "sibling_cases": [
@@ -73,7 +73,7 @@
       "required_risk_families": [
         "reference-liveness"
       ],
-      "revalidated_head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+      "revalidated_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
       "status": "passed"
     },
     {
@@ -89,7 +89,7 @@
       "literal_case": {
         "procedure": "Reject attempts to treat image fixtures alone as a user approval by removing the direct user-decision source from canonical closure.",
         "status": "passed",
-        "observed": "Two actual negative mutations removed SRC-USER-APPROVAL-812 and SRC-ISSUE-811; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 59a18e07.",
+        "observed": "Two actual negative mutations removed SRC-USER-APPROVAL-812 and SRC-ISSUE-811; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 84bb40b1.",
         "evidence": "evidence/issue-811-audit-rejection-negative-controls.log"
       },
       "sibling_cases": [
@@ -142,7 +142,7 @@
       "required_risk_families": [
         "reference-liveness"
       ],
-      "revalidated_head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+      "revalidated_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
       "status": "passed"
     },
     {
@@ -158,7 +158,7 @@
       "literal_case": {
         "procedure": "Exercise overdue-only, overdue-and-future, due today and timezone-boundary test cases in presenter after introducing the new due-date helper.",
         "status": "passed",
-        "observed": "Local execution on material 59a18e07: @solverfin/web 168 compiled test files passed, including dev-server/dashboard-presenter.test.js; historical browser artifact 14821049730 (material 6b571c87) showed overdue invoice as 1 fatura vencida em 10/07/2026; source tests name the three negative date cases.",
+        "observed": "Local execution on material 84bb40b1: @solverfin/web 168 compiled test files passed, including dev-server/dashboard-presenter.test.js; historical browser artifact 14821049730 (material 6b571c87) showed overdue invoice as 1 fatura vencida em 10/07/2026; source tests name the three negative date cases.",
         "evidence": "apps/web/src/dev-server/dashboard-presenter.test.ts"
       },
       "sibling_cases": [
@@ -211,7 +211,7 @@
       "required_risk_families": [
         "temporal-consistency"
       ],
-      "revalidated_head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+      "revalidated_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
       "status": "passed"
     }
   ]

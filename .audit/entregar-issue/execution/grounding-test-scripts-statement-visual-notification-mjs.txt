@@ -1,7 +1,7 @@
-HEAD: 59a18e079ad964114e43bb160b4c03b2695d4a26
+HEAD: 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a
 COMMAND: node --test scripts/statement-visual/issue-693-notifications-behavior-evidence.test.mjs scripts/statement-visual/notification-populated-fixtures.test.mjs
 EXIT_CODE: 0
 REACHED: scripts/statement-visual/issue-693-notifications-behavior-evidence.test.mjs
 REACHED: scripts/statement-visual/notification-populated-fixtures.test.mjs
-SOURCE: Local execution on material 59a18e07; notification behavior tests 4/4 passed (both .mjs files in one run)
+SOURCE: Local execution on material 84bb40b1; notification behavior tests 4/4 passed (both .mjs files in one run)
 ORIGINAL_OBSERVATION: tests 4, pass 4, fail 0

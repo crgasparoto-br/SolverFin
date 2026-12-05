@@ -22,17 +22,16 @@
       "specification-snapshot.json"
     ],
     "inherited_paths": [
-      "handoff-ready.json",
-      "specification-snapshot.json"
+      "handoff-ready.json"
     ],
-    "all_present_identity_artifacts_inherited": true,
+    "all_present_identity_artifacts_inherited": false,
     "comparison_mode": "git-exact-base-sha"
   },
-  "status": "inherited-base-artifact",
+  "status": "foreign-target",
   "reuse_allowed": false,
   "requires_fresh_handoff": true,
   "foreign_target_detected": true,
-  "inherited_from_base": true,
+  "inherited_from_base": false,
   "observed_subject": {
     "repository": "crgasparoto-br/SolverFin",
     "issue_number": 808,
@@ -49,8 +48,6 @@
     "subject.issue_number differs: observed=808 expected=811",
     "subject.pull_request_number differs: observed=809 expected=812",
     "subject.pull_request differs: observed=809 expected=812",
-    "subject.head_ref differs: observed='feat/808-notifications-experience' expected='feat/811-dashboard-financial-cockpit'",
-    "snapshot.issue differs: observed=808 expected=811",
-    "foreign identity artifacts are byte-identical to the exact base SHA; treat them as inherited history, never as output of the current delivery"
+    "subject.head_ref differs: observed='feat/808-notifications-experience' expected='feat/811-dashboard-financial-cockpit'"
   ]
 }

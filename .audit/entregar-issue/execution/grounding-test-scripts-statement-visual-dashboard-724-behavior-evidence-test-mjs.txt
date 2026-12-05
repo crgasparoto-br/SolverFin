@@ -1,6 +1,6 @@
-HEAD: 59a18e079ad964114e43bb160b4c03b2695d4a26
+HEAD: 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a
 COMMAND: node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs
 EXIT_CODE: 0
 REACHED: scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs
-SOURCE: Local execution on material 59a18e07; visual adversarial tests 15/15 passed
+SOURCE: Local execution on material 84bb40b1; dashboard-724 behavior evidence tests 15/15 passed
 ORIGINAL_OBSERVATION: tests 15, pass 15, fail 0

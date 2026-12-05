@@ -1,6 +1,6 @@
-HEAD: 59a18e079ad964114e43bb160b4c03b2695d4a26
+HEAD: 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a
 COMMAND: node --test .tmp-tests/shared/financial-calendar.test.js
 EXIT_CODE: 0
 REACHED: packages/shared/src/financial-calendar.test.ts
-SOURCE: Local execution on material 59a18e07; financial-calendar explicit test 1/1 passed (TAP)
+SOURCE: Local execution on material 84bb40b1; financial-calendar explicit test 1/1 passed (TAP)
 ORIGINAL_OBSERVATION: TAP version 13; ok 1 - Brazil civil-day calendar; # pass 1, # fail 0

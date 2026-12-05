@@ -7,7 +7,7 @@
     "audit_report_sha256": "51dd8c5686ec140398816ece58da70a4a8bfe45eef6805c14bbc9238e3ad587c",
     "audited_head_sha": "19d1b5f5f861a5335b10e07cbf3f7c124db470fc"
   },
-  "candidate_head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+  "candidate_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
   "remediation_mode": "targeted-remediation",
   "items": [
     {
@@ -31,9 +31,9 @@
       "validations": [
         "validate_handoff_readiness.py (builder battery, runs with the certificate build)",
         "validate_terminal_handoff.py (local simulation, runs after the certificate build)",
-        "validate_specification_coverage.py READY (local, material 59a18e07)",
-        "CODE-GROWTH-001 READY (local, material 59a18e07)",
-        "validate_codebase_grounding.py UNKNOWN (integration test awaits exact-SHA JUnit; 12/13 test decisions bound passed locally)",
+        "validate_specification_coverage.py READY (local, material 84bb40b1)",
+        "CODE-GROWTH-001 READY (local, material 84bb40b1)",
+        "validate_codebase_grounding.py UNKNOWN (integration test awaits exact-SHA JUnit; 13/14 test decisions bound passed locally)",
         "previous audit-escape-closure snapshot from 88a8d89 (same-target ledger exists in history, so the first-escape absence proof does not apply; builder uses --previous-audit-escape-closure)"
       ],
       "explanation": "Candidate handoff prepared for target #811/#812 and code frozen at material head; foreign inherited certificate rejected by trusted Git-source negative control. This closure is provisional until official certificate and prepublication terminal guard are READY, and publication only afterward."
@@ -56,7 +56,7 @@
         "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7114125782",
         "Human conference recorded for material 6b571c87 only; new-head conference deferred as OBL-005 in requirement-closure.json"
       ],
-      "explanation": "Requester explicitly reviewed exact material SHA 6b571c87 and approved fidelity; GitHub PR comment preserves the declaration and exact Chrome artifact references, while independent audit remains separate. The approval does not extend automatically to the new material head 59a18e07; that conference is deferred as OBL-005 in the regenerated closure."
+      "explanation": "Requester explicitly reviewed exact material SHA 6b571c87 and approved fidelity; GitHub PR comment preserves the declaration and exact Chrome artifact references, while independent audit remains separate. The approval does not extend automatically to the new material head 84bb40b1; that conference is deferred as OBL-005 in the regenerated closure."
     },
     {
       "source_kind": "finding",
@@ -74,8 +74,8 @@
         "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401"
       ],
       "validations": [
-        "Local execution on material 59a18e07: @solverfin/web 168 compiled test files passed (includes dashboard-presenter.test.js and dashboard-page.test.js)",
-        "Local execution on material 59a18e07: visual adversarial tests 15/15 passed",
+        "Local execution on material 84bb40b1: @solverfin/web 168 compiled test files passed (includes dashboard-presenter.test.js and dashboard-page.test.js)",
+        "Local execution on material 84bb40b1: visual adversarial tests 15/15 passed",
         "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401 (historical, material 6b571c87)",
         "https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442374 (historical Chrome, material 6b571c87)"
       ],

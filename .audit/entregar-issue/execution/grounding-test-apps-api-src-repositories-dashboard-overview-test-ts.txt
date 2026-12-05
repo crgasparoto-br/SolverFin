@@ -1,6 +1,6 @@
-HEAD: 59a18e079ad964114e43bb160b4c03b2695d4a26
+HEAD: 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a
 COMMAND: npm run test --workspace @solverfin/api
 EXIT_CODE: 0
 REACHED: apps/api/src/repositories/dashboard-overview.test.ts
-SOURCE: Local execution on material 59a18e07; @solverfin/api 53 compiled test files passed; node_modules from npm ci --ignore-scripts
+SOURCE: Local execution on material 84bb40b1; @solverfin/api 53 compiled test files passed
 ORIGINAL_OBSERVATION: [test] repositories/dashboard-overview.test.js

@@ -1,67 +1,67 @@
 EXACT MATERIAL GIT BUNDLE SOURCE-SEARCH SUMMARY
-MATERIAL_SHA: 59a18e079ad964114e43bb160b4c03b2695d4a26
-FULL_ORIGINAL_LOG_SHA256: 1f538618b34c128e25248b671c47276407a199ef3d918743a96147f6a1b7b864
+MATERIAL_SHA: 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a
+FULL_ORIGINAL_LOG_SHA256: 53ba15c16f24839d18809e0654948976d38d92ba6761a34743114e2bd27d516a
 FULL_ORIGINAL_LOG_BYTE_SIZE: 626536
 SEARCH_INSTRUCTIONS:
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e calculateInvoicePeriod 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e calculateInvoicePeriod 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e overview 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e overview 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e financialTodayInSaoPaulo 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e financialTodayInSaoPaulo 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-cashflow 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-cashflow 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-kpi 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-kpi 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-presenter 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-presenter 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-page 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e dashboard-page 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e invoice 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e invoice 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
-COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e statement-visual 59a18e079ad964114e43bb160b4c03b2695d4a26 -- apps packages scripts
+COMMAND: git -C /home/hatch/workspace/repos/solverfin grep -n -F -e statement-visual 84bb40b11e8799ce83e7ab7d48f890a399fbbf0a -- apps packages scripts
 EXIT_CODE: 0
 
 SELECTED MATCHES (reproducible against authenticated Git tree, not complete original stdout):
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/dashboard-overview-handler.ts:9:} from "./repositories/dashboard-overview.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/dashboard-overview-handler.ts:11:export async function dashboardOverviewHandler(
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/dashboard-overview.integration.test.ts:14:import { buildDashboardOverview } from "./repositories/dashboard-overview.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/dashboard-overview.integration.test.ts:76:      `Other dashboard profile ${suffix}`,
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.test.ts:4:import { rankCardsForPurchase, validateDashboardPurchaseDate } from "./dashboard-overview.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.test.ts:14:describe("dashboard recommended card", () => {
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:325:          "dashboard card spending",
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:336:        "dashboard monthly card spending total",
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:347:      amountMinor: addSafeMoneyMinor([bill.totalMinor], "dashboard payables"),
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:348:      overdueMinor: addSafeMoneyMinor([bill.overdueMinor], "dashboard overdue payables"),
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:365:    const amount = addSafeMoneyMinor([row.total], "dashboard monthly trend");
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:381:      balanceMinor: addSafeMoneyMinor([row.opening, row.movement], "dashboard account balance"),
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:393:      amountMinor: addSafeMoneyMinor([row.amountMinor], "dashboard bill"),
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/repositories/dashboard-overview.ts:402:      amountMinor: addSafeMoneyMinor([row.total], "dashboard expense category"),
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/router.ts:72:import { buildFinancialSummary } from "./repositories/dashboard.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/router.ts:73:import { dashboardOverviewHandler } from "./dashboard-overview-handler.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/api/src/router.ts:138:route("GET", "/api/dashboard-overview", dashboardOverviewHandler);
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server.ts:16:import { renderDashboardPage } from "./dev-server/dashboard-page.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server.ts:55:export { renderDashboardPage } from "./dev-server/dashboard-page.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server.ts:155:  if (url.pathname === "/dashboard" && token) {
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-cashflow-chart.ts:9:    return `<p class="muted dashboard-chart-empty">Série diária insuficiente para exibir o gráfico de fluxo de caixa.</p>`;
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-cashflow-chart.ts:26:  return `<figure class="dashboard-projection-chart" role="img" aria-label="${escapeHtml(description)}">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-cashflow-presenter.ts:6:} from "./dashboard-presenter.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:12:} from "./dashboard-presenter.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:13:import type { DashboardOverview } from "./dashboard-overview-view.js";
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:21:  return `<form action="/dashboard" method="get" class="dashboard-currency-filter">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:22:    <label for="dashboard-currency">Moeda dos valores</label>
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:23:    <select id="dashboard-currency" name="currency">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:45:  return `<div class="dashboard-metric dashboard-kpi" data-kpi="${escapeHtml(key)}">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:80:      "#dashboard-payables",
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:88:      "#dashboard-credit-cards",
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:132:  return `<section class="dashboard-mobile-additional" aria-label="Outros indicadores financeiros">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:136:        (block) => `<div class="dashboard-mobile-kpi-group">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:137:      <strong class="dashboard-mobile-currency">${escapeHtml(block.currency)}</strong>
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:138:      <div class="dashboard-kpi-grid">${renderDashboardKpis(block, projection, overview, true)}</div>
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:182:  return `<div class="dashboard-primary-currencies" data-dashboard-region="kpis"
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:192:        <section class="dashboard-supporting-section" aria-label="Receitas, despesas e compromissos em ${escapeHtml(block.currency)}">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:193:          <h2 class="dashboard-supporting-title">Demais indicadores — ${escapeHtml(block.currency)}</h2>
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:194:          <dl class="dashboard-supporting-metrics" aria-label="Demais indicadores em ${escapeHtml(block.currency)}">
-59a18e079ad964114e43bb160b4c03b2695d4a26:apps/web/src/dev-server/dashboard-kpi-view.ts:205:    <div class="dashboard-supporting-metric">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/dashboard-overview-handler.ts:9:} from "./repositories/dashboard-overview.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/dashboard-overview-handler.ts:11:export async function dashboardOverviewHandler(
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/dashboard-overview.integration.test.ts:14:import { buildDashboardOverview } from "./repositories/dashboard-overview.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/dashboard-overview.integration.test.ts:76:      `Other dashboard profile ${suffix}`,
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.test.ts:4:import { rankCardsForPurchase, validateDashboardPurchaseDate } from "./dashboard-overview.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.test.ts:14:describe("dashboard recommended card", () => {
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:337:          "dashboard card spending",
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:348:        "dashboard monthly card spending total",
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:359:      amountMinor: addSafeMoneyMinor([bill.totalMinor], "dashboard payables"),
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:360:      overdueMinor: addSafeMoneyMinor([bill.overdueMinor], "dashboard overdue payables"),
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:377:    const amount = addSafeMoneyMinor([row.total], "dashboard monthly trend");
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:393:      balanceMinor: addSafeMoneyMinor([row.opening, row.movement], "dashboard account balance"),
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:405:      amountMinor: addSafeMoneyMinor([row.amountMinor], "dashboard bill"),
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/repositories/dashboard-overview.ts:414:      amountMinor: addSafeMoneyMinor([row.total], "dashboard expense category"),
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/router.ts:72:import { buildFinancialSummary } from "./repositories/dashboard.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/router.ts:73:import { dashboardOverviewHandler } from "./dashboard-overview-handler.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/api/src/router.ts:138:route("GET", "/api/dashboard-overview", dashboardOverviewHandler);
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server.ts:16:import { renderDashboardPage } from "./dev-server/dashboard-page.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server.ts:55:export { renderDashboardPage } from "./dev-server/dashboard-page.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server.ts:155:  if (url.pathname === "/dashboard" && token) {
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-cashflow-chart.ts:9:    return `<p class="muted dashboard-chart-empty">Série diária insuficiente para exibir o gráfico de fluxo de caixa.</p>`;
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-cashflow-chart.ts:26:  return `<figure class="dashboard-projection-chart" role="img" aria-label="${escapeHtml(description)}">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-cashflow-presenter.ts:6:} from "./dashboard-presenter.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:12:} from "./dashboard-presenter.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:13:import type { DashboardOverview } from "./dashboard-overview-view.js";
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:21:  return `<form action="/dashboard" method="get" class="dashboard-currency-filter">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:22:    <label for="dashboard-currency">Moeda dos valores</label>
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:23:    <select id="dashboard-currency" name="currency">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:45:  return `<div class="dashboard-metric dashboard-kpi" data-kpi="${escapeHtml(key)}">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:80:      "#dashboard-payables",
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:88:      "#dashboard-credit-cards",
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:132:  return `<section class="dashboard-mobile-additional" aria-label="Outros indicadores financeiros">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:136:        (block) => `<div class="dashboard-mobile-kpi-group">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:137:      <strong class="dashboard-mobile-currency">${escapeHtml(block.currency)}</strong>
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:138:      <div class="dashboard-kpi-grid">${renderDashboardKpis(block, projection, overview, true)}</div>
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:182:  return `<div class="dashboard-primary-currencies" data-dashboard-region="kpis"
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:192:        <section class="dashboard-supporting-section" aria-label="Receitas, despesas e compromissos em ${escapeHtml(block.currency)}">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:193:          <h2 class="dashboard-supporting-title">Demais indicadores — ${escapeHtml(block.currency)}</h2>
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:194:          <dl class="dashboard-supporting-metrics" aria-label="Demais indicadores em ${escapeHtml(block.currency)}">
+84bb40b11e8799ce83e7ab7d48f890a399fbbf0a:apps/web/src/dev-server/dashboard-kpi-view.ts:205:    <div class="dashboard-supporting-metric">
