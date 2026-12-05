@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "material_head_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+  "material_head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
   "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
   "evidence": [
     {
@@ -19,10 +19,10 @@
       "kind": "behavioral",
       "path": "evidence/issue-811-visual-negative-controls.log",
       "sha256": "b894c26bdb1558d091ef9986ca0568d506f0fd3b78f731ef8b3261bab7ac9aec",
-      "subject_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
       "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
       "freshness_policy": "exact-material-head",
-      "producer": "node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs, material 59a18e07, local 15/15 passed",
+      "producer": "node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs, material 84bb40b1, local 15/15 passed",
       "status": "passed"
     },
     {
@@ -30,10 +30,10 @@
       "kind": "quantitative",
       "path": "evidence/issue-811-visual-coverage.log",
       "sha256": "9f1620f9da87e86dfaa9d36b2ade4d634f054b6dc7cea27aa86870da77db3667",
-      "subject_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
       "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
       "freshness_policy": "exact-material-head",
-      "producer": "node scripts/validate-statement-visual-coverage.mjs, material 59a18e07, local 77/77 passed",
+      "producer": "node scripts/validate-statement-visual-coverage.mjs, material 84bb40b1, local 77/77 passed",
       "status": "passed"
     }
   ]
