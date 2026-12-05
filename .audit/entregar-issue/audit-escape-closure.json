@@ -89,7 +89,7 @@
       "literal_case": {
         "procedure": "Reject attempts to treat image fixtures alone as a user approval by removing the direct user-decision source from canonical closure.",
         "status": "passed",
-        "observed": "Two actual negative mutations removed SRC-USER-APPROVAL-812 and SRC-ISSUE-811; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 3cf88754. Negative mutations were executed on material 84bb40b1 and are re-run in the part-2 cycle; the mechanism is head-independent (source-bound validation).",
+        "observed": "Two actual negative mutations removed SRC-USER-APPROVAL-812 and SRC-ISSUE-811; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 3cf88754. Negative mutations re-executed on material 3cf88754 in this cycle: validate_specification_coverage.py returned nonzero on both (exit 2), while the unmutated 17-obligation closure is READY (exit 0); the mechanism is head-independent (source-bound validation).",
         "evidence": "evidence/issue-811-audit-rejection-negative-controls.log"
       },
       "sibling_cases": [

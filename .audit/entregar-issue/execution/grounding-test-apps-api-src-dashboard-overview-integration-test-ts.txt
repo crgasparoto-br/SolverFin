@@ -1,8 +1,8 @@
-HEAD: 6b571c87e0dd32965cb2bc06c9c6b429da4e6a3d
+HEAD: 3cf887541b7fb8e16f788feca46cf448cf64d29c
 COMMAND: npm run test:integration --workspace @solverfin/api
 EXIT_CODE: 0
 REACHED: apps/api/src/dashboard-overview.integration.test.ts
-SOURCE: GitHub Actions CRITICAL validation job 137712943579, Repository CI run 45180442401
-ORIGINAL_OBSERVATION: 2026-11-23T13:10:06.9094702Z [test] dashboard-overview.integration.test.js
-SOURCE_URL: https://github.com/crgasparoto-br/SolverFin/actions/runs/45180442401
-NOTE: This is a derived reachability receipt, not a verbatim GitHub runner log; exact source line and run/job identified above.
+SOURCE: GitHub Actions CRITICAL validation, run 47512656211, job 145651388882 (CRITICAL validation), succeeded, 5m33s; PostgreSQL 16 service; checkout of exact head 3cf88754 verified at 11:06:30 GMT (git checkout --force 3cf887541b7fb8e16f788feca46cf448cf64d29c; HEAD is now at 3cf88754; Verify exact head step succeeded); integration step 1m10s with success mark; [test] dashboard-overview.integration.test.js at log line 215, 11:10:34 GMT; final line 434 at 11:11:08 GMT: 133 compiled test file(s) passed.
+ORIGINAL_OBSERVATION: [test] dashboard-overview.integration.test.js
+EXIT_BASIS: no literal "exit code 0" line appears in the web log; exit 0 is the GitHub runner's own outcome for the step (a non-zero exit fails the step), evidenced by the step success mark, the final "133 compiled test file(s) passed." line, the following steps executing, and the job conclusion "succeeded". No JUnit artifact for this module exists (only the 2.09 KB WhatsApp JUnit artifact, sha256 b05b38b36ad3767c50cbfc28380b5ed97844bd83929bdaa276bc7d5321cfab10); no JUnit was invented.
+PROVENANCE: authenticated raw log read from the job page by browser task on 05/12/2026, 08h49-08h52 -03; summary at hidden_files/regen8-part1/critical-run-47512656211-raw-log.md; job URL https://github.com/crgasparoto-br/SolverFin/actions/runs/47512656211/job/145651388882

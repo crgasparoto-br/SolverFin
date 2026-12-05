@@ -83,10 +83,59 @@
         "CI Chrome visual validation run 47512656247 success on exact head 3cf88754"
       ],
       "explanation": "normalizeRequiredCardCurrency now rejects non-ISO-4217 codes with CARD_CURRENCY_INVALID/400 (ZZZ/XXX rejected; BRL/USD/EUR/JPY accepted); docs corrected so invalid currency maps to 400 and only absence maps to 409; the currency-change lock tolerates an invalid current currency so a card recorded with ZZZ can still be corrected (the new currency is strictly validated)."
+    },
+    {
+      "source_kind": "finding",
+      "source_id": "A-005",
+      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
+      "changed_files": [
+        ".audit/entregar-issue/codebase-grounding.json",
+        ".audit/entregar-issue/execution/grounding-test-apps-api-src-dashboard-overview-integration-test-ts.txt"
+      ],
+      "evidence": [
+        "CRITICAL validation run 47512656211, job 145651388882, succeeded, 5m33s; checkout of exact head 3cf88754 verified at 11:06:30 GMT (log lines 160/178/180); integration step npm run test:integration --workspace @solverfin/api, 1m10s, success; log line 215 at 11:10:34 GMT [test] dashboard-overview.integration.test.js; final log line 434 at 11:11:08 GMT: 133 compiled test file(s) passed.",
+        ".audit/entregar-issue/execution/grounding-test-apps-api-src-dashboard-overview-integration-test-ts.txt (sha256 26a95fae4615545eaa2846be22c7881005a50c05efe17aa6531d8579784ec0d1) with explicit HEAD/COMMAND/EXIT_CODE/REACHED markers bound to the authenticated raw log",
+        "No JUnit artifact exists for this module (only the 2.09 KB WhatsApp JUnit artifact); no JUnit invented. Exit 0 is the GitHub runner's own outcome for the step (a non-zero exit fails the step), evidenced by the step success mark, the final passing line, the following steps executing, and the job conclusion succeeded — recorded explicitly in the evidence file."
+      ],
+      "validations": [
+        "validate_codebase_grounding.py exit 0: READY: codebase grounding verified at 3cf887541b7fb8e16f788feca46cf448cf64d29c (14/14 test decisions passed, 0 UNKNOWN, 0 BLOCK)",
+        "Grounding decision for apps/api/src/dashboard-overview.integration.test.ts: passed with case/command/exit/head binding (subject_sha 3cf88754, evidence_sha256 26a95fae4615545eaa2846be22c7881005a50c05efe17aa6531d8579784ec0d1)"
+      ],
+      "explanation": "The integration test decision was unknown (awaiting-exact-SHA-JUnit) because the CRITICAL run publishes no JUnit artifact for this module. The authenticated raw log of run 47512656211 was retrieved (job page) and bound with the official raw-evidence marker path of validate_codebase_grounding.py: HEAD, COMMAND, EXIT_CODE 0 and REACHED lines in a repo-internal evidence file whose sha256 is recorded in the decision. The official validator now returns READY."
+    },
+    {
+      "source_kind": "finding",
+      "source_id": "A-007",
+      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
+      "changed_files": [
+        ".audit/entregar-issue/audit-source-result.json",
+        ".audit/entregar-issue/audit-remediation.json",
+        ".audit/entregar-issue/learning-closure.json",
+        ".audit/entregar-issue/audit-escape-closure.json",
+        ".audit/entregar-issue/requirement-closure.json"
+      ],
+      "evidence": [
+        "audit-source-result.json keeps the authenticated 23/11 rejection (01f69eb6, material 19d1b5f, findings A-001/A-002/A-003) unchanged; the 05/12 rejection f1fe90e5 (material 84bb40b1, findings A-001/A-005/A-006/A-007) is recorded as subsequent_rejections with explicit provenance (file delivered by the requester, sha256 814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e, NOT published on GitHub, bytes not authenticated in the PR timeline — LIM-001). Nothing invented: the original 05/12 opinion bytes are not recoverable from any verifiable source and are documented as such, not fabricated.",
+        "Negative controls re-executed in this cycle with the canonical inputs: delivery_target_binding.py exit 3, status foreign-target, reuse_allowed=false, requires_fresh_handoff=true (output byte-identical to evidence/foreign-handoff-binding.json, sha256 69ac858f3a69f76705371998c28f190b84ac2711eb628a7f04cc15ea361fd9cd); classify_handoff_recovery.py exit 0, fresh-handoff-required; HUMAN mutations via validate_specification_coverage.py exit 2 on both removals (SRC-USER-APPROVAL-812: 1 orphan candidate; SRC-ISSUE-811: 16 orphan candidates) and exit 0 READY unmutated — the benign control is preserved.",
+        "Visual proof updated: evidence/issue-811-chrome-real.json is now the 3cf88754 Chrome measurement (sha256 cf1a853f473bd24c3f41c5f38c8c8ab2e615423d644d26e84f1917ab6dec7453, Statement visual validation run 47512656247, Success, 10m34s, 77/77 scenarios, failures=[]).",
+        "A-001 is NOT closed by this item: no #811 certificate exists and the certificate is not closed before the certificate and the terminal replay."
+      ],
+      "validations": [
+        "validate_specification_coverage.py exit 0 READY (17 obligations, 15 covered, 2 deferred)",
+        "validate_handoff_readiness.py exit 2: BLOCK only on the documentation family (documentation consistency passed but attack matrix omits documentation risk family); validate_requirement_attack_matrix.py exit 2 with the same single BLOCK; validate_codebase_grounding.py exit 0 READY (14/14); check_code_growth.py exit 0 READY (20 files)",
+        "Negative-controls log regenerated: .audit/entregar-issue/evidence/issue-811-audit-rejection-negative-controls.log (sha256 e5488c31be417dce8193487b602fd15a1071012210317b56060a0d56ea8f5fda)"
+      ],
+      "explanation": "The ledger, escape closure and learning closure now represent the current remediation state 1:1: the 23/11 rejection is preserved, the 05/12 rejection is recorded with explicit provenance (LIM-001), A-005 and A-007 are fixed with real evidence, A-006 is fixed in material 3cf88754, A-001 stays open, and the visual proof is the 3cf88754 Chrome artifact. The negative controls were re-run with the canonical inputs and the benign control (unmutated READY) is preserved."
     }
   ],
   "status": "open",
-  "honesty": "OPEN ledger: A-001 is NOT fixed (no #811 certificate exists); A-005 and A-007 are open; A-006 is fixed in material 3cf88754; A-002/A-003 remain fixed for the 23/11 rejection. The top-level status is 'open' because the schema's 'closed' value would falsely assert closure. No certificate may be built from this ledger until the open findings are resolved and an independent audit returns APROVADA.",
+  "honesty": "OPEN ledger: A-001 is NOT fixed (no #811 certificate exists); A-005 fixed by the authenticated CI raw-log grounding binding (validate_codebase_grounding.py READY, 14/14); A-007 fixed by lineage reconciliation 1:1 and the negative-control re-runs with canonical inputs (benign control preserved); A-006 is fixed in material 3cf88754; A-002/A-003 remain fixed for the 23/11 rejection. The original 05/12 opinion bytes remain unauthenticated (LIM-001) and are recorded with explicit provenance, not invented. The top-level status is 'open' because the schema's 'closed' value would falsely assert closure while A-001 is open. No certificate may be built from this ledger until A-001 is resolved and an independent audit returns APROVADA.",
   "open_findings": [
     {
       "source_id": "A-001",
@@ -95,20 +144,6 @@
       "first_rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
       "status": "open",
       "reason": "No genuine #811 certificate exists: handoff-ready.json still carries the #808/PR #809 certificate (material 06903c04). A certificate can only be built after the documentation (OBL-016/AC11) blocker and the grounding binding (A-005) are resolved, followed by an independent audit. Do not close A-001 before the certificate and the terminal replay."
-    },
-    {
-      "source_id": "A-005",
-      "source_kind": "finding",
-      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
-      "status": "open",
-      "reason": "Grounding decision for apps/api/src/dashboard-overview.integration.test.ts remains unknown (awaiting-exact-SHA-JUnit): the CRITICAL job log proves the module executed, but the formal case/command/exit/head binding in the dossier is missing. The authenticated raw log for run 47512656211 is not retrievable from this context; do not invent JUnit."
-    },
-    {
-      "source_id": "A-007",
-      "source_kind": "finding",
-      "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
-      "status": "open",
-      "reason": "This reconciliation (part 1) addresses lineage and states. A-007 closes only when the ledger, escape closure and learning closure all represent the current event AND the negative controls are re-run with the canonical inputs with the benign control preserved (part 2)."
     }
   ],
   "subsequent_rejections": [

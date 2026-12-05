@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+  "head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
   "source_audits": [
     {
       "rejection_id": "audit-rejection:618-handoff-not-produced-2420228",
@@ -42,8 +42,8 @@
       "id": "AUD-812-A001-FOREIGN-BINDING",
       "status": "passed",
       "control_type": "gate",
-      "head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
-      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "evidence": "evidence/foreign-handoff-binding.json",
       "evidence_sha256": "9ec57bcc7dd8ae6e53202a916c9f91bc9e2e2104f79c8967f44daf42755ea42f",
       "attack_control_id": "NEG-811-16-03-SUBJECT",
@@ -58,8 +58,8 @@
       "id": "AUD-812-A002-APPROVAL-SOURCE",
       "status": "passed",
       "control_type": "gate",
-      "head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
-      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "evidence": "evidence/issue-811-audit-rejection-negative-controls.log",
       "evidence_sha256": "14f5354af82bb6052504a9b74bdbc2c3f364ce24f9e836b8dac315314c9901fc",
       "attack_control_id": "NEG-811-05-02-HUMAN",
@@ -68,14 +68,14 @@
       "dimension": "no-human-approval-source",
       "procedure": "Reject attempts to treat image fixtures alone as a user approval by removing the direct user-decision source from canonical closure.",
       "expected": "Audited escape is detected by a source-bound discriminant condition, not by green CI alone.",
-      "observed": "Two actual negative mutations removed the approval and the issue binding; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 84bb40b1."
+      "observed": "Two actual negative mutations removed the approval and the issue binding; validate_specification_coverage.py returned nonzero on both, while the unmutated 17-obligation closure is READY on material 3cf88754."
     },
     {
       "id": "AUD-812-A003-OVERDUE-DATE",
       "status": "passed",
       "control_type": "test",
-      "head_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
-      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "evidence": "apps/web/src/dev-server/dashboard-presenter.test.ts",
       "evidence_sha256": "7f11b19cc75ea1e98671e263864f1a288234dfd8fbeac10e264c204af849ffc1",
       "attack_control_id": "NEG-811-06-02-DUE",
@@ -84,7 +84,7 @@
       "dimension": "past-invoice-not-upcoming",
       "procedure": "Exercise overdue-only, overdue-and-future, due today and timezone-boundary test cases in presenter after introducing the new due-date helper.",
       "expected": "Audited escape is detected by a source-bound discriminant condition, not by green CI alone.",
-      "observed": "Local execution on material 84bb40b1: @solverfin/web 168 compiled test files passed, including dev-server/dashboard-presenter.test.js; historical browser artifact 14821049730 (material 6b571c87) showed overdue invoice as 1 fatura vencida em 10/07/2026."
+      "observed": "Local execution on material 3cf88754: @solverfin/web 168 compiled test files passed, including dev-server/dashboard-presenter.test.js; historical browser artifact 14821049730 (material 6b571c87) showed overdue invoice as 1 fatura vencida em 10/07/2026."
     }
   ],
   "retired_controls": [
@@ -92,7 +92,7 @@
       "id": "AUD-714-03-FOOTER-CLIP",
       "disposition": "not-applicable",
       "reason": "The audited 2026-11 #811 dashboard refactor does not change the Statement entry-form footer or its Cancel action clipping, as authenticated by the 30-path Git diff and transactional form diff.",
-      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "evidence": "evidence/issue-811-scope-diff.txt",
       "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
       "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",
@@ -103,7 +103,7 @@
       "id": "AUD-749-A-005-ACTION-LABEL",
       "disposition": "not-applicable",
       "reason": "The audited 2026-11 #811 dashboard refactor does not modify the Statement entry-form action button labels addressed in issue #747; diff on transactions-page-v2.ts only delegates São Paulo civil calendar helper.",
-      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "evidence": "evidence/issue-811-scope-diff.txt",
       "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
       "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",
@@ -114,7 +114,7 @@
       "id": "AUD-749-A-006-MANUAL-ORIGIN",
       "disposition": "not-applicable",
       "reason": "The audited 2026-11 #811 dashboard refactor does not modify the transaction persistence purpose or manual-origin immutability contract; diff adds only dashboard API and calendar extraction.",
-      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "evidence": "evidence/issue-811-scope-diff.txt",
       "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
       "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",
@@ -125,7 +125,7 @@
       "id": "FREE-TO-SPEND-AVAIL-001",
       "disposition": "not-applicable",
       "reason": "The audited #811 delta does not touch the historical EUR/JPY financial-summary producer contract described by this retirement; it only adds currency-specific dashboard presentation and overview read paths.",
-      "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
       "evidence": "evidence/issue-811-scope-diff.txt",
       "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
       "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "control_id": "CODE-GROWTH-001",
   "status": "passed",
-  "subject_sha": "84bb40b11e8799ce83e7ab7d48f890a399fbbf0a",
+  "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
   "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
   "comparison_base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
   "policy": {
@@ -21,7 +21,7 @@
     {
       "path": "apps/api/src/card-currency-contract.ts",
       "lines_before": 157,
-      "lines_after": 178
+      "lines_after": 371
     },
     {
       "path": "apps/api/src/dashboard-overview-handler.ts",
