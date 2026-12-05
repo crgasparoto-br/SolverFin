@@ -4,10 +4,10 @@
   "resolution_policy": "all-actionable-items",
   "source": {
     "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
-    "audit_report_sha256": "c0b2b20485f9e03731d609b514857964bbd43ea387b8218a1495b205b147aeda",
+    "audit_report_sha256": "c4859649091649701b938365e4cff947fecff2077f955c9a8b3cc449cf824e00",
     "audited_head_sha": "19d1b5f5f861a5335b10e07cbf3f7c124db470fc"
   },
-  "candidate_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+  "candidate_head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
   "remediation_mode": "targeted-remediation",
   "items": [
     {
@@ -20,6 +20,7 @@
         ".audit/entregar-issue/specification-sources/SRC-USER-APPROVAL-812.txt"
       ],
       "evidence": [
+        "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7438337833",
         "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7436304786",
         "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7429320836",
         "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7114125782",
@@ -28,9 +29,9 @@
       "validations": [
         "https://github.com/crgasparoto-br/SolverFin/issues/811 (AC12 checked)",
         "https://github.com/crgasparoto-br/SolverFin/pull/812#issuecomment-7436304786",
-        "Human conference recorded for material 84bb40b1 (05/12/2026 10:13:54 UTC); previous conferences for 59a18e07 (7429320836) and 6b571c87 (7114125782) preserved; re-homologation for the new material 3cf88754 is pending (OBL-005 does not extend automatically)"
+        "Human conference recorded for material 3cf88754 (05/12/2026 12:55:36 UTC, comment 7438337833); previous conferences for 84bb40b1 (7436304786), 59a18e07 (7429320836) and 6b571c87 (7114125782) preserved; the conference binds to 3cf88754 and does not extend automatically to the new material af4730c6 (OBL-005 does not extend automatically; AC12 evaluation for af4730c6 is a pending requester decision)"
       ],
-      "explanation": "Requester explicitly reviewed exact material SHA 84bb40b1 and approved fidelity; GitHub PR comment preserves the declaration and exact Chrome artifact references, while independent audit remains separate. The approval does not extend automatically to the new material head 3cf88754; that conference is pending as OBL-005 in the regenerated closure.",
+      "explanation": "Requester explicitly reviewed exact material SHA 3cf88754 and approved fidelity; GitHub PR comment 7438337833 preserves the declaration and exact Chrome artifact references, while independent audit remains separate. The approval binds to material 3cf88754 (comment 7438337833, 05/12/2026 12:55:36 UTC); it does not extend automatically to the new material head af4730c6; that evaluation is pending as a requester decision, not as OBL-005 in this cycle.",
       "source_rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c"
     },
     {
@@ -132,10 +133,63 @@
         "Negative-controls log regenerated: .audit/entregar-issue/evidence/issue-811-audit-rejection-negative-controls.log (sha256 e5488c31be417dce8193487b602fd15a1071012210317b56060a0d56ea8f5fda)"
       ],
       "explanation": "The ledger, escape closure and learning closure now represent the current remediation state 1:1: the 23/11 rejection is preserved, the 05/12 rejection is recorded with explicit provenance (LIM-001), A-005 and A-007 are fixed with real evidence, A-006 is fixed in material 3cf88754, A-001 stays open, and the visual proof is the 3cf88754 Chrome artifact. The negative controls were re-run with the canonical inputs and the benign control (unmutated READY) is preserved."
+    },
+    {
+      "source_kind": "finding",
+      "source_id": "A-004",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
+      "changed_files": [
+        "apps/api/src/card-currency-contract.ts",
+        "apps/api/src/card-currency-contract.test.ts",
+        "apps/api/src/repositories/dashboard-overview.ts",
+        "apps/api/src/repositories/dashboard-overview.test.ts",
+        "docs/API_DASHBOARD_OVERVIEW.md",
+        "docs/CARDS.md",
+        "docs/DASHBOARD.md"
+      ],
+      "evidence": [
+        "Fix published as 71ac1cc9661ddf8d24a3f1c5c3428717d2fe4980 (parent 59f9f4df, 7 files, +81/-11), carried into the true merge with develop be2b4a9 (parents 71ac1cc9 + c582125) and the repair 84bb40b1; present in material af4730c6 (predicate and tests verified in the af4730c6 bytes)",
+        "apps/api/src/card-currency-contract.ts: hasCanonicalCardCurrencyForPurchase(cardCurrency) — ranking excludes cards without a valid default currency (null/undefined/invalid -> false)",
+        "apps/api/src/repositories/dashboard-overview.test.ts: 'excludes legacy cards with no known currency from purchase advice' and 'recommends only cards with a valid default currency' (local: dashboard-overview.test.js 9/9 passed, including the 2 A-004 tests)",
+        "Independent audit #2 (f1fe90e5, material 84bb40b1) re-evaluated A-004 as resolved in the literal case; audit #3 (f522c058) did not reopen it (A-004 is not among its findings; the nonexistent-currency case is A-006)"
+      ],
+      "validations": [
+        "Local execution on material af4730c6: dashboard-overview.test.js 9/9 passed (includes the A-004 ranking tests)",
+        "CI CRITICAL validation run 47555844766 success on exact head af4730c6 (PostgreSQL 16, integration suite includes the ranking module)"
+      ],
+      "explanation": "A-004 was raised by the independent audit of material 59a18e07 (05/12/2026, delivered to the requester, never published on GitHub). Its original rejection_id/hash cannot be authenticated in the PR timeline (auditor limitation LIM-001, confirmed by auditors #2 and #3: the 05/12 opinion on 59a18e07 was reported in the audit request but not found in the authenticated timeline, so its original ID/hash cannot be authenticated — do not invent it); therefore no source_rejection_id is recorded for this item. The fix (canonical eligibility predicate reused by the ranking, fail-closed on null/undefined/invalid currency) is in the material and was confirmed resolved in the literal case by audit #2; the separate nonexistent-currency proof is A-006, fixed independently."
+    },
+    {
+      "source_kind": "finding",
+      "source_id": "A-008",
+      "source_rejection_id": "audit-rejection:f522c058-1cff-4dc3-8944-dca9cdd5078b",
+      "remediation_mode": "targeted-remediation",
+      "status": "fixed",
+      "closure_kind": "behavioral-fix",
+      "changed_files": [
+        ".audit/entregar-issue/evidence/verify-doc-currency-contract.mjs",
+        ".audit/entregar-issue/evidence/issue-811-doc-currency-contract.json",
+        ".audit/entregar-issue/requirement-attack-matrix.json",
+        ".audit/entregar-issue/requirement-closure.json"
+      ],
+      "evidence": [
+        "evidence/issue-811-doc-currency-contract.json (sha256 ef9a41e859771e038d511e1e8f8e6721a0eefdfcb2c761dd7260ac5289f02a02): 12/12 currency-contract claims in the four docs match the code behavior derived from card-currency-contract.ts on material af4730c6",
+        "evidence/verify-doc-currency-contract.mjs (oracle: derives (code, statusCode) from the source throws and checks required + forbidden substrings per doc claim)",
+        "Real negative control: the verifier run against a mutated docs copy restoring the old CARDS.md:102 sentence (creation absence as HTTP 409) exits 2 naming DOC-CARDS-CREATION-MISSING; a verifier passing both variants would not discriminate",
+        "Matrix control NEG-811-16-04-DOCS added to REQ-811-16 (risk_family documentation, surface documentation-consistency)"
+      ],
+      "validations": [
+        "Verifier positive run on material af4730c6: exit 0, DOC-CURRENCY-CONTRACT PASS 12/12",
+        "Verifier negative run on mutated docs: exit 2, 1 contradiction named (DOC-CARDS-CREATION-MISSING)",
+        "Local execution on material af4730c6: card-currency-contract assertions pass; dashboard-overview.test.js 9/9 passed"
+      ],
+      "explanation": "OBL-016 now has discriminating documentary coverage: the currency contract (the concrete contradiction of audit #3) is verified against the executed code with a real positive and a real negative control. This does NOT close AC11/OBL-016: the terminal independent exact-SHA audit is still open, OBL-016 stays deferred, and the official matrix/readiness validator still BLOCKs on the documentation family because its rule keys on covered obligations. Clearing that BLOCK honestly requires the independent audit (or a Skill-side normative change decomposing OBL-016); no family was renamed and nothing was marked covered to force the validator."
     }
   ],
   "status": "open",
-  "honesty": "OPEN ledger: A-001 is NOT fixed (no #811 certificate exists); A-005 fixed by the authenticated CI raw-log grounding binding (validate_codebase_grounding.py READY, 14/14); A-007 fixed by lineage reconciliation 1:1 and the negative-control re-runs with canonical inputs (benign control preserved); A-006 is fixed in material 3cf88754; A-002/A-003 remain fixed for the 23/11 rejection. The original 05/12 opinion bytes remain unauthenticated (LIM-001) and are recorded with explicit provenance, not invented. The top-level status is 'open' because the schema's 'closed' value would falsely assert closure while A-001 is open. No certificate may be built from this ledger until A-001 is resolved and an independent audit returns APROVADA.",
+  "honesty": "OPEN ledger: A-001 is NOT fixed (no #811 certificate exists); A-005 fixed by the authenticated CI raw-log grounding binding (validate_codebase_grounding.py READY, 14/14 on material 3cf88754; re-binding to af4730c6 is part 2 of this cycle); A-007 fixed by lineage reconciliation 1:1 and the negative-control re-runs with canonical inputs (benign control preserved); A-006 is fixed in material 3cf88754 (ISO list) and its documentation residual is fixed in material af4730c6 (400/409 per flow, proven in CI); A-004 fixed in 71ac1cc9 and carried into af4730c6 (original audit #1 rejection_id unauthenticated — LIM-001, not recorded, not invented); A-008 fixed by the discriminating documentary control NEG-811-16-04-DOCS (OBL-016 itself stays deferred until the independent audit); A-002/A-003 remain fixed for the 23/11 rejection. The original 05/12 opinion bytes remain unauthenticated (LIM-001) and are recorded with explicit provenance, not invented. The top-level status is 'open' because the schema's 'closed' value would falsely assert closure while A-001 is open. No certificate may be built from this ledger until A-001 is resolved and an independent audit returns APROVADA.",
   "open_findings": [
     {
       "source_id": "A-001",
@@ -161,6 +215,22 @@
         "A-007"
       ],
       "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash."
+    },
+    {
+      "rejection_id": "audit-rejection:f522c058-1cff-4dc3-8944-dca9cdd5078b",
+      "verdict": "REPROVADA",
+      "material_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "published_head_sha": "e57ca069d4ebafb78fbd242477b94534ebfae33b",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+      "audit_date": "2026-12-05",
+      "finding_ids": [
+        "A-001",
+        "A-006",
+        "A-007",
+        "A-008"
+      ],
+      "delivered_file_sha256": "8f531933b52df5426d49b296bdd033bf3afc53e7a19b1dac7dc22c317878e2b9",
       "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash."
     }
   ],

@@ -9,7 +9,7 @@
       "A-002",
       "A-003"
     ],
-    "audit_report_sha256": "c0b2b20485f9e03731d609b514857964bbd43ea387b8218a1495b205b147aeda"
+    "audit_report_sha256": "c4859649091649701b938365e4cff947fecff2077f955c9a8b3cc449cf824e00"
   },
   "generalized_learning": {
     "promotion_status": "not-required",
@@ -31,6 +31,21 @@
       "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
       "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
       "learning_note": "A-006 (ISO 4217 membership, not just three-letter shape) was a candidate defect fixed in material 3cf88754; A-005 (grounding binding) and A-007 (ledger currency) are process learnings about evidence binding and ledger honesty. No systemic Skill defect is separately proven; the candidate fix and the ledger reconciliation are implementation-level. No promotion is made."
+    },
+    {
+      "kind": "independent-rejection",
+      "rejection_id": "audit-rejection:f522c058-1cff-4dc3-8944-dca9cdd5078b",
+      "finding_ids": [
+        "A-001",
+        "A-006",
+        "A-007",
+        "A-008"
+      ],
+      "material_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "audit_date": "2026-12-05",
+      "delivered_file_sha256": "8f531933b52df5426d49b296bdd033bf3afc53e7a19b1dac7dc22c317878e2b9",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
+      "learning_note": "A-006 partial was a documentation residual (400/409 per flow), fixed in material af4730c6 and proven in CI; A-007 (ledger/provenance staleness, including two inherited-control hashes) and A-008 (no discriminating documentary coverage) are process learnings about ledger currency and documentary oracles. No systemic Skill defect is separately proven; the candidate fix, the ledger reconciliation and the documentary verifier are implementation-level. The documentation-family validator BLOCK persists while OBL-016 is deferred — a contract coupling to be resolved by the independent audit or a Skill-side normative change, not by forcing the validator. No promotion is made."
     }
   ]
 }

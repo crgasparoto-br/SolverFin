@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "material_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+  "material_head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
   "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
   "evidence": [
     {
@@ -18,8 +18,8 @@
       "evidence_id": "VISUAL-NEG-811",
       "kind": "behavioral",
       "path": "evidence/issue-811-visual-negative-controls.log",
-      "sha256": "e338fb334f8c6750e0ef451ec49ba82e0b9bbb46d2dedc495fc187069107b63c",
-      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "sha256": "94c025f07d463467d520cf825101073aac1d7ad6150ec0015c9e53fdb4fd6ba1",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
       "freshness_policy": "exact-material-head",
       "producer": "node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs, material 3cf88754, local 15/15 passed",
@@ -29,8 +29,8 @@
       "evidence_id": "VISUAL-COV-811",
       "kind": "quantitative",
       "path": "evidence/issue-811-visual-coverage.log",
-      "sha256": "e2fd3942d81d762ee308445dcbdb17f7998a588941d5b5ecdde450c857b9df88",
-      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "sha256": "640793927d3b61cb7af9ab378929b3a167171ca23029107cb0a0a65fa3bd7cf9",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
       "freshness_policy": "exact-material-head",
       "producer": "node scripts/validate-statement-visual-coverage.mjs, material 3cf88754, local 77/77 passed",

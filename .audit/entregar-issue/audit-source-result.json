@@ -64,7 +64,24 @@
       ],
       "delivered_file_sha256": "814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e",
       "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
-      "reconciliation": "Finding-by-finding reconciliation is recorded in audit-remediation.json (open_findings and items): A-006 was fixed in material 3cf88754; A-001, A-005 and A-007 remain open."
+      "reconciliation": "Finding-by-finding reconciliation is recorded in audit-remediation.json (open_findings and items): A-006 fixed in material 3cf88754; A-005 and A-007 fixed in the 3cf88754 cycle (grounding binding accepted by the official validator; ledger reconciled 1:1); A-001 remains open (no #811 certificate)."
+    },
+    {
+      "rejection_id": "audit-rejection:f522c058-1cff-4dc3-8944-dca9cdd5078b",
+      "verdict": "REPROVADA",
+      "material_head_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "published_head_sha": "e57ca069d4ebafb78fbd242477b94534ebfae33b",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+      "audit_date": "2026-12-05",
+      "finding_ids": [
+        "A-001",
+        "A-006",
+        "A-007",
+        "A-008"
+      ],
+      "delivered_file_sha256": "8f531933b52df5426d49b296bdd033bf3afc53e7a19b1dac7dc22c317878e2b9",
+      "provenance": "Verdict file delivered by the requester on 2026-12-05; NOT published on GitHub; original bytes not authenticated in the PR timeline (auditor limitation LIM-001). The delivered-file hash is the hash of the file as received, not an authenticated GitHub artifact. Do not treat it as an authenticated audit issuance and do not invent an original ID or hash.",
+      "reconciliation": "Finding-by-finding reconciliation is recorded in audit-remediation.json (open_findings and items): A-006 (documentation 400/409) fixed in material af4730c6; A-007 and A-008 fixed in this cycle (ledger/provenance reconciliation; discriminating documentary control NEG-811-16-04-DOCS); A-001 remains open."
     }
   ]
 }
