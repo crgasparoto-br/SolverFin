@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-23T13:07:04.301Z",
-  "commit": "6b571c87e0dd32965cb2bc06c9c6b429da4e6a3d",
+  "generatedAt": "2026-12-04T22:41:35.260Z",
+  "commit": "59a18e079ad964114e43bb160b4c03b2695d4a26",
   "route": "/dashboard",
   "state": "normal",
-  "browser": "Google Chrome 157.0.8103.78",
+  "browser": "Google Chrome 158.0.8127.88",
   "pages": [
     {
       "width": 320,

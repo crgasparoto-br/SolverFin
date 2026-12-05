@@ -7,11 +7,11 @@
       "evidence_id": "CHROME-811",
       "kind": "quantitative",
       "path": "evidence/issue-811-chrome-real.json",
-      "sha256": "f79ce85f651280e4d5e768f6e45ce06ca25d1db84c4fb28387f7767e3ee8f737",
-      "subject_sha": "6b571c87e0dd32965cb2bc06c9c6b429da4e6a3d",
-      "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+      "sha256": "7b56bdc2ad24b30c8199301c893a61f3668a621d01e120bca27dfea89aedadb1",
+      "subject_sha": "59a18e079ad964114e43bb160b4c03b2695d4a26",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
       "freshness_policy": "exact-material-head",
-      "producer": "GitHub Actions Statement visual validation run 45180442374",
+      "producer": "GitHub Actions Statement visual validation run 47429428976 (attempt 2)",
       "status": "passed"
     },
     {
