@@ -71,19 +71,25 @@
         "apps/api/src/repositories/dashboard-overview.test.ts",
         "docs/API_DASHBOARD_OVERVIEW.md",
         "docs/CARDS.md",
-        "docs/DASHBOARD.md"
+        "docs/DASHBOARD.md",
+        "docs/API_CREDIT_CARDS_INVOICES.md",
+        "apps/api/src/credit-card-accounts.integration.test.ts"
       ],
       "evidence": [
         "Material 3cf88754 (published commit 3cf887541b7fb8e16f788feca46cf448cf64d29c, parent f8110bef)",
         "apps/api/src/card-currency-contract.ts (canonical ISO_4217_CURRENCY_CODES, 162 codes from Intl.supportedValuesOf(\"currency\"))",
-        "card-currency-contract.test.ts + dashboard-overview.test.ts (10/10 tests pass locally, including BRL/USD/EUR positive and ZZZ/XXX/short/absent negatives)"
+        "card-currency-contract.test.ts + dashboard-overview.test.ts (10/10 tests pass locally, including BRL/USD/EUR positive and ZZZ/XXX/short/absent negatives)",
+        "Documentation fix published as af4730c6 (parent e57ca069, 3 files): docs/CARDS.md:102 corrected (creation without currency -> 400 CARD_CURRENCY_REQUIRED; 409 only for purchase on an existing card without registered currency); docs/API_CREDIT_CARDS_INVOICES.md documents currency as required on creation and the example now includes \"currency\": \"BRL\".",
+        "New integration test runRejectsAccountWithoutCurrency in apps/api/src/credit-card-accounts.integration.test.ts (POST /api/credit-card-accounts without currency -> 400 CARD_CURRENCY_REQUIRED), proven in CI (CRITICAL run 47555844766)."
       ],
       "validations": [
         "Local execution on material 3cf88754: card-currency-contract.test.js + dashboard-overview.test.js 10/10 passed",
         "CI CRITICAL validation run 47512656211 success on exact head 3cf88754 (PostgreSQL 16)",
-        "CI Chrome visual validation run 47512656247 success on exact head 3cf88754"
+        "CI Chrome visual validation run 47512656247 success on exact head 3cf88754",
+        "CI CRITICAL validation run 47555844766 success on exact head af4730c6 (PostgreSQL 16; integration suite includes runRejectsAccountWithoutCurrency)",
+        "CI Chrome visual validation run 47555844754 attempt 2 success on exact head af4730c6 (77/77 scenarios)"
       ],
-      "explanation": "normalizeRequiredCardCurrency now rejects non-ISO-4217 codes with CARD_CURRENCY_INVALID/400 (ZZZ/XXX rejected; BRL/USD/EUR/JPY accepted); docs corrected so invalid currency maps to 400 and only absence maps to 409; the currency-change lock tolerates an invalid current currency so a card recorded with ZZZ can still be corrected (the new currency is strictly validated)."
+      "explanation": "normalizeRequiredCardCurrency now rejects non-ISO-4217 codes with CARD_CURRENCY_INVALID/400 (ZZZ/XXX rejected; BRL/USD/EUR/JPY accepted); docs corrected per flow: creation without currency -> 400 CARD_CURRENCY_REQUIRED, creation/purchase with an invalid currency -> 400 CARD_CURRENCY_INVALID, purchase on an existing card without registered currency -> 409 CARD_CURRENCY_REQUIRED (the 3cf88754 docs had conflated creation absence as 409; corrected in af4730c6). The currency-change lock tolerates an invalid current currency so a card recorded with ZZZ can still be corrected (the new currency is strictly validated)."
     },
     {
       "source_kind": "finding",
@@ -94,18 +100,20 @@
       "closure_kind": "behavioral-fix",
       "changed_files": [
         ".audit/entregar-issue/codebase-grounding.json",
-        ".audit/entregar-issue/execution/grounding-test-apps-api-src-dashboard-overview-integration-test-ts.txt"
+        ".audit/entregar-issue/execution/grounding-test-apps-api-src-dashboard-overview-integration-test-ts.txt",
+        ".audit/entregar-issue/execution/grounding-test-apps-api-src-credit-card-accounts-integration-test-ts.txt"
       ],
       "evidence": [
-        "CRITICAL validation run 47512656211, job 145651388882, succeeded, 5m33s; checkout of exact head 3cf88754 verified at 11:06:30 GMT (log lines 160/178/180); integration step npm run test:integration --workspace @solverfin/api, 1m10s, success; log line 215 at 11:10:34 GMT [test] dashboard-overview.integration.test.js; final log line 434 at 11:11:08 GMT: 133 compiled test file(s) passed.",
-        ".audit/entregar-issue/execution/grounding-test-apps-api-src-dashboard-overview-integration-test-ts.txt (sha256 26a95fae4615545eaa2846be22c7881005a50c05efe17aa6531d8579784ec0d1) with explicit HEAD/COMMAND/EXIT_CODE/REACHED markers bound to the authenticated raw log",
-        "No JUnit artifact exists for this module (only the 2.09 KB WhatsApp JUnit artifact); no JUnit invented. Exit 0 is the GitHub runner's own outcome for the step (a non-zero exit fails the step), evidenced by the step success mark, the final passing line, the following steps executing, and the job conclusion succeeded — recorded explicitly in the evidence file."
+        "CRITICAL validation run 47555844766, job 145785936885, succeeded, 4m23s; checkout of exact head af4730c6 verified at 18:49:06Z (HEAD is now at af4730c6; Verify exact head step succeeded); integration step npm run test:integration --workspace @solverfin/api, 57s, success; [test] dashboard-overview.integration.test.js at 18:52:18Z and [test] credit-card-accounts.integration.test.js at 18:52:11Z; final line at 18:52:46Z: 133 compiled test file(s) passed.",
+        ".audit/entregar-issue/execution/grounding-test-apps-api-src-dashboard-overview-integration-test-ts.txt (sha256 b56e98e64948b34fd951d55d7fba65ac207d116a7dc6f4e6e26be16feb0aeded) with explicit HEAD/COMMAND/EXIT_CODE/REACHED markers bound to the authenticated raw log",
+        ".audit/entregar-issue/execution/grounding-test-apps-api-src-credit-card-accounts-integration-test-ts.txt (sha256 cc52b3a6312401c48a307675656e84a1826e51a6d2e663f16d0b9a88952f8f43) with explicit HEAD/COMMAND/EXIT_CODE/REACHED markers bound to the authenticated raw log; the case name runRejectsAccountWithoutCurrency does NOT appear in the raw log (the runner registers file names, not case names) — the binding is at file level, recorded explicitly in the evidence file",
+        "No JUnit artifact exists for these modules (only the 2.09 KB WhatsApp JUnit artifact, sha256 209c44a62a24eff259d2a8ec4f47f04f9882202405a35492ea436d0beda17539); no JUnit invented. Exit 0 is the GitHub runner's own outcome for the step (a non-zero exit fails the step), evidenced by the step success mark, the final passing line, the following steps executing, and the job conclusion succeeded — recorded explicitly in the evidence files."
       ],
       "validations": [
-        "validate_codebase_grounding.py exit 0: READY: codebase grounding verified at 3cf887541b7fb8e16f788feca46cf448cf64d29c (14/14 test decisions passed, 0 UNKNOWN, 0 BLOCK)",
-        "Grounding decision for apps/api/src/dashboard-overview.integration.test.ts: passed with case/command/exit/head binding (subject_sha 3cf88754, evidence_sha256 26a95fae4615545eaa2846be22c7881005a50c05efe17aa6531d8579784ec0d1)"
+        "validate_codebase_grounding.py exit 0: READY: codebase grounding verified at af4730c65ba0029f5f1fe045009ffe8305ea2421 (15/15 test decisions passed, 0 UNKNOWN, 0 BLOCK)",
+        "Grounding decisions for apps/api/src/dashboard-overview.integration.test.ts and apps/api/src/credit-card-accounts.integration.test.ts: passed with case/command/exit/head binding (subject_sha af4730c6, evidence_sha256 b56e98e64948... / cc52b3a63124...)"
       ],
-      "explanation": "The integration test decision was unknown (awaiting-exact-SHA-JUnit) because the CRITICAL run publishes no JUnit artifact for this module. The authenticated raw log of run 47512656211 was retrieved (job page) and bound with the official raw-evidence marker path of validate_codebase_grounding.py: HEAD, COMMAND, EXIT_CODE 0 and REACHED lines in a repo-internal evidence file whose sha256 is recorded in the decision. The official validator now returns READY."
+      "explanation": "The two integration test decisions were unknown (awaiting-exact-SHA-JUnit) because the CRITICAL run publishes no JUnit artifact for these modules. The authenticated raw log of run 47555844766 was retrieved (job page) and bound with the official raw-evidence marker path of validate_codebase_grounding.py: HEAD, COMMAND, EXIT_CODE 0 and REACHED lines in repo-internal evidence files whose sha256 values are recorded in the decisions. The dashboard-overview file is bound by its [test] line at 18:52:18Z; the credit-card-accounts file by its [test] line at 18:52:11Z (the only occurrence of credit-card-accounts in the raw log). The case name runRejectsAccountWithoutCurrency does not appear in the log and is not claimed there. The official validator now returns READY."
     },
     {
       "source_kind": "finding",
@@ -124,15 +132,15 @@
       "evidence": [
         "audit-source-result.json keeps the authenticated 23/11 rejection (01f69eb6, material 19d1b5f, findings A-001/A-002/A-003) unchanged; the 05/12 rejection f1fe90e5 (material 84bb40b1, findings A-001/A-005/A-006/A-007) is recorded as subsequent_rejections with explicit provenance (file delivered by the requester, sha256 814088b59daf9353126588244b35ea7d39f7ee0caaaf9d0705d826b4bbd2397e, NOT published on GitHub, bytes not authenticated in the PR timeline — LIM-001). Nothing invented: the original 05/12 opinion bytes are not recoverable from any verifiable source and are documented as such, not fabricated.",
         "Negative controls re-executed in this cycle with the canonical inputs: delivery_target_binding.py exit 3, status foreign-target, reuse_allowed=false, requires_fresh_handoff=true (output byte-identical to evidence/foreign-handoff-binding.json, sha256 69ac858f3a69f76705371998c28f190b84ac2711eb628a7f04cc15ea361fd9cd); classify_handoff_recovery.py exit 0, fresh-handoff-required; HUMAN mutations via validate_specification_coverage.py exit 2 on both removals (SRC-USER-APPROVAL-812: 1 orphan candidate; SRC-ISSUE-811: 16 orphan candidates) and exit 0 READY unmutated — the benign control is preserved.",
-        "Visual proof updated: evidence/issue-811-chrome-real.json is now the 3cf88754 Chrome measurement (sha256 cf1a853f473bd24c3f41c5f38c8c8ab2e615423d644d26e84f1917ab6dec7453, Statement visual validation run 47512656247, Success, 10m34s, 77/77 scenarios, failures=[]).",
+        "Visual proof updated: evidence/issue-811-chrome-real.json is now the af4730c6 Chrome measurement (sha256 a25ed90fe05e729fc44af3c0f7c709fbe7e6464aa04c71dca575bf9273222100, Statement visual validation run 47555844754 (attempt 2), Success, 10m47s, 77/77 scenarios, failures=[]).",
         "A-001 is NOT closed by this item: no #811 certificate exists and the certificate is not closed before the certificate and the terminal replay."
       ],
       "validations": [
         "validate_specification_coverage.py exit 0 READY (17 obligations, 15 covered, 2 deferred)",
-        "validate_handoff_readiness.py exit 2: BLOCK only on the documentation family (documentation consistency passed but attack matrix omits documentation risk family); validate_requirement_attack_matrix.py exit 2 with the same single BLOCK; validate_codebase_grounding.py exit 0 READY (14/14); check_code_growth.py exit 0 READY (20 files)",
-        "Negative-controls log regenerated: .audit/entregar-issue/evidence/issue-811-audit-rejection-negative-controls.log (sha256 e5488c31be417dce8193487b602fd15a1071012210317b56060a0d56ea8f5fda)"
+        "validate_handoff_readiness.py exit 2: BLOCK only on the documentation family (documentation consistency passed but attack matrix omits documentation risk family); validate_requirement_attack_matrix.py exit 2 with the same single BLOCK; validate_codebase_grounding.py exit 0 READY (15/15); check_code_growth.py exit 0 READY (20 files)",
+        "Negative-controls log regenerated: .audit/entregar-issue/evidence/issue-811-audit-rejection-negative-controls.log (sha256 1e388d2a03a98bd832bc6cc34f81ba50bf52d49b2d8787b2408a8b0481a0f542)"
       ],
-      "explanation": "The ledger, escape closure and learning closure now represent the current remediation state 1:1: the 23/11 rejection is preserved, the 05/12 rejection is recorded with explicit provenance (LIM-001), A-005 and A-007 are fixed with real evidence, A-006 is fixed in material 3cf88754, A-001 stays open, and the visual proof is the 3cf88754 Chrome artifact. The negative controls were re-run with the canonical inputs and the benign control (unmutated READY) is preserved."
+      "explanation": "The ledger, escape closure and learning closure now represent the current remediation state 1:1: the 23/11 rejection is preserved, the 05/12 rejection is recorded with explicit provenance (LIM-001), A-005 and A-007 are fixed with real evidence, A-006 is fixed in material 3cf88754, A-001 stays open, and the visual proof is the af4730c6 Chrome artifact. The negative controls were re-run with the canonical inputs and the benign control (unmutated READY) is preserved."
     },
     {
       "source_kind": "finding",
@@ -189,7 +197,7 @@
     }
   ],
   "status": "open",
-  "honesty": "OPEN ledger: A-001 is NOT fixed (no #811 certificate exists); A-005 fixed by the authenticated CI raw-log grounding binding (validate_codebase_grounding.py READY, 14/14 on material 3cf88754; re-binding to af4730c6 is part 2 of this cycle); A-007 fixed by lineage reconciliation 1:1 and the negative-control re-runs with canonical inputs (benign control preserved); A-006 is fixed in material 3cf88754 (ISO list) and its documentation residual is fixed in material af4730c6 (400/409 per flow, proven in CI); A-004 fixed in 71ac1cc9 and carried into af4730c6 (original audit #1 rejection_id unauthenticated — LIM-001, not recorded, not invented); A-008 fixed by the discriminating documentary control NEG-811-16-04-DOCS (OBL-016 itself stays deferred until the independent audit); A-002/A-003 remain fixed for the 23/11 rejection. The original 05/12 opinion bytes remain unauthenticated (LIM-001) and are recorded with explicit provenance, not invented. The top-level status is 'open' because the schema's 'closed' value would falsely assert closure while A-001 is open. No certificate may be built from this ledger until A-001 is resolved and an independent audit returns APROVADA.",
+  "honesty": "OPEN ledger: A-001 is NOT fixed (no #811 certificate exists); A-005 fixed by the authenticated CI raw-log grounding binding (validate_codebase_grounding.py READY, 15/15 on material af4730c6, re-bound in part 2 of this cycle from the 14/14 binding on material 3cf88754); A-007 fixed by lineage reconciliation 1:1 and the negative-control re-runs with canonical inputs (benign control preserved); A-006 is fixed in material 3cf88754 (ISO list) and its documentation residual is fixed in material af4730c6 (400/409 per flow, proven in CI); A-004 fixed in 71ac1cc9 and carried into af4730c6 (original audit #1 rejection_id unauthenticated — LIM-001, not recorded, not invented); A-008 fixed by the discriminating documentary control NEG-811-16-04-DOCS (OBL-016 itself stays deferred until the independent audit); A-002/A-003 remain fixed for the 23/11 rejection. The original 05/12 opinion bytes remain unauthenticated (LIM-001) and are recorded with explicit provenance, not invented. The top-level status is 'open' because the schema's 'closed' value would falsely assert closure while A-001 is open. No certificate may be built from this ledger until A-001 is resolved and an independent audit returns APROVADA.",
   "open_findings": [
     {
       "source_id": "A-001",
@@ -197,7 +205,7 @@
       "source_rejection_id": "audit-rejection:f1fe90e5-a8cc-4346-894d-a4b1bb72db98",
       "first_rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
       "status": "open",
-      "reason": "No genuine #811 certificate exists: handoff-ready.json still carries the #808/PR #809 certificate (material 06903c04). A certificate can only be built after the documentation (OBL-016/AC11) blocker and the grounding binding (A-005) are resolved, followed by an independent audit. Do not close A-001 before the certificate and the terminal replay."
+      "reason": "No genuine #811 certificate exists: handoff-ready.json still carries the #808/PR #809 certificate (material 06903c04). A certificate can only be built after the documentation (OBL-016/AC11) blocker is resolved (the grounding binding, A-005, is resolved for af4730c6), followed by an independent audit. Do not close A-001 before the certificate and the terminal replay."
     }
   ],
   "subsequent_rejections": [

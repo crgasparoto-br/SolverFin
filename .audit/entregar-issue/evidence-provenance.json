@@ -7,11 +7,11 @@
       "evidence_id": "CHROME-811",
       "kind": "quantitative",
       "path": "evidence/issue-811-chrome-real.json",
-      "sha256": "cf1a853f473bd24c3f41c5f38c8c8ab2e615423d644d26e84f1917ab6dec7453",
-      "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+      "sha256": "a25ed90fe05e729fc44af3c0f7c709fbe7e6464aa04c71dca575bf9273222100",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
       "freshness_policy": "exact-material-head",
-      "producer": "GitHub Actions Statement visual validation run 47512656247",
+      "producer": "GitHub Actions Statement visual validation run 47555844754 (attempt 2)",
       "status": "passed"
     },
     {
@@ -22,7 +22,7 @@
       "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
       "freshness_policy": "exact-material-head",
-      "producer": "node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs, material 3cf88754, local 15/15 passed",
+      "producer": "node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs, material af4730c6, local 15/15 passed",
       "status": "passed"
     },
     {
@@ -33,7 +33,7 @@
       "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
       "freshness_policy": "exact-material-head",
-      "producer": "node scripts/validate-statement-visual-coverage.mjs, material 3cf88754, local 77/77 passed",
+      "producer": "node scripts/validate-statement-visual-coverage.mjs, material af4730c6, local 77/77 passed",
       "status": "passed"
     }
   ]

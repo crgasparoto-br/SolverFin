@@ -61,7 +61,7 @@
       "head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "evidence": "evidence/issue-811-audit-rejection-negative-controls.log",
-      "evidence_sha256": "6e7e8bba16027a582f7a4636429def20c46f93acbe0282a5e0d7296faf624189",
+      "evidence_sha256": "1e388d2a03a98bd832bc6cc34f81ba50bf52d49b2d8787b2408a8b0481a0f542",
       "attack_control_id": "NEG-811-05-02-HUMAN",
       "risk_family": "reference-liveness",
       "surface": "approval-provenance",

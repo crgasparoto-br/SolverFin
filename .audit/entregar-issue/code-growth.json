@@ -2,7 +2,7 @@
   "schema_version": 1,
   "control_id": "CODE-GROWTH-001",
   "status": "passed",
-  "subject_sha": "3cf887541b7fb8e16f788feca46cf448cf64d29c",
+  "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
   "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
   "comparison_base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
   "policy": {

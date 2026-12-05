@@ -88,4 +88,4 @@ RUN: Local workspace test run on material af4730c6 (@solverfin/web 168 compiled 
 
 OBSERVED: overdue/due-today/future branches and named regression tests found in immutable source
 
-REAL_CHROME: 47512656247, issue-606-core-dashboard.json on material 3cf88754: 320, 390, 1366 viewport measurements, globalOverflow=false, failures=[]; visual-gate-index.json: 77 scenarios passed.
+REAL_CHROME: 47555844754 (attempt 2), issue-606-core-dashboard.json on material af4730c6: 320, 390, 1366 viewport measurements, globalOverflow=false, failures=[]; visual-gate-index.json: 77 scenarios passed.
