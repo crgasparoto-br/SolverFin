@@ -22,6 +22,190 @@ export class CardCurrencyContractError extends Error {
   }
 }
 
+/**
+ * Códigos alfabéticos ISO 4217 ativos aceitos como moeda padrão de cartão.
+ * Fonte única do contrato canônico: lista explícita, congelada no código para
+ * que a validação não mude silenciosamente com a versão do Node/ICU. A lista
+ * corresponde aos códigos de moeda ativos expostos pela plataforma
+ * (`Intl.supportedValuesOf("currency")`) no momento da escrita; `XXX`
+ * ("nenhuma moeda") nunca é uma moeda padrão válida e fica fora da lista.
+ * Qualquer código de três letras fora desta lista (ex.: `ZZZ`) é inválido.
+ */
+export const ISO_4217_CURRENCY_CODES: ReadonlySet<string> = new Set([
+  "AED",
+  "AFN",
+  "ALL",
+  "AMD",
+  "ANG",
+  "AOA",
+  "ARS",
+  "AUD",
+  "AWG",
+  "AZN",
+  "BAM",
+  "BBD",
+  "BDT",
+  "BGN",
+  "BHD",
+  "BIF",
+  "BMD",
+  "BND",
+  "BOB",
+  "BRL",
+  "BSD",
+  "BTN",
+  "BWP",
+  "BYN",
+  "BZD",
+  "CAD",
+  "CDF",
+  "CHF",
+  "CLP",
+  "CNY",
+  "COP",
+  "CRC",
+  "CUC",
+  "CUP",
+  "CVE",
+  "CZK",
+  "DJF",
+  "DKK",
+  "DOP",
+  "DZD",
+  "EGP",
+  "ERN",
+  "ETB",
+  "EUR",
+  "FJD",
+  "FKP",
+  "GBP",
+  "GEL",
+  "GHS",
+  "GIP",
+  "GMD",
+  "GNF",
+  "GTQ",
+  "GYD",
+  "HKD",
+  "HNL",
+  "HRK",
+  "HTG",
+  "HUF",
+  "IDR",
+  "ILS",
+  "INR",
+  "IQD",
+  "IRR",
+  "ISK",
+  "JMD",
+  "JOD",
+  "JPY",
+  "KES",
+  "KGS",
+  "KHR",
+  "KMF",
+  "KPW",
+  "KRW",
+  "KWD",
+  "KYD",
+  "KZT",
+  "LAK",
+  "LBP",
+  "LKR",
+  "LRD",
+  "LSL",
+  "LYD",
+  "MAD",
+  "MDL",
+  "MGA",
+  "MKD",
+  "MMK",
+  "MNT",
+  "MOP",
+  "MRU",
+  "MUR",
+  "MVR",
+  "MWK",
+  "MXN",
+  "MYR",
+  "MZN",
+  "NAD",
+  "NGN",
+  "NIO",
+  "NOK",
+  "NPR",
+  "NZD",
+  "OMR",
+  "PAB",
+  "PEN",
+  "PGK",
+  "PHP",
+  "PKR",
+  "PLN",
+  "PYG",
+  "QAR",
+  "RON",
+  "RSD",
+  "RUB",
+  "RWF",
+  "SAR",
+  "SBD",
+  "SCR",
+  "SDG",
+  "SEK",
+  "SGD",
+  "SHP",
+  "SLE",
+  "SLL",
+  "SOS",
+  "SRD",
+  "SSP",
+  "STN",
+  "SVC",
+  "SYP",
+  "SZL",
+  "THB",
+  "TJS",
+  "TMT",
+  "TND",
+  "TOP",
+  "TRY",
+  "TTD",
+  "TWD",
+  "TZS",
+  "UAH",
+  "UGX",
+  "USD",
+  "UYU",
+  "UZS",
+  "VES",
+  "VND",
+  "VUV",
+  "WST",
+  "XAF",
+  "XCD",
+  "XCG",
+  "XDR",
+  "XOF",
+  "XPF",
+  "XSU",
+  "YER",
+  "ZAR",
+  "ZMW",
+  "ZWG",
+  "ZWL",
+]);
+
+/** Verdadeiro somente para codigos ISO 4217 reais (nao basta ter tres letras). */
+function isIso4217CurrencyCode(normalized: string): boolean {
+  return ISO_4217_CURRENCY_CODES.has(normalized);
+}
+
+/** Verdadeiro somente para valores que normalizam para um codigo ISO 4217 real. */
+function hasValidIso4217Currency(value: unknown): boolean {
+  return typeof value === "string" && isIso4217CurrencyCode(value.trim().toUpperCase());
+}
+
 export function normalizeRequiredCardCurrency(value: unknown): string {
   if (typeof value !== "string") {
     throw new CardCurrencyContractError(
@@ -33,10 +217,10 @@ export function normalizeRequiredCardCurrency(value: unknown): string {
 
   const normalized = value.trim().toUpperCase();
 
-  if (!/^[A-Z]{3}$/.test(normalized)) {
+  if (!isIso4217CurrencyCode(normalized)) {
     throw new CardCurrencyContractError(
       "CARD_CURRENCY_INVALID",
-      "Informe uma moeda válida com três letras, como BRL, USD ou EUR.",
+      "Informe uma moeda ISO 4217 válida, como BRL, USD ou EUR.",
       400,
     );
   }
@@ -121,8 +305,17 @@ export function assertCardCurrencyChangeAllowed(
     return;
   }
 
-  const current = normalizeRequiredCardCurrency(currentCurrency);
+  // A moeda nova é sempre validada estritamente. Uma moeda atual inválida
+  // (ex.: código de três letras não-ISO gravado antes do endurecimento da
+  // validação) não é uma moeda válida a proteger: a correção para uma moeda
+  // válida não é bloqueada pelo travamento de moeda.
   const next = normalizeRequiredCardCurrency(nextCurrency);
+
+  if (!hasValidIso4217Currency(currentCurrency)) {
+    return;
+  }
+
+  const current = normalizeRequiredCardCurrency(currentCurrency);
 
   if (current !== next && hasFinancialHistory) {
     throw new CardCurrencyContractError(
@@ -148,7 +341,7 @@ export async function assertCardCurrencyChangeAllowedForContext(
   currentCurrency: string | undefined,
   nextCurrency: string,
 ): Promise<void> {
-  if (currentCurrency !== undefined) {
+  if (currentCurrency !== undefined && hasValidIso4217Currency(currentCurrency)) {
     const current = normalizeRequiredCardCurrency(currentCurrency);
     const next = normalizeRequiredCardCurrency(nextCurrency);
 

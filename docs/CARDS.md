@@ -64,7 +64,9 @@ Quando um agrupador legado nao possui moeda padrao:
   regra canônica (`hasCanonicalCardCurrencyForPurchase`): o agrupador sem
   moeda padrao valida fica fora do ranking, em vez de ser recomendado com
   moeda "Não informada" — a compra nele seria rejeitada com HTTP 409
-  (`CARD_CURRENCY_REQUIRED`).
+  (`CARD_CURRENCY_REQUIRED`) quando a moeda esta ausente, e com HTTP 400
+  (`CARD_CURRENCY_INVALID`) quando a moeda informada nao e um codigo
+  ISO 4217 valido.
 
 Criar um novo instrumento ativo em um agrupador bloqueado deve ser o caminho principal para voltar a usar esse agrupador quando o problema for ausencia de instrumento. Configurar a moeda padrao do cartao e o caminho principal quando o bloqueio for monetario.
 
@@ -97,9 +99,9 @@ Parcelas devem preservar a origem da compra. A fatura consolida os valores por a
 
 Cada fatura e monomoeda. Uma compra so pode compor uma fatura existente quando a moeda ISO normalizada da compra for exatamente igual a moeda da fatura. Nao existe conversao cambial implicita nesse fluxo: divergencia de moeda deve ser rejeitada antes de persistir `Transaction`, `Installment`, `Invoice`, previsao ou auditoria relacionada a operacao.
 
-Novos cartoes criados pelo contrato HTTP de `credit-card-accounts` devem informar uma moeda ISO 4217 de tres letras. A tela `Cartoes` usa essa moeda do agrupador como valor padrao da nova compra. O campo e informativo no modal e nao deve ser usado como mecanismo para transformar um cartao em multi-moeda por compra.
+Novos cartoes criados pelo contrato HTTP de `credit-card-accounts` devem informar um codigo ISO 4217 valido: nao basta ter tres letras — codigos inexistentes (ex.: ZZZ) sao rejeitados com HTTP 400 (`CARD_CURRENCY_INVALID`); a ausencia e rejeitada com HTTP 409 (`CARD_CURRENCY_REQUIRED`). A tela `Cartoes` usa essa moeda do agrupador como valor padrao da nova compra. O campo e informativo no modal e nao deve ser usado como mecanismo para transformar um cartao em multi-moeda por compra.
 
-Para cartoes existentes, a migracao pode preencher a moeda apenas quando houver uma fonte inequivoca: uma unica moeda normalizada nas faturas, uma unica moeda nas transacoes do cartao ou, sem historico monetario do cartao, a moeda da conta de pagamento vinculada. Casos ambiguos permanecem sem moeda ate revisao do usuario; nao existe fallback generico para `BRL`.
+Para cartoes existentes, a migracao pode preencher a moeda apenas quando houver uma fonte inequivoca: uma unica moeda normalizada nas faturas, uma unica moeda nas transacoes do cartao ou, sem historico monetario do cartao, a moeda da conta de pagamento vinculada. Casos ambiguos permanecem sem moeda ate revisao do usuario; nao existe fallback generico para `BRL`. Um codigo preenchido pela migracao que nao seja um codigo ISO 4217 real passa a ser tratado como invalido — fora do ranking de melhor cartao e com compras rejeitadas — ate que o usuario corrija a moeda em `Contas e Cartoes`.
 
 A mesma regra vale para parcelas futuras, recorrencias materializadas e movimentacao de compra entre periodos. Uma movimentacao deve validar a moeda da fatura de origem e, quando ja existir, da fatura de destino antes de alterar a compra ou qualquer total.
 

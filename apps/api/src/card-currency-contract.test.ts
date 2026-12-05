@@ -11,6 +11,7 @@ import {
 } from "./card-currency-contract.js";
 
 assert.equal(normalizeRequiredCardCurrency(" usd "), "USD");
+assert.equal(normalizeRequiredCardCurrency("EUR"), "EUR");
 assert.throws(
   () => normalizeRequiredCardCurrency(undefined),
   (error: unknown) =>
@@ -23,8 +24,30 @@ assert.throws(
   (error: unknown) =>
     error instanceof CardCurrencyContractError && error.code === "CARD_CURRENCY_INVALID",
 );
+assert.throws(
+  () => normalizeRequiredCardCurrency("ZZZ"),
+  (error: unknown) =>
+    error instanceof CardCurrencyContractError &&
+    error.code === "CARD_CURRENCY_INVALID" &&
+    error.statusCode === 400,
+);
+assert.throws(
+  () => normalizeRequiredCardCurrency("zzz"),
+  (error: unknown) =>
+    error instanceof CardCurrencyContractError &&
+    error.code === "CARD_CURRENCY_INVALID" &&
+    error.statusCode === 400,
+);
+assert.throws(
+  () => normalizeRequiredCardCurrency("XXX"),
+  (error: unknown) =>
+    error instanceof CardCurrencyContractError &&
+    error.code === "CARD_CURRENCY_INVALID" &&
+    error.statusCode === 400,
+);
 
 assert.equal(resolveCanonicalCardPurchaseCurrency("USD", undefined), "USD");
+assert.equal(resolveCanonicalCardPurchaseCurrency("BRL", undefined), "BRL");
 assert.equal(resolveCanonicalCardPurchaseCurrency(" usd ", "USD"), "USD");
 assert.throws(
   () => resolveCanonicalCardPurchaseCurrency(undefined, undefined),
@@ -34,17 +57,28 @@ assert.throws(
     error.statusCode === 409,
 );
 assert.throws(
+  () => resolveCanonicalCardPurchaseCurrency("ZZZ", undefined),
+  (error: unknown) =>
+    error instanceof CardCurrencyContractError &&
+    error.code === "CARD_CURRENCY_INVALID" &&
+    error.statusCode === 400,
+);
+assert.throws(
   () => resolveCanonicalCardPurchaseCurrency("BRL", "USD"),
   (error: unknown) =>
     error instanceof CardCurrencyContractError && error.code === "CARD_PURCHASE_CURRENCY_MISMATCH",
 );
 
 assert.equal(hasCanonicalCardCurrencyForPurchase("BRL"), true);
+assert.equal(hasCanonicalCardCurrencyForPurchase("EUR"), true);
 assert.equal(hasCanonicalCardCurrencyForPurchase(" usd "), true);
 assert.equal(hasCanonicalCardCurrencyForPurchase(null), false);
 assert.equal(hasCanonicalCardCurrencyForPurchase(undefined), false);
 assert.equal(hasCanonicalCardCurrencyForPurchase("BR"), false);
 assert.equal(hasCanonicalCardCurrencyForPurchase("REAL"), false);
+assert.equal(hasCanonicalCardCurrencyForPurchase("ZZZ"), false);
+assert.equal(hasCanonicalCardCurrencyForPurchase("zzz"), false);
+assert.equal(hasCanonicalCardCurrencyForPurchase("XXX"), false);
 
 assert.doesNotThrow(() => assertLinkedPaymentAccountCurrency("usd", " USD "));
 assert.throws(
@@ -57,10 +91,25 @@ assert.throws(
 assert.doesNotThrow(() => assertCardCurrencyChangeAllowed(undefined, "USD", true));
 assert.doesNotThrow(() => assertCardCurrencyChangeAllowed("USD", "USD", true));
 assert.doesNotThrow(() => assertCardCurrencyChangeAllowed("USD", "BRL", false));
+assert.doesNotThrow(() => assertCardCurrencyChangeAllowed("ZZZ", "BRL", true));
 assert.throws(
   () => assertCardCurrencyChangeAllowed("USD", "BRL", true),
   (error: unknown) =>
     error instanceof CardCurrencyContractError && error.code === "CARD_CURRENCY_LOCKED",
+);
+assert.throws(
+  () => assertCardCurrencyChangeAllowed("BRL", "ZZZ", true),
+  (error: unknown) =>
+    error instanceof CardCurrencyContractError &&
+    error.code === "CARD_CURRENCY_INVALID" &&
+    error.statusCode === 400,
+);
+assert.throws(
+  () => assertCardCurrencyChangeAllowed("ZZZ", "ZZZ", true),
+  (error: unknown) =>
+    error instanceof CardCurrencyContractError &&
+    error.code === "CARD_CURRENCY_INVALID" &&
+    error.statusCode === 400,
 );
 
 const migration = readFileSync(

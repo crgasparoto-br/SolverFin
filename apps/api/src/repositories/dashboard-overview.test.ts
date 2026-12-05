@@ -73,6 +73,7 @@ describe("dashboard recommended card", () => {
         { ...card("legacy", 13, 18), currency: null },
         card("porto", 13, 18),
         { ...card("invalid", 13, 18), currency: "BR" },
+        { ...card("nonexistent", 13, 18), currency: "ZZZ" },
       ],
       "2026-11-19",
     );
@@ -82,6 +83,22 @@ describe("dashboard recommended card", () => {
     );
     assert.equal(ranked[0]?.recommended, true);
     assert.equal(ranked[0]?.currency, "BRL");
+  });
+
+  it("recommends cards with a real ISO 4217 currency and excludes nonexistent codes", () => {
+    const ranked = rankCardsForPurchase(
+      [
+        { ...card("euro", 13, 18), currency: "EUR" },
+        { ...card("fake", 13, 18), currency: "ZZZ" },
+      ],
+      "2026-11-19",
+    );
+    assert.deepEqual(
+      ranked.map((item) => item.id),
+      ["euro"],
+    );
+    assert.equal(ranked[0]?.recommended, true);
+    assert.equal(ranked[0]?.currency, "EUR");
   });
 
   it("identifies ties without inventing a unique winner", () => {

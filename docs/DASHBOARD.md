@@ -227,7 +227,10 @@ A refatoração acrescenta três blocos de decisão ao cockpit, preservando
    ativos **e com moeda padrão válida (ISO 4217)** pelo maior prazo entre a
    compra e o vencimento estimado da fatura. A elegibilidade monetária segue
    a regra canônica do contrato de cartões: cartões legados sem moeda padrão
-   ficam fora da recomendação, porque a compra neles é bloqueada com HTTP 409.
+   ficam fora da recomendação, porque a compra neles é bloqueada com HTTP 409
+   quando a moeda está ausente; uma moeda informada que não seja um código
+   ISO 4217 válido (não basta ter três letras — ex.: `ZZZ`) é rejeitada
+   com HTTP 400 (`CARD_CURRENCY_INVALID`).
    Os cartões empatados recebem igual destaque, com fechamento/vencimento
    explícitos. O cálculo reutiliza `calculateInvoicePeriod`, inclusive no
    dia de fechamento. A simulação de outra data modifica somente a recomendação.

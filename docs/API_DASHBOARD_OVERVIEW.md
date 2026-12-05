@@ -84,10 +84,13 @@ do gasto econômico. Transferências não representam compras.
 usando `calculateInvoicePeriod` do domínio: a partir de `purchaseOn`,
 determina `closingOn`/`dueOn` e a distância em **dias civis UTC** até o
 vencimento. A elegibilidade monetária reutiliza a regra canônica do
-contrato de cartões (`hasCanonicalCardCurrencyForPurchase`): cartões
-legados sem moeda padrão — ou com moeda inválida — ficam fora do ranking,
-porque a compra neles seria bloqueada com HTTP 409
-(`CARD_CURRENCY_REQUIRED`). Vários cartões podem receber
+contrato de cartões (`hasCanonicalCardCurrencyForPurchase`): "válida"
+significa um código ISO 4217 real — não basta ter três letras; um código
+inexistente (ex.: `ZZZ`) é inválido. Cartões legados sem moeda padrão —
+ou com moeda inválida — ficam fora do ranking: a compra neles seria
+bloqueada com HTTP 409 (`CARD_CURRENCY_REQUIRED`) quando a moeda está
+ausente, e com HTTP 400 (`CARD_CURRENCY_INVALID`) quando a moeda
+informada não é um código ISO 4217 válido. Vários cartões podem receber
 `recommended=true` se empatarem no maior prazo. O ranking não faz conversão
 de moedas nem presume limite de crédito disponível. A data de vencimento é
 estimada conforme calendário cadastrado; compras no dia do fechamento podem
