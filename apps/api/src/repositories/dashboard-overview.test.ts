@@ -59,14 +59,29 @@ describe("dashboard recommended card", () => {
     assert.deepEqual(ranked, []);
   });
 
-  it("preserves the best due-date advice for legacy cards with no known currency", () => {
+  it("excludes legacy cards with no known currency from purchase advice", () => {
     const ranked = rankCardsForPurchase(
       [{ ...card("legacy", 13, 18), currency: null }],
       "2026-11-19",
     );
-    assert.equal(ranked[0]?.daysUntilPayment, 29);
+    assert.deepEqual(ranked, []);
+  });
+
+  it("recommends only cards with a valid default currency", () => {
+    const ranked = rankCardsForPurchase(
+      [
+        { ...card("legacy", 13, 18), currency: null },
+        card("porto", 13, 18),
+        { ...card("invalid", 13, 18), currency: "BR" },
+      ],
+      "2026-11-19",
+    );
+    assert.deepEqual(
+      ranked.map((item) => item.id),
+      ["porto"],
+    );
     assert.equal(ranked[0]?.recommended, true);
-    assert.equal(ranked[0]?.currency, "Não informada");
+    assert.equal(ranked[0]?.currency, "BRL");
   });
 
   it("identifies ties without inventing a unique winner", () => {

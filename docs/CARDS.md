@@ -59,7 +59,12 @@ Quando um agrupador legado nao possui moeda padrao:
 
 - novas compras ficam bloqueadas ate que a moeda seja configurada em `Contas e Cartoes`;
 - a interface nao deve substituir a ausencia por `BRL` ou por qualquer outra moeda implicita;
-- compras, faturas e recorrencias historicas continuam consultaveis com a moeda que ja possuem.
+- compras, faturas e recorrencias historicas continuam consultaveis com a moeda que ja possuem;
+- a recomendacao **Melhor cartao para comprar** do Dashboard segue a mesma
+  regra canônica (`hasCanonicalCardCurrencyForPurchase`): o agrupador sem
+  moeda padrao valida fica fora do ranking, em vez de ser recomendado com
+  moeda "Não informada" — a compra nele seria rejeitada com HTTP 409
+  (`CARD_CURRENCY_REQUIRED`).
 
 Criar um novo instrumento ativo em um agrupador bloqueado deve ser o caminho principal para voltar a usar esse agrupador quando o problema for ausencia de instrumento. Configurar a moeda padrao do cartao e o caminho principal quando o bloqueio for monetario.
 

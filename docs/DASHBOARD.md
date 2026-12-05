@@ -224,7 +224,10 @@ A refatoração acrescenta três blocos de decisão ao cockpit, preservando
 `/api/financial-summary` e a projeção em 30 dias como fontes canônicas:
 
 1. **Melhor cartão para comprar hoje:** ordena cartões ativos com instrumentos
-   ativos pelo maior prazo entre a compra e o vencimento estimado da fatura.
+   ativos **e com moeda padrão válida (ISO 4217)** pelo maior prazo entre a
+   compra e o vencimento estimado da fatura. A elegibilidade monetária segue
+   a regra canônica do contrato de cartões: cartões legados sem moeda padrão
+   ficam fora da recomendação, porque a compra neles é bloqueada com HTTP 409.
    Os cartões empatados recebem igual destaque, com fechamento/vencimento
    explícitos. O cálculo reutiliza `calculateInvoicePeriod`, inclusive no
    dia de fechamento. A simulação de outra data modifica somente a recomendação.
@@ -246,7 +249,8 @@ por moeda. A falha do endpoint operacional é opcional: deve mostrar
 A data civil “hoje” do recomendador (`purchaseToday`) reutiliza a regra de São Paulo do Extrato, mesmo quando o relógio UTC do servidor já passou da meia-noite. O detalhamento operacional segue o resumo financeiro canônico no período UTC, exposto em `referenceDate`, `periodStartOn` e `periodEndOn`; a simulação de cartão não desloca esse período.
 
 A recomendação considera somente prazo, não limite disponível ou aprovação
-de compra. O vencimento previsto reflete os dias cadastrados, sem pretender
+de compra — mas só entre os cartões elegíveis: sem moeda padrão válida, o
+cartão nem entra no ranking. O vencimento previsto reflete os dias cadastrados, sem pretender
 validar o processamento da administradora no dia de fechamento. O teste de
 homologação deve cobrir autenticação, seletor de data, alteração do melhor
 cartão, empate, fatura paga, moeda distinta, séries vazias, conteúdo extenso,

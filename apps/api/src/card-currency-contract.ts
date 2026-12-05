@@ -44,6 +44,27 @@ export function normalizeRequiredCardCurrency(value: unknown): string {
   return normalized;
 }
 
+/**
+ * Regra canônica de elegibilidade monetária para novas compras: o cartão
+ * precisa de uma moeda padrão válida (ISO 4217, três letras). Cartões
+ * legados sem moeda — ou com moeda inválida — não podem ser recomendados
+ * nem usados em novas compras; a ausência deve ser corrigida em Contas e
+ * Cartões, sem fallback implícito para BRL. Reutilizada pelo ranking do
+ * Dashboard (`rankCardsForPurchase`) e pelo contrato de compra
+ * (`resolveCanonicalCardPurchaseCurrency`).
+ */
+export function hasCanonicalCardCurrencyForPurchase(
+  cardCurrency: string | null | undefined,
+): boolean {
+  if (typeof cardCurrency !== "string") return false;
+  try {
+    normalizeRequiredCardCurrency(cardCurrency);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function resolveCanonicalCardPurchaseCurrency(
   cardCurrency: string | undefined,
   clientCurrency: unknown,

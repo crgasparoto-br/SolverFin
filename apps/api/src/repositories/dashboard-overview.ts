@@ -3,6 +3,10 @@ import { financialTodayInSaoPaulo } from "@solverfin/shared";
 import { calculateInvoicePeriod, type TenantContext } from "@solverfin/domain";
 
 import { query } from "../db.js";
+import {
+  hasCanonicalCardCurrencyForPurchase,
+  normalizeRequiredCardCurrency,
+} from "../card-currency-contract.js";
 import { toDateOnly } from "./repository-date-utils.js";
 
 export interface DashboardAccountBalance {
@@ -121,8 +125,14 @@ export function rankCardsForPurchase(
   >[],
   purchaseOn: string,
 ): DashboardCardAdvice[] {
+  // Elegibilidade canônica para novas compras: cartão ativo, com ao menos
+  // um instrumento ativo e com moeda padrão válida. Cartões legados sem
+  // moeda não entram no ranking — a compra seria bloqueada com 409.
   const eligible = cards.filter(
-    (card) => card.status.toLowerCase() === "active" && Number(card.activeInstruments) > 0,
+    (card) =>
+      card.status.toLowerCase() === "active" &&
+      Number(card.activeInstruments) > 0 &&
+      hasCanonicalCardCurrencyForPurchase(card.currency),
   );
   const ranked = eligible
     .map((card) => {
@@ -134,7 +144,9 @@ export function rankCardsForPurchase(
       return {
         id: card.id,
         name: card.name,
-        currency: card.currency?.toUpperCase() ?? "Não informada",
+        // A moeda já foi validada pelo predicado canônico acima; a
+        // normalização aqui é fail-closed e nunca exibe "Não informada".
+        currency: normalizeRequiredCardCurrency(card.currency),
         closingOn: invoice.periodEndOn,
         dueOn: invoice.dueOn,
         daysUntilPayment,

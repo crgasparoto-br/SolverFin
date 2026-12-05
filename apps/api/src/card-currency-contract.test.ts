@@ -5,6 +5,7 @@ import {
   CardCurrencyContractError,
   assertCardCurrencyChangeAllowed,
   assertLinkedPaymentAccountCurrency,
+  hasCanonicalCardCurrencyForPurchase,
   normalizeRequiredCardCurrency,
   resolveCanonicalCardPurchaseCurrency,
 } from "./card-currency-contract.js";
@@ -37,6 +38,13 @@ assert.throws(
   (error: unknown) =>
     error instanceof CardCurrencyContractError && error.code === "CARD_PURCHASE_CURRENCY_MISMATCH",
 );
+
+assert.equal(hasCanonicalCardCurrencyForPurchase("BRL"), true);
+assert.equal(hasCanonicalCardCurrencyForPurchase(" usd "), true);
+assert.equal(hasCanonicalCardCurrencyForPurchase(null), false);
+assert.equal(hasCanonicalCardCurrencyForPurchase(undefined), false);
+assert.equal(hasCanonicalCardCurrencyForPurchase("BR"), false);
+assert.equal(hasCanonicalCardCurrencyForPurchase("REAL"), false);
 
 assert.doesNotThrow(() => assertLinkedPaymentAccountCurrency("usd", " USD "));
 assert.throws(
