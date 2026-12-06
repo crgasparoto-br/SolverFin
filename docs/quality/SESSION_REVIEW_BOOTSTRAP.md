@@ -1,6 +1,12 @@
 # Session review — bootstrap e limites de garantia
 
-**Estado atual (09/11/2026):** Issue #762, Etapa A integrada em `develop` via PR #770 no merge `f0b82f29230e64faca7f4cd49b4bfadd8793d0b3`; politica `mode=disabled`. Esta PR #763 implementa o bootstrap B com workflows e verificadores; nao ativa checks de aprovacao nem decide a equivalencia de garantia.
+## Estado vigente — fase documental prospectiva
+
+O [ADR 0019](../adr/0019-operator-attested-session-review.md#homologacao-m2-apos-a-integracao-da-pr-760) governa os usos atuais deste roteiro. A PR #760 ja foi integrada e nao e alvo elegivel para coleta ou aprovacao nova. A fase documental da #813 nao e um ensaio operacional, nao emite recibo e nao altera protecoes. A politica instalada em `develop` e `main` usa `mode=enabled` apenas para avaliacao, e os rulesets ainda exigem `Delivery V2 gate`. O ensaio real, a recusa, a revogacao e o read-back continuam pendentes.
+
+## Registro historico do bootstrap — 09/11/2026
+
+**Estado em 09/11/2026:** Issue #762, Etapa A integrada em `develop` via PR #770 no merge `f0b82f29230e64faca7f4cd49b4bfadd8793d0b3`; politica `mode=disabled`. Esta PR #763 implementa o bootstrap B com workflows e verificadores; nao ativa checks de aprovacao nem decide a equivalencia de garantia.
 
 **Identidade e certificacao:** O material reconciliado sobre a nova `develop` exige testes e certificado `critical` NOVOS para o HEAD e merge preview correntes. O handoff result-only antigo de #763 (`8ce159847efa608f89c79677e3934733ed314b3a`) e os certificados da #770 pertencem a SHAs anteriores e NAO validam esta entrega. A instalacao em `main`, testes reais de revogacao e decisao administrativa permanecem M2. Os itens A-763-03..11 abaixo representam historico, nao readiness atual.
 
@@ -16,7 +22,7 @@ Este bootstrap **nao fecha F-714-06** nem comprova parecer independente, embora 
 - Workflow read-only de pacote e workflow de testes sem privilegios de escrita. O novo workflow `session-review-evidence.yml` executa casos reais no commit do candidato e preserva JUnit e certificado exact-SHA; o candidato nao recebe token de escrita.
 - Verificador em `scripts/verify_session_review.py`: somente codigo trusted, consulta politica identica em base e default, exige comentario posterior ao certificado, controle de revogacao, testes positivos/negativos/regressao por obrigacao e publica (apos ativacao) `Verify session review (exact SHA)` com `checks: write`. Nao ha nenhum sucesso de aprovacao emitido nesta PR.
 
-## Solicitar pacote (apos instalacao na default)
+## Solicitar pacote para uma PR de ensaio elegivel
 
 O proprietario da conta pode comentar na PR somente:
 
@@ -26,10 +32,10 @@ O proprietario da conta pode comentar na PR somente:
 
 O workflow usa `github.workflow_sha` como codigo confiavel, confirma o comentario autenticado e envia o artifact `solverfin-neutral-audit-packet`. Sem politica identica em default/base, handoff valido, filiacao result-only e merge preview autentico, a coleta falha. Um pacote obtido nao prova que a auditoria ocorreu.
 
-Um teste local com GH CLI autenticado pode ser:
+O exemplo so vale apos identificar uma PR real, aberta e pronta para revisao, e comprovar os demais requisitos do ADR 0019. A PR historica #760 nao e um alvo permitido. Use o numero previamente registrado para o ensaio:
 
 ```sh
-python scripts/prepare_session_review_packet.py --repo crgasparoto-br/SolverFin --pr 760 --output /tmp/solverfin-review-packet.json
+python scripts/prepare_session_review_packet.py --repo crgasparoto-br/SolverFin --pr "${PR_DE_ENSAIO:?defina o numero da PR elegivel do ensaio}" --output /tmp/solverfin-review-packet.json
 ```
 
 ## Testes reproduziveis
@@ -38,7 +44,9 @@ python scripts/prepare_session_review_packet.py --repo crgasparoto-br/SolverFin 
 python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py
 ```
 
-## Ativacao operacional M2 — ainda bloqueada
+## Ativacao operacional M2 no plano original — registro historico
+
+O texto abaixo preserva o plano original do bootstrap. Para qualquer trabalho novo, prevalece o estado vigente acima e o ADR 0019.
 
 A rotina de verificacao foi preparada, mas nao pode ser usada pela PR que a introduz como fonte de autoridade. E necessario instalar e comprovar os mesmos bytes em `develop` e `main`, executar ataques positivos e negativos reais, registrar aceite explicito do modelo de garantia, revalidar rulesets e recertificar a PR #760 na base resultante. O workflow de evidencia produz artefato `session-review-evidence-<SHA>` com `junit.xml`, `session-review-evidence.json` e certificado, exigindo que os controles realmente tenham sido executados.
 

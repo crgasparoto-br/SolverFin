@@ -237,3 +237,24 @@ test("issue 762: documentary certification does not approve the operating trial"
     );
   }
 });
+
+const bootstrapGuide = readFileSync(
+  new URL("../../docs/quality/SESSION_REVIEW_BOOTSTRAP.md", import.meta.url), "utf8",
+);
+function assertCurrentBootstrapGuide(guide) {
+  const current = guide.split("## Registro historico do bootstrap")[0];
+  assert.match(current, /#760 ja foi integrada e nao e alvo elegivel/);
+  assert.match(current, /nao emite recibo e nao altera protecoes/);
+  const collection = guide.split("## Solicitar pacote para uma PR de ensaio elegivel")[1]
+    ?.split("## Testes reproduziveis")[0];
+  assert.ok(collection, "The current collection procedure must state eligibility");
+  assert.match(collection, /PR real, aberta e pronta para revisao/);
+  assert.match(collection, /--pr "\$\{PR_DE_ENSAIO:\?/);
+  assert.doesNotMatch(guide, /--pr\s+760\b/, "A merged historical PR cannot be the collection example");
+}
+test("issue 762: historical bootstrap cannot route a new review to merged PR 760", () => {
+  assertCurrentBootstrapGuide(bootstrapGuide);
+  assert.throws(() => assertCurrentBootstrapGuide(
+    bootstrapGuide.replace(/--pr "\$\{PR_DE_ENSAIO:[^}]*\}"/, "--pr 760")
+  ));
+});
