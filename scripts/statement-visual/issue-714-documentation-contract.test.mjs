@@ -176,3 +176,38 @@ test("issue 714: current inventory rejects stale 22-obligation closure", () => {
   }
   assertCurrentInventory(closeout);
 });
+
+const adr0019 = readFileSync(
+  new URL("../../docs/adr/0019-operator-attested-session-review.md", import.meta.url),
+  "utf8",
+);
+const postMergeReviewClauses = [
+  "exige PR aberta e pronta para revisao",
+  "Nao tentar obter aprovacao retroativa na #760",
+  "O recibo do ensaio vale somente para a PR, issue, base, material, HEAD e preview efetivamente verificados.",
+  "Somente apos esses ensaios, um administrador autorizado adiciona",
+  "sem remover `Delivery V2 gate`",
+  "Um recibo verde da PR de ensaio nao encerra automaticamente a #714",
+];
+function assertProspectiveRecoveryBoundary(source) {
+  const section = source
+    .split("## Homologacao M2 apos a integracao da PR #760\n")[1]
+    ?.split("\n## Contexto")[0];
+  assert.ok(section, "The post-integration procedure must be explicit");
+  for (const clause of postMergeReviewClauses) {
+    assert.ok(section.includes(clause), `Missing governance boundary: ${clause}`);
+  }
+}
+
+test("issue 762: post-integration procedure preserves exact-target and administrative boundaries", () => {
+  assertProspectiveRecoveryBoundary(adr0019);
+});
+
+test("issue 762: omitting any prospective-review safeguard is detected without changing the verifier", () => {
+  for (const clause of postMergeReviewClauses) {
+    const mutated = adr0019.replace(clause, "REMOVIDO");
+    assert.notEqual(mutated, adr0019);
+    assert.throws(() => assertProspectiveRecoveryBoundary(mutated), /Missing governance boundary/);
+  }
+  assertProspectiveRecoveryBoundary(adr0019);
+});
