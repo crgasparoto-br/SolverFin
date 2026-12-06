@@ -17,6 +17,12 @@ O restante deste ADR preserva as restricoes e o planejamento historico de bootst
 
 A [PR #760](https://github.com/crgasparoto-br/SolverFin/pull/760) ja foi integrada em `72323bae8a6a920347da6a79164371111ee06e90`. O estado de merge vem da metadata do GitHub; anotacoes anteriores sobre PR aberta sao historicas. O merge, o aceite visual e o CI verde nao constituem recibo de revisao. O [verificador trusted](../../scripts/verify_session_review.py) exige PR aberta e pronta para revisao; o [contrato do parecer](../../scripts/session_review.py) exige conclusao favoravel. Nao tentar obter aprovacao retroativa na #760, reabrir a #713, fabricar recibo nem reexecutar os checks terminais desses SHAs.
 
+### Fase documental da PR #813 (06/12/2026)
+
+A [decisao de escopo da #762](https://github.com/crgasparoto-br/SolverFin/issues/762#issuecomment-7465233534) permite certificar somente o roteiro documental. O dossie da #813 vincula fonte canonica, CI e artefatos ao SHA exato; o certificado documental nao e recibo do ensaio nem aprovacao independente.
+
+O ensaio operacional permanece obrigatorio antes do encerramento da #762 ou da #714. Uma PR elegivel, identificada no registro do ensaio, deve ter revisao em sessao separada, recibo autenticado, controles reais de sucesso, recusa e revogacao e read-back das protecoes. A fase documental nao muda os rulesets nem dispensa `Delivery V2 gate`. A #762, a #714 e a epica #702 permanecem abertas.
+
 ### Ensaio operacional de recuperacao
 
 1. Usar uma PR real de escopo #762, baseada em `develop`, que trate pendencia verificavel de governanca. Manter separado o alvo do ensaio da baseline integrada da #714 e registrar os dois vinculos. O recibo do ensaio vale somente para a PR, issue, base, material, HEAD e preview efetivamente verificados.

@@ -189,6 +189,22 @@ const postMergeReviewClauses = [
   "sem remover `Delivery V2 gate`",
   "Um recibo verde da PR de ensaio nao encerra automaticamente a #714",
 ];
+const documentaryPhaseClauses = [
+  "permite certificar somente o roteiro documental",
+  "o certificado documental nao e recibo do ensaio nem aprovacao independente",
+  "O ensaio operacional permanece obrigatorio antes do encerramento da #762 ou da #714",
+  "A fase documental nao muda os rulesets nem dispensa `Delivery V2 gate`",
+];
+function assertDocumentaryPhaseBoundary(source) {
+  const section = source
+    .split("### Fase documental da PR #813 (06/12/2026)\n")[1]
+    ?.split("\n### Ensaio operacional de recuperacao")[0];
+  assert.ok(section, "The documentary phase must stay distinct from the operating trial");
+  for (const clause of documentaryPhaseClauses) {
+    assert.ok(section.includes(clause), `Missing documentary phase boundary: ${clause}`);
+  }
+}
+
 function assertProspectiveRecoveryBoundary(source) {
   const section = source
     .split("## Homologacao M2 apos a integracao da PR #760\n")[1]
@@ -210,4 +226,14 @@ test("issue 762: omitting any prospective-review safeguard is detected without c
     assert.throws(() => assertProspectiveRecoveryBoundary(mutated), /Missing governance boundary/);
   }
   assertProspectiveRecoveryBoundary(adr0019);
+});
+
+test("issue 762: documentary certification does not approve the operating trial", () => {
+  assertDocumentaryPhaseBoundary(adr0019);
+  for (const clause of documentaryPhaseClauses) {
+    assert.throws(
+      () => assertDocumentaryPhaseBoundary(adr0019.replace(clause, "REMOVIDO")),
+      /Missing documentary phase boundary/,
+    );
+  }
 });
