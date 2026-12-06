@@ -187,10 +187,12 @@ const postMergeReviewClauses = [
   "O recibo do ensaio vale somente para a PR, issue, base, material, HEAD e preview efetivamente verificados.",
   "Somente apos esses ensaios, um administrador autorizado adiciona",
   "sem remover `Delivery V2 gate`",
-  "Um recibo verde da PR de ensaio nao encerra automaticamente a #714"
+  "Um recibo verde da PR de ensaio nao encerra automaticamente a #714",
 ];
 function assertProspectiveRecoveryBoundary(source) {
-  const section = source.split("## Homologacao M2 apos a integracao da PR #760\n")[1]?.split("\n## Contexto")[0];
+  const section = source
+    .split("## Homologacao M2 apos a integracao da PR #760\n")[1]
+    ?.split("\n## Contexto")[0];
   assert.ok(section, "The post-integration procedure must be explicit");
   for (const clause of postMergeReviewClauses) {
     assert.ok(section.includes(clause), `Missing governance boundary: ${clause}`);
