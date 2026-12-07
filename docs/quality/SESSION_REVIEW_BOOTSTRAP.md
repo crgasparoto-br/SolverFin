@@ -40,8 +40,10 @@ python scripts/prepare_session_review_packet.py --repo crgasparoto-br/SolverFin 
 
 ## Testes reproduziveis
 
+A receita abaixo acompanha a suite de governanca dos workflows de contrato e evidencia, incluindo o certificado. Resultado local nao substitui CI autenticada, parecer independente ou ensaio operacional.
+
 ```sh
-python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py
+python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py
 ```
 
 ## Ativacao operacional M2 no plano original — registro historico

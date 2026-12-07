@@ -266,3 +266,48 @@ test("issue 762: historical bootstrap cannot route a new review to merged PR 760
     ),
   );
 });
+
+const governanceWorkflowPaths = [
+  "../../.github/workflows/session-review-contract.yml",
+  "../../.github/workflows/session-review-evidence.yml",
+];
+
+function governanceSuites(source) {
+  return [...new Set(source.match(/tests\/test_session_review(?:_[a-z_]+)?\.py/g) ?? [])].sort();
+}
+
+function assertGovernanceSuiteParity(guide) {
+  const recipe = guide.split("## Testes reproduziveis")[1]?.split("## Ativacao operacional")[0];
+  assert.ok(recipe, "The active governance recipe is required");
+  const actual = governanceSuites(recipe);
+  for (const workflowPath of governanceWorkflowPaths) {
+    const workflow = readFileSync(new URL(workflowPath, import.meta.url), "utf8");
+    const expected = governanceSuites(workflow);
+    assert.ok(expected.length, "No workflow governance suite was found");
+    assert.deepEqual(actual, expected, "Governance suite differs from the protected workflow");
+  }
+}
+
+test("issue 762: local governance recipe covers the protected workflows' exact suites", () => {
+  assertGovernanceSuiteParity(bootstrapGuide);
+});
+
+test("issue 762: the governance recipe cannot omit certificate tests", () => {
+  const missingCertificate = bootstrapGuide.replace(
+    " tests/test_session_review_certificate.py",
+    "",
+  );
+  assert.notEqual(bootstrapGuide, missingCertificate);
+  assert.throws(() => assertGovernanceSuiteParity(missingCertificate), /Governance suite differs/);
+});
+
+test("issue 762: a historical certificate reference does not complete the active recipe", () => {
+  const historicalOnly = bootstrapGuide
+    .replace(" tests/test_session_review_certificate.py", "")
+    .replace(
+      "## Ativacao operacional M2 no plano original — registro historico",
+      "## Ativacao operacional M2 no plano original — registro historico\n\ntests/test_session_review_certificate.py",
+    );
+  assert.throws(() => assertGovernanceSuiteParity(historicalOnly), /Governance suite differs/);
+  assertGovernanceSuiteParity(bootstrapGuide);
+});
