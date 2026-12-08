@@ -311,3 +311,37 @@ test("issue 762: a historical certificate reference does not complete the active
   assert.throws(() => assertGovernanceSuiteParity(historicalOnly), /Governance suite differs/);
   assertGovernanceSuiteParity(bootstrapGuide);
 });
+
+const closeoutLedger = readFileSync(
+  new URL("../../docs/audits/ISSUE_714_CLOSEOUT_LEDGER.md", import.meta.url),
+  "utf8",
+);
+const historicalLedgerInstruction = "Run the canonical official builders and prepublication validation for #714 / PR #760 on the current material SHA.";
+
+function assertHistoricalLedgerBoundary(ledger) {
+  const [current, history] = ledger.split("\n---\n\n");
+  assert.ok(history, "Keep the current guidance separate from historical custody");
+  assert.match(current, /PR #760\].*as merged in `72323bae8a6a920347da6a79164371111ee06e90`/);
+  assert.match(current, /\*\*historical only\*\*, not instructions to reopen, recertify or approve #760/);
+  assert.match(current, /PR #813 covers only the documentary roadmap/);
+  assert.match(current, /Keep #762, #714 and #702 open/);
+  assert.ok(!current.includes(historicalLedgerInstruction), "A historical command cannot govern the active trial");
+  assert.ok(history.includes(historicalLedgerInstruction), "Preserve the historical instruction as evidence");
+}
+
+test("issue 762: closeout ledger separates current recovery from original PR 760 custody", () => {
+  assertHistoricalLedgerBoundary(closeoutLedger);
+});
+
+test("issue 762: closeout ledger rejects moving a stale instruction into current guidance", () => {
+  const later = closeoutLedger.replace("\n---\n\n", "\n" + historicalLedgerInstruction + "\n\n---\n\n");
+  assert.throws(() => assertHistoricalLedgerBoundary(later), /historical command cannot govern/);
+});
+
+test("issue 762: closeout ledger retains the historic instruction without reopening PR 760", () => {
+  assert.throws(
+    () => assertHistoricalLedgerBoundary(closeoutLedger.replace(historicalLedgerInstruction, "")),
+    /Preserve the historical instruction/,
+  );
+  assertHistoricalLedgerBoundary(closeoutLedger);
+});
