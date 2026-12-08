@@ -1,5 +1,13 @@
 # Issue #714 — Technical closeout ledger (updated 10 November 2026)
 
+## Current reading — historical ledger, no retrospective approval
+
+GitHub records [PR #760](https://github.com/crgasparoto-br/SolverFin/pull/760) as merged in `72323bae8a6a920347da6a79164371111ee06e90`. The entries below describe the historical state and procedure as recorded on 10 November. References to “current PR #760,” preparing its current HEAD, and re-running its handoff are **historical only**, not instructions to reopen, recertify or approve #760.
+
+For the current authorized scope, read the [#762 decision](https://github.com/crgasparoto-br/SolverFin/issues/762#issuecomment-7465233534) and the [ADR 0019 post-merge procedure](../adr/0019-operator-attested-session-review.md#homologacao-m2-apos-a-integracao-da-pr-760). PR #813 covers only the documentary roadmap. A separate eligible PR and authenticated operational proof are still required; neither this note, the visual acceptance, nor green CI supplies a receipt or approval. Keep #762, #714 and #702 open, with no change to `Delivery V2 gate` or branch protections.
+
+---
+
 Repository: crgasparoto-br/SolverFin. Issue: #714. Epic: #702. Delivery PR: #760, base develop.
 
 **Status: PARTIAL. This ledger is not a certificate, independent audit or approval to merge.**
