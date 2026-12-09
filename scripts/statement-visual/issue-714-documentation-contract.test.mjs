@@ -385,3 +385,30 @@ test("issue 762: closeout ledger retains the historic instruction without reopen
   );
   assertHistoricalLedgerBoundary(closeoutLedger);
 });
+
+test("issue 762: the archived stage A cannot direct recertification of merged PR 763", () => {
+  const stageA = readFileSync(
+    new URL("../../docs/quality/TRUSTED_SESSION_REVIEW_BOOTSTRAP.md", import.meta.url),
+    "utf8",
+  );
+  const marker = "**Instrução histórica (não executar):**";
+  const redirect =
+    "../adr/0019-operator-attested-session-review.md#homologacao-m2-apos-a-integracao-da-pr-760";
+  const assertArchivedStage = (text) => {
+    const lines = text.split("\n").filter((line) => line.includes("recertificar o handoff"));
+    assert.equal(lines.length, 1, "Keep the original proposal traceable");
+    assert.ok(lines[0].startsWith(marker), "Historical stage A directive must be marked inline");
+    assert.match(lines[0], /PR #763/);
+    assert.match(lines[0], /Não ativar.*alterar rulesets/);
+    assert.ok(text.includes(redirect), "Current trials must use the current prospective ADR");
+  };
+  assertArchivedStage(stageA);
+  assert.throws(
+    () => assertArchivedStage(stageA.replace(marker, "")),
+    /Historical stage A directive must be marked inline/,
+  );
+  assert.throws(
+    () => assertArchivedStage(stageA.replace(redirect, "#")),
+    /Current trials must use the current prospective ADR/,
+  );
+});
