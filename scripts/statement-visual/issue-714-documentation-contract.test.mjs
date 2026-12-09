@@ -267,6 +267,33 @@ test("issue 762: historical bootstrap cannot route a new review to merged PR 760
   );
 });
 
+test("issue 762: superseded PR 760 instructions are labeled on their own lines", () => {
+  const cases = [
+    [closeoutLedger, "For the current PR #760,", "**Historical snapshot (not current):** "],
+    [
+      closeoutLedger,
+      "Run the canonical official builders and prepublication validation for #714 / PR #760",
+      "**Historical procedure (do not execute):** ",
+    ],
+    [
+      bootstrapGuide,
+      "recertificar a PR #760 na base resultante",
+      "**Procedimento historico (nao executar):** ",
+    ],
+  ];
+  for (const [source, phrase, marker] of cases) {
+    const requireLocalMarker = (text) => {
+      const lines = text.split("\n").filter((line) => line.includes(phrase));
+      assert.equal(lines.length, 1, "Keep the historical instruction uniquely traceable");
+      assert.ok(lines[0].includes(marker), "Historical instruction must be labeled on its line");
+    };
+    requireLocalMarker(source);
+    const unlabeled = source.replace(marker, "");
+    assert.notEqual(unlabeled, source);
+    assert.throws(() => requireLocalMarker(unlabeled), /Historical instruction must be labeled/);
+  }
+});
+
 const governanceWorkflowPaths = [
   "../../.github/workflows/session-review-contract.yml",
   "../../.github/workflows/session-review-evidence.yml",

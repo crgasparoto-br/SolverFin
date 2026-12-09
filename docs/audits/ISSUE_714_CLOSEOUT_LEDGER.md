@@ -20,7 +20,7 @@ The approved assurance is `operator-attested-session-review`, with `third_party_
 
 The M2 bootstrap has installed matching trusted session-review policies in `develop` and `main` with `mode=enabled`. This is an opt-in to evaluation, **not** an approval or an exemption from positive/negative/regression controls, exact-SHA CI/Chrome, a current `critical` handoff, or an authenticated separate-session review. The required `Delivery V2 gate`, protected branches and prohibition of fake/retroactive approval stay unchanged.
 
-For the current PR #760, **OBL-003, OBL-008 and OBL-021 remain deferred**, alongside the four new governance obligations OBL-023 through OBL-026. The issue remains **partial (19/26)**: 19 covered and 7 deferred, never 26 passed. The prospective baseline-and-delta review still requires an authenticated neutral packet, a real separate-session reference, JUnit positive/negative/regression controls and a trusted exact-SHA receipt. Keep #714/#702 open; do not regenerate or retroactively approve the historic #713 certificate.
+**Historical snapshot (not current):** For the current PR #760, **OBL-003, OBL-008 and OBL-021 remain deferred**, alongside the four new governance obligations OBL-023 through OBL-026. The issue remains **partial (19/26)**: 19 covered and 7 deferred, never 26 passed. The prospective baseline-and-delta review still requires an authenticated neutral packet, a real separate-session reference, JUnit positive/negative/regression controls and a trusted exact-SHA receipt. Keep #714/#702 open; do not regenerate or retroactively approve the historic #713 certificate.
 
 A subsequent merge of `develop` into this PR is a material change. Previous CI, Chrome and handoff evidence applies only to its own frozen SHAs: regenerate the current-target handoff and read back the new material/HEAD before inviting a separate-context audit. A successful merge probe does not satisfy any review requirement.
 
@@ -85,7 +85,7 @@ scripts/statement-visual/issue-714-documentation-contract.test.mjs defines 22 po
 ## Remaining blocking work
 
 1. Rebuild the closure and exact-SHA critical attack-matrix, saturation, inherited-controls and relevant provenance using crgasparoto-br/skill@develop. Do not treat a lexical/documentary mutation as a substitute for a financial or browser behavior test.
-2. Run the canonical official builders and prepublication validation for #714 / PR #760 on the current material SHA. Publish only a valid direct result-only child and verify the remote terminal handoff. The inherited .audit/entregar-issue/handoff-ready.json on the base belongs to #728 / PR #759 and cannot be reused.
+2. **Historical procedure (do not execute):** Run the canonical official builders and prepublication validation for #714 / PR #760 on the current material SHA. Publish only a valid direct result-only child and verify the remote terminal handoff. The inherited .audit/entregar-issue/handoff-ready.json on the base belongs to #728 / PR #759 and cannot be reused.
 3. Confirm all required new-head CI and visual evidence according to the frozen scope. Historical Chrome runs are supporting evidence, not new-head proof.
 4. Obtain and register technical review in a genuinely independent context. Only then decide on closing #714; keep epic #702 open for other pending subissues.
 
