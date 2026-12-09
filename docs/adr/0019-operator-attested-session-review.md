@@ -9,9 +9,28 @@ O responsavel autorizou expressamente a **substituicao prospectiva** da certific
 
 Bootstrap administrativo de fontes confiaveis na `main` foi separado em [PR #781](https://github.com/crgasparoto-br/SolverFin/pull/781) e [PR #780](https://github.com/crgasparoto-br/SolverFin/pull/780), ambas integradas. Os 22 blobs normativos/codigo/workflows/testes de revisao foram relidos via GitHub e correspondem byte a byte entre `main` e `develop`. Nenhuma alteracao financeira nem enfraquecimento do `Delivery V2 gate`.
 
-A mudanca da politica para `mode=enabled` representa somente **opt-in de avaliacao**, nao aprovacao. O verificador continua fail-closed quando faltam certificado `critical`, testes JUnit reais, evidencia, comentario de uma conversa revisora distinta, politica igual em ambas as bases ou fonte trusted. O check de revisao so pode virar obrigatorio com ensaios autenticados de sucesso, rejeicao e revogacao, validacao exact-SHA e read-back da protecao de `develop` e `main`. Enquanto faltarem, #762, #714 e #760 permanecem abertas, sem merge automatico.
+A mudanca da politica para `mode=enabled` representa somente **opt-in de avaliacao**, nao aprovacao. O verificador continua fail-closed quando faltam certificado `critical`, testes JUnit reais, evidencia, comentario de uma conversa revisora distinta, politica igual em ambas as bases ou fonte trusted. O check de revisao so pode virar obrigatorio com ensaios autenticados de sucesso, rejeicao e revogacao, validacao exact-SHA e read-back da protecao de `develop` e `main`. Sem essas provas, #762 e #714 permanecem abertas. O estado da PR #760 mudou conforme a secao pos-merge abaixo.
 
 O restante deste ADR preserva as restricoes e o planejamento historico de bootstrap. O registro datado acima e a fonte vigente para decisoes que ja ocorreram; afirmacoes abaixo sobre codigo ainda nao instalado referem-se ao estado anterior a 10/11/2026.
+
+## Homologacao M2 apos a integracao da PR #760
+
+A [PR #760](https://github.com/crgasparoto-br/SolverFin/pull/760) ja foi integrada em `72323bae8a6a920347da6a79164371111ee06e90`. O estado de merge vem da metadata do GitHub; anotacoes anteriores sobre PR aberta sao historicas. O merge, o aceite visual e o CI verde nao constituem recibo de revisao. O [verificador trusted](../../scripts/verify_session_review.py) exige PR aberta e pronta para revisao; o [contrato do parecer](../../scripts/session_review.py) exige conclusao favoravel. Nao tentar obter aprovacao retroativa na #760, reabrir a #713, fabricar recibo nem reexecutar os checks terminais desses SHAs.
+
+### Fase documental da PR #813 (06/12/2026)
+
+A [decisao de escopo da #762](https://github.com/crgasparoto-br/SolverFin/issues/762#issuecomment-7465233534) permite certificar somente o roteiro documental. O dossie da #813 vincula fonte canonica, CI e artefatos ao SHA exato; o certificado documental nao e recibo do ensaio nem aprovacao independente.
+
+O ensaio operacional permanece obrigatorio antes do encerramento da #762 ou da #714. Uma PR elegivel, identificada no registro do ensaio, deve ter revisao em sessao separada, recibo autenticado, controles reais de sucesso, recusa e revogacao e read-back das protecoes. A fase documental nao muda os rulesets nem dispensa `Delivery V2 gate`. A #762, a #714 e a epica #702 permanecem abertas.
+
+### Ensaio operacional de recuperacao
+
+1. Usar uma PR real de escopo #762, baseada em `develop`, que trate pendencia verificavel de governanca. Manter separado o alvo do ensaio da baseline integrada da #714 e registrar os dois vinculos. O recibo do ensaio vale somente para a PR, issue, base, material, HEAD e preview efetivamente verificados.
+2. Obter CI terminal e o handoff do alvo exato pelo produtor confiavel. Conferir identidade, digest, ZIP neutro, JUnit e cobertura antes da revisao. Quando apenas o ZIP estiver indisponivel, solicitar a coleta neutra oficial para o alvo elegivel; nao rerodar CI terminal para restaurar um ZIP. Nao promover evidencia faltante a aprovada.
+3. Conduzir a revisao material em conversa Chat genuinamente separada da implementacao, em leitura, sem reaproveitar narrativas como prova. Um parecer desfavoravel ou inconclusivo permanece no registro e nao se converte em declaracao de aprovacao. Somente apos parecer favoravel, o operador permitido pela [politica](../../.github/session-review-policy.json) deposita `SOLVERIT_SESSION_REVIEW_V1` autenticado na PR, com a referencia real e o exato conjunto de evidencias. Nao incluir credenciais, transcricao privada ou dados financeiros.
+4. Registrar o recibo do verificador e o check no HEAD exato; comprovar operacionalmente sucesso, recusa e revogacao pelo fluxo autorizado, com links para runs/checks antes e depois. Se a identidade mudar, revalidar somente o alvo novo; manter a trilha original. Nao considerar sucesso do produtor de evidencia como sucesso do verificador.
+5. Somente apos esses ensaios, um administrador autorizado adiciona `Verify session review (exact SHA)` nas protecoes de `develop` e `main`, sem remover `Delivery V2 gate`, PR obrigatoria nem protecoes de exclusao/force-push. Registrar read-back de ambas as regras e conferir atualizacao estrita e bypasses. Mudanca de ruleset e etapa administrativa separada, nao efeito desta documentacao.
+6. Manter #714, #762 e #702 abertas ate comprovar seus criterios. Um recibo verde da PR de ensaio nao encerra automaticamente a #714: reconciliar a referencia integrada, as obrigacoes diferidas e a disposicao historica da #713 como `superseded-by-prospective-review`, nao `passed`.
 
 ## Contexto
 
@@ -42,7 +61,7 @@ Ainda exigidos para ativacao:
 2. Integrar bytes exatos de politica, workflows, verificador e testes em `develop` e depois em `main` por release regular autorizada. Enquanto diferirem, a aprovacao falha fechada.
 3. Executar ensaios reais de sucesso, falha, edicao, exclusao, revogacao, rebase/base drift, JUnit insuficiente e SHA de duas PRs na infraestrutura GitHub. Testes mockados nao substituem o ensaio.
 4. Registrar explicitamente a decisao de garantia de operador unico, habilitar a politica somente nas bases confiaveis e revalidar as regras efetivas: manter PR obrigatoria, `Delivery V2 gate`, proibir force-push/deletion e requerer o novo check `Verify session review (exact SHA)` sem confundir revisao de sessoes com terceiro humano.
-5. Reconciliar e recertificar a PR #760 contra a nova base `develop`; produzir o artefato de testes auditaveis no novo HEAD, obter parecer em conversa auditora realmente separada, verificar check exato e apenas entao avaliar seu merge.
+5. O plano historico previa recertificar a PR #760 antes do merge. Como ela ja foi integrada, aplicar a homologacao pos-merge descrita acima, sem retroagir o recibo.
 6. Encerrar #714 somente apos evidencia formal; manter #702 aberta pelas outras pendencias.
 
 ## Consequencias

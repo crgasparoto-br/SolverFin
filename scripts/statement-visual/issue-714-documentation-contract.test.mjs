@@ -176,3 +176,283 @@ test("issue 714: current inventory rejects stale 22-obligation closure", () => {
   }
   assertCurrentInventory(closeout);
 });
+
+const adr0019 = readFileSync(
+  new URL("../../docs/adr/0019-operator-attested-session-review.md", import.meta.url),
+  "utf8",
+);
+const postMergeReviewClauses = [
+  "exige PR aberta e pronta para revisao",
+  "Nao tentar obter aprovacao retroativa na #760",
+  "O recibo do ensaio vale somente para a PR, issue, base, material, HEAD e preview efetivamente verificados.",
+  "Somente apos esses ensaios, um administrador autorizado adiciona",
+  "sem remover `Delivery V2 gate`",
+  "Um recibo verde da PR de ensaio nao encerra automaticamente a #714",
+];
+const documentaryPhaseClauses = [
+  "permite certificar somente o roteiro documental",
+  "o certificado documental nao e recibo do ensaio nem aprovacao independente",
+  "O ensaio operacional permanece obrigatorio antes do encerramento da #762 ou da #714",
+  "A fase documental nao muda os rulesets nem dispensa `Delivery V2 gate`",
+];
+function assertDocumentaryPhaseBoundary(source) {
+  const section = source
+    .split("### Fase documental da PR #813 (06/12/2026)\n")[1]
+    ?.split("\n### Ensaio operacional de recuperacao")[0];
+  assert.ok(section, "The documentary phase must stay distinct from the operating trial");
+  for (const clause of documentaryPhaseClauses) {
+    assert.ok(section.includes(clause), `Missing documentary phase boundary: ${clause}`);
+  }
+}
+
+function assertProspectiveRecoveryBoundary(source) {
+  const section = source
+    .split("## Homologacao M2 apos a integracao da PR #760\n")[1]
+    ?.split("\n## Contexto")[0];
+  assert.ok(section, "The post-integration procedure must be explicit");
+  for (const clause of postMergeReviewClauses) {
+    assert.ok(section.includes(clause), `Missing governance boundary: ${clause}`);
+  }
+}
+
+test("issue 762: post-integration procedure preserves exact-target and administrative boundaries", () => {
+  assertProspectiveRecoveryBoundary(adr0019);
+});
+
+test("issue 762: omitting any prospective-review safeguard is detected without changing the verifier", () => {
+  for (const clause of postMergeReviewClauses) {
+    const mutated = adr0019.replace(clause, "REMOVIDO");
+    assert.notEqual(mutated, adr0019);
+    assert.throws(() => assertProspectiveRecoveryBoundary(mutated), /Missing governance boundary/);
+  }
+  assertProspectiveRecoveryBoundary(adr0019);
+});
+
+test("issue 762: documentary certification does not approve the operating trial", () => {
+  assertDocumentaryPhaseBoundary(adr0019);
+  for (const clause of documentaryPhaseClauses) {
+    assert.throws(
+      () => assertDocumentaryPhaseBoundary(adr0019.replace(clause, "REMOVIDO")),
+      /Missing documentary phase boundary/,
+    );
+  }
+});
+
+const bootstrapGuide = readFileSync(
+  new URL("../../docs/quality/SESSION_REVIEW_BOOTSTRAP.md", import.meta.url),
+  "utf8",
+);
+function assertCurrentBootstrapGuide(guide) {
+  const current = guide.split("## Registro historico do bootstrap")[0];
+  assert.match(current, /#760 ja foi integrada e nao e alvo elegivel/);
+  assert.match(current, /nao emite recibo e nao altera protecoes/);
+  const collection = guide
+    .split("## Solicitar pacote para uma PR de ensaio elegivel")[1]
+    ?.split("## Testes reproduziveis")[0];
+  assert.ok(collection, "The current collection procedure must state eligibility");
+  assert.match(collection, /PR real, aberta e pronta para revisao/);
+  assert.match(collection, /--pr "\$\{PR_DE_ENSAIO:\?/);
+  assert.doesNotMatch(
+    guide,
+    /--pr\s+760\b/,
+    "A merged historical PR cannot be the collection example",
+  );
+}
+test("issue 762: historical bootstrap cannot route a new review to merged PR 760", () => {
+  assertCurrentBootstrapGuide(bootstrapGuide);
+  assert.throws(() =>
+    assertCurrentBootstrapGuide(
+      bootstrapGuide.replace(/--pr "\$\{PR_DE_ENSAIO:[^}]*\}"/, "--pr 760"),
+    ),
+  );
+});
+
+test("issue 762: superseded PR 760 instructions are labeled on their own lines", () => {
+  const cases = [
+    [closeoutLedger, "For the current PR #760,", "**Historical snapshot (not current):** "],
+    [
+      closeoutLedger,
+      "Run the canonical official builders and prepublication validation for #714 / PR #760",
+      "**Historical procedure (do not execute):** ",
+    ],
+    [
+      bootstrapGuide,
+      "recertificar a PR #760 na base resultante",
+      "**Procedimento historico (nao executar):** ",
+    ],
+  ];
+  for (const [source, phrase, marker] of cases) {
+    const requireLocalMarker = (text) => {
+      const lines = text.split("\n").filter((line) => line.includes(phrase));
+      assert.equal(lines.length, 1, "Keep the historical instruction uniquely traceable");
+      assert.ok(lines[0].includes(marker), "Historical instruction must be labeled on its line");
+    };
+    requireLocalMarker(source);
+    const unlabeled = source.replace(marker, "");
+    assert.notEqual(unlabeled, source);
+    assert.throws(() => requireLocalMarker(unlabeled), /Historical instruction must be labeled/);
+  }
+});
+
+const governanceWorkflowPaths = [
+  "../../.github/workflows/session-review-contract.yml",
+  "../../.github/workflows/session-review-evidence.yml",
+];
+
+function governanceSuites(source) {
+  return [...new Set(source.match(/tests\/test_session_review(?:_[a-z_]+)?\.py/g) ?? [])].sort();
+}
+
+function assertGovernanceSuiteParity(guide) {
+  const recipe = guide.split("## Testes reproduziveis")[1]?.split("## Ativacao operacional")[0];
+  assert.ok(recipe, "The active governance recipe is required");
+  const actual = governanceSuites(recipe);
+  for (const workflowPath of governanceWorkflowPaths) {
+    const workflow = readFileSync(new URL(workflowPath, import.meta.url), "utf8");
+    const expected = governanceSuites(workflow);
+    assert.ok(expected.length, "No workflow governance suite was found");
+    assert.deepEqual(actual, expected, "Governance suite differs from the protected workflow");
+  }
+}
+
+test("issue 762: local governance recipe covers the protected workflows' exact suites", () => {
+  assertGovernanceSuiteParity(bootstrapGuide);
+});
+
+test("issue 762: the governance recipe cannot omit certificate tests", () => {
+  const missingCertificate = bootstrapGuide.replace(
+    " tests/test_session_review_certificate.py",
+    "",
+  );
+  assert.notEqual(bootstrapGuide, missingCertificate);
+  assert.throws(() => assertGovernanceSuiteParity(missingCertificate), /Governance suite differs/);
+});
+
+test("issue 762: a historical certificate reference does not complete the active recipe", () => {
+  const historicalOnly = bootstrapGuide
+    .replace(" tests/test_session_review_certificate.py", "")
+    .replace(
+      "## Ativacao operacional M2 no plano original — registro historico",
+      "## Ativacao operacional M2 no plano original — registro historico\n\ntests/test_session_review_certificate.py",
+    );
+  assert.throws(() => assertGovernanceSuiteParity(historicalOnly), /Governance suite differs/);
+  assertGovernanceSuiteParity(bootstrapGuide);
+});
+
+const closeoutLedger = readFileSync(
+  new URL("../../docs/audits/ISSUE_714_CLOSEOUT_LEDGER.md", import.meta.url),
+  "utf8",
+);
+const historicalLedgerInstruction =
+  "Run the canonical official builders and prepublication validation for #714 / PR #760 on the current material SHA.";
+
+function assertHistoricalLedgerBoundary(ledger) {
+  const [current, history] = ledger.split("\n---\n\n");
+  assert.ok(history, "Keep the current guidance separate from historical custody");
+  assert.match(current, /PR #760\].*as merged in `72323bae8a6a920347da6a79164371111ee06e90`/);
+  assert.match(
+    current,
+    /\*\*historical only\*\*, not instructions to reopen, recertify or approve #760/,
+  );
+  assert.match(current, /PR #813 covers only the documentary roadmap/);
+  assert.match(current, /Keep #762, #714 and #702 open/);
+  assert.ok(
+    !current.includes(historicalLedgerInstruction),
+    "A historical command cannot govern the active trial",
+  );
+  assert.ok(
+    history.includes(historicalLedgerInstruction),
+    "Preserve the historical instruction as evidence",
+  );
+}
+
+test("issue 762: closeout ledger separates current recovery from original PR 760 custody", () => {
+  assertHistoricalLedgerBoundary(closeoutLedger);
+});
+
+test("issue 762: closeout ledger rejects moving a stale instruction into current guidance", () => {
+  const later = closeoutLedger.replace(
+    "\n---\n\n",
+    "\n" + historicalLedgerInstruction + "\n\n---\n\n",
+  );
+  assert.throws(() => assertHistoricalLedgerBoundary(later), /historical command cannot govern/);
+});
+
+test("issue 762: closeout ledger retains the historic instruction without reopening PR 760", () => {
+  assert.throws(
+    () => assertHistoricalLedgerBoundary(closeoutLedger.replace(historicalLedgerInstruction, "")),
+    /Preserve the historical instruction/,
+  );
+  assertHistoricalLedgerBoundary(closeoutLedger);
+});
+
+test("issue 762: the archived stage A cannot direct recertification of merged PR 763", () => {
+  const stageA = readFileSync(
+    new URL("../../docs/quality/TRUSTED_SESSION_REVIEW_BOOTSTRAP.md", import.meta.url),
+    "utf8",
+  );
+  const marker = "**Instrução histórica (não executar):**";
+  const redirect =
+    "../adr/0019-operator-attested-session-review.md#homologacao-m2-apos-a-integracao-da-pr-760";
+  const assertArchivedStage = (text) => {
+    const lines = text.split("\n").filter((line) => line.includes("recertificar o handoff"));
+    assert.equal(lines.length, 1, "Keep the original proposal traceable");
+    assert.ok(lines[0].startsWith(marker), "Historical stage A directive must be marked inline");
+    assert.match(lines[0], /PR #763/);
+    assert.match(lines[0], /Não ativar.*alterar rulesets/);
+    assert.ok(text.includes(redirect), "Current trials must use the current prospective ADR");
+  };
+  assertArchivedStage(stageA);
+  assert.throws(
+    () => assertArchivedStage(stageA.replace(marker, "")),
+    /Historical stage A directive must be marked inline/,
+  );
+  assert.throws(
+    () => assertArchivedStage(stageA.replace(redirect, "#")),
+    /Current trials must use the current prospective ADR/,
+  );
+});
+
+test("issue 762: historical PR 760 is not the current handoff or review target", () => {
+  const assertHistoricalTargets = (ledger, guide) => {
+    const handoff = ledger.split("\n").filter((line) => line.includes("A subsequent merge"));
+    const review = guide
+      .split("\n")
+      .filter((line) => line.includes("A revisao da #760 deve ocorrer"));
+    assert.equal(handoff.length, 1, "Keep the historical handoff passage traceable");
+    assert.equal(review.length, 1, "Keep the historical review passage traceable");
+    assert.match(
+      handoff[0],
+      /^\*\*Historical target: PR #760 \(do not execute\)\.\*\*/,
+      "Keep merged #760 out of the current handoff route",
+    );
+    assert.match(
+      review[0],
+      /^\*\*Alvo historico: PR #760 \(nao executar\)\.\*\*/,
+      "Keep merged #760 out of the current review route",
+    );
+    assert.match(ledger, /For a new eligible trial PR, a material change requires fresh exact-SHA/);
+    assert.match(
+      guide,
+      /Para uma PR de ensaio elegivel, permanece obrigatoria a conversa separada/,
+    );
+    assert.match(guide, /tres casos JUnit distintos por requisito/);
+  };
+  assertHistoricalTargets(closeoutLedger, bootstrapGuide);
+  assert.throws(
+    () =>
+      assertHistoricalTargets(
+        closeoutLedger.replace("**Historical target: PR #760 (do not execute).** ", ""),
+        bootstrapGuide,
+      ),
+    /Keep merged #760 out of the current handoff route/,
+  );
+  assert.throws(
+    () =>
+      assertHistoricalTargets(
+        closeoutLedger,
+        bootstrapGuide.replace("**Alvo historico: PR #760 (nao executar).** ", ""),
+      ),
+    /Keep merged #760 out of the current review route/,
+  );
+});

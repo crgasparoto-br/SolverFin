@@ -1,5 +1,9 @@
 # Etapa A — bootstrap de produtores de evidência da revisão por sessão
 
+<!-- Limite documental: as instruções de Etapa A abaixo não são operacionais. -->
+
+> **Registro histórico da Etapa A.** As PRs #770 e #763 já foram integradas. Para um novo ensaio, siga o [procedimento prospectivo do ADR 0019](../adr/0019-operator-attested-session-review.md#homologacao-m2-apos-a-integracao-da-pr-760) em uma PR elegível. Este registro não autoriza recertificar PRs já integradas, ativar revisão ou alterar proteções.
+
 **Alvo:** `crgasparoto-br/SolverFin`, branch `develop`, issue #762 e PR candidata #763.
 
 Esta etapa instala **apenas código de leitura e validação** antes de instalar os workflows que o executam sob uma base protegida. Nenhum workflow, required check, configuração de secrets, ruleset ou política de aprovação é ativado por esta PR. A inclusão dos arquivos na branch protegida exige revisão regular e autorização de integração; código nesta PR ainda é candidato, não fonte confiável.
@@ -13,7 +17,7 @@ Arquivos instalados:
 - `scripts/prepare_session_review_packet.py`, `scripts/session_review_packet_handoff.py`, `scripts/session_review_specification.py` — coletores e verificação de artefatos imutáveis.
 - `tests/test_session_review_packet.py`, `tests/test_session_review_trusted_producers.py` — testes positivos e negativos de certificados, artefatos e revogação de evidências. Testes que examinam YAML dos workflows continuam na PR #763, onde esses YAMLs existem.
 
-**Após aprovação e merge autorizado desta etapa**: revisar compatibilidade de bytes de `scripts/session_review.py` com a versão já presente na `develop`; preparar bootstrap B dos workflows, instalar fontes idênticas em `main`, recertificar o handoff `critical` da PR #763 para a nova base e executar ensaios reais. Não ativar `mode=enabled`, alterar rulesets ou declarar aprovação independente antes disso.
+**Instrução histórica (não executar):** **Após aprovação e merge autorizado desta etapa**: revisar compatibilidade de bytes de `scripts/session_review.py` com a versão já presente na `develop`; preparar bootstrap B dos workflows, instalar fontes idênticas em `main`, recertificar o handoff `critical` da PR #763 para a nova base e executar ensaios reais. Não ativar `mode=enabled`, alterar rulesets ou declarar aprovação independente antes disso.
 
 Comandos locais (sem GitHub token):
 
