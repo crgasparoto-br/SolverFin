@@ -412,3 +412,47 @@ test("issue 762: the archived stage A cannot direct recertification of merged PR
     /Current trials must use the current prospective ADR/,
   );
 });
+
+test("issue 762: historical PR 760 is not the current handoff or review target", () => {
+  const assertHistoricalTargets = (ledger, guide) => {
+    const handoff = ledger.split("\n").filter((line) => line.includes("A subsequent merge"));
+    const review = guide
+      .split("\n")
+      .filter((line) => line.includes("A revisao da #760 deve ocorrer"));
+    assert.equal(handoff.length, 1, "Keep the historical handoff passage traceable");
+    assert.equal(review.length, 1, "Keep the historical review passage traceable");
+    assert.match(
+      handoff[0],
+      /^\*\*Historical target: PR #760 \(do not execute\)\.\*\*/,
+      "Keep merged #760 out of the current handoff route",
+    );
+    assert.match(
+      review[0],
+      /^\*\*Alvo historico: PR #760 \(nao executar\)\.\*\*/,
+      "Keep merged #760 out of the current review route",
+    );
+    assert.match(ledger, /For a new eligible trial PR, a material change requires fresh exact-SHA/);
+    assert.match(
+      guide,
+      /Para uma PR de ensaio elegivel, permanece obrigatoria a conversa separada/,
+    );
+    assert.match(guide, /tres casos JUnit distintos por requisito/);
+  };
+  assertHistoricalTargets(closeoutLedger, bootstrapGuide);
+  assert.throws(
+    () =>
+      assertHistoricalTargets(
+        closeoutLedger.replace("**Historical target: PR #760 (do not execute).** ", ""),
+        bootstrapGuide,
+      ),
+    /Keep merged #760 out of the current handoff route/,
+  );
+  assert.throws(
+    () =>
+      assertHistoricalTargets(
+        closeoutLedger,
+        bootstrapGuide.replace("**Alvo historico: PR #760 (nao executar).** ", ""),
+      ),
+    /Keep merged #760 out of the current review route/,
+  );
+});

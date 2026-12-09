@@ -22,7 +22,9 @@ The M2 bootstrap has installed matching trusted session-review policies in `deve
 
 **Historical snapshot (not current):** For the current PR #760, **OBL-003, OBL-008 and OBL-021 remain deferred**, alongside the four new governance obligations OBL-023 through OBL-026. The issue remains **partial (19/26)**: 19 covered and 7 deferred, never 26 passed. The prospective baseline-and-delta review still requires an authenticated neutral packet, a real separate-session reference, JUnit positive/negative/regression controls and a trusted exact-SHA receipt. Keep #714/#702 open; do not regenerate or retroactively approve the historic #713 certificate.
 
-A subsequent merge of `develop` into this PR is a material change. Previous CI, Chrome and handoff evidence applies only to its own frozen SHAs: regenerate the current-target handoff and read back the new material/HEAD before inviting a separate-context audit. A successful merge probe does not satisfy any review requirement.
+**Historical target: PR #760 (do not execute).** A subsequent merge of `develop` into this PR is a material change. Previous CI, Chrome and handoff evidence applies only to its own frozen SHAs: regenerate the current-target handoff and read back the new material/HEAD before inviting a separate-context audit. A successful merge probe does not satisfy any review requirement.
+
+For a new eligible trial PR, a material change requires fresh exact-SHA CI, Chrome and handoff evidence and a read-back of the new material before inviting the independent reviewer. Do not reuse evidence from a different SHA.
 
 ## Current canonical inventory (10 November 2026)
 
