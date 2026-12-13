@@ -106,6 +106,15 @@ describe("dev-server dashboard page", () => {
               daysUntilPayment: 17,
               recommended: true,
             },
+            {
+              id: "card-eur",
+              name: "Cartão Euro",
+              currency: "EUR",
+              closingOn: "2026-07-14",
+              dueOn: "2026-07-19",
+              daysUntilPayment: 18,
+              recommended: true,
+            },
           ],
           payables: [
             {
@@ -260,6 +269,13 @@ describe("dev-server dashboard page", () => {
         /dashboard-primary-currencies \.currency-summary \.sf-summary-grid \{ display: grid;/,
       );
       assert.match(html, /data-kpi="result"/);
+
+      const eurHtml = await renderDashboardPage(
+        "session-token-actionable",
+        new URL("https://solverfin.test/dashboard?currency=BRL"),
+      );
+      assert.match(eurHtml, /Cartão Alfa/);
+      assert.doesNotMatch(eurHtml, /Cartão Euro/);
     } finally {
       globalThis.fetch = originalFetch;
     }

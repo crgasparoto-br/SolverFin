@@ -275,6 +275,7 @@ function filterDashboardOverview(
           ),
         }
       : {}),
+    cardAdvice: overview.cardAdvice.filter((item) => item.currency === selectedCurrency),
     payables: overview.payables.filter((item) => item.currency === selectedCurrency),
     payableTotals: overview.payableTotals.filter((item) => item.currency === selectedCurrency),
     categoryExpenses: overview.categoryExpenses.filter(
