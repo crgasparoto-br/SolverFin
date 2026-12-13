@@ -30,7 +30,7 @@ export function renderProjectionChart(
       <line x1="32" y1="35" x2="688" y2="35" stroke="currentColor" opacity=".10"/>
       <polyline points="${coordinates.join(" ")}" fill="none" stroke="currentColor"
         stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      
+
     </svg>
     <p>${escapeHtml(formatDateOnly(first.date))} a ${escapeHtml(formatDateOnly(last.date))}</p>
   </figure>`;

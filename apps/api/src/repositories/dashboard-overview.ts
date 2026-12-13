@@ -158,8 +158,17 @@ export function rankCardsForPurchase(
         a.name.localeCompare(b.name) ||
         a.id.localeCompare(b.id),
     );
-  const maxDays = ranked[0]?.daysUntilPayment;
-  return ranked.map((card) => ({ ...card, recommended: card.daysUntilPayment === maxDays }));
+  const maxDaysByCurrency = new Map<string, number>();
+  for (const card of ranked) {
+    const currentMax = maxDaysByCurrency.get(card.currency);
+    if (currentMax === undefined || card.daysUntilPayment > currentMax) {
+      maxDaysByCurrency.set(card.currency, card.daysUntilPayment);
+    }
+  }
+  return ranked.map((card) => ({
+    ...card,
+    recommended: card.daysUntilPayment === maxDaysByCurrency.get(card.currency),
+  }));
 }
 
 export function validateDashboardPurchaseDate(

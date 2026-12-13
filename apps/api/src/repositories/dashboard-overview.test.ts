@@ -9,7 +9,8 @@ const card = (
   dueDay: number,
   status = "active",
   activeInstruments = "1",
-) => ({ id, name: id, currency: "BRL", closingDay, dueDay, status, activeInstruments });
+  currency = "BRL",
+) => ({ id, name: id, currency, closingDay, dueDay, status, activeInstruments });
 
 describe("dashboard recommended card", () => {
   it("ranks by actual payment delay using the canonical invoice period", () => {
@@ -99,6 +100,21 @@ describe("dashboard recommended card", () => {
     );
     assert.equal(ranked[0]?.recommended, true);
     assert.equal(ranked[0]?.currency, "EUR");
+  });
+
+  it("recommends the longest payment delay independently within each currency", () => {
+    const ranked = rankCardsForPurchase(
+      [card("brl", 13, 18), card("eur", 4, 10, "active", "1", "EUR")],
+      "2026-11-19",
+    );
+
+    assert.deepEqual(
+      ranked.map((item) => [item.id, item.currency, item.recommended]),
+      [
+        ["brl", "BRL", true],
+        ["eur", "EUR", true],
+      ],
+    );
   });
 
   it("identifies ties without inventing a unique winner", () => {

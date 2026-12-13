@@ -113,7 +113,7 @@ describe("dev-server dashboard page", () => {
               closingOn: "2026-07-14",
               dueOn: "2026-07-19",
               daysUntilPayment: 18,
-              recommended: true,
+              recommended: false,
             },
           ],
           payables: [

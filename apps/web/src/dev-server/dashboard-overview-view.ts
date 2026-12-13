@@ -115,7 +115,7 @@ function renderCardAdvice(data: DashboardOverview, selectedCurrency?: string): s
         .join("")}
     </div>
     ${simulation}
-    <p class="muted dashboard-footnote">Datas estimadas pelas regras cadastradas. Compras no dia do fechamento podem entrar no ciclo atual dependendo do processamento. O comparativo considera todos os cartões ativos, independentemente do filtro de valores por moeda. Maior prazo não representa saldo disponível ou aprovação de compra.</p>
+    <p class="muted dashboard-footnote">Datas estimadas pelas regras cadastradas. Compras no dia do fechamento podem entrar no ciclo atual dependendo do processamento. Com uma moeda selecionada, o comparativo considera os cartões ativos daquela moeda. Maior prazo não representa saldo disponível ou aprovação de compra.</p>
   </section>`;
 }
 
