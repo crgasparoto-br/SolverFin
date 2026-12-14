@@ -3,7 +3,12 @@ name: OBL-006 precertificate evidence for PR 813
 on:
   pull_request:
     branches: [develop]
-    paths: [".github/workflows/obl006-precert.yml", "scripts/collect_obl006_precert.py", "tests/test_obl006_precert_collection.py"]
+    paths:
+      [
+        ".github/workflows/obl006-precert.yml",
+        "scripts/collect_obl006_precert.py",
+        "tests/test_obl006_precert_collection.py",
+      ]
   push:
     branches: [develop]
     paths: [".github/workflows/obl006-precert.yml", "scripts/collect_obl006_precert.py"]
