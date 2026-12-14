@@ -165,4 +165,28 @@ describe("dashboard operational widgets", () => {
     assert.match(html, /Voltar para hoje/);
     assert.match(html, /na data escolhida/);
   });
+
+  it("only reports ties within one currency when winners share a payment term", () => {
+    const brl = { ...example.cardAdvice[0]!, name: "BRL Principal", daysUntilPayment: 17 };
+    const brlTie = { ...brl, id: "brl-2", name: "BRL Reserva", closingOn: "2026-11-30" };
+    const eur = { ...brl, id: "eur-1", name: "EUR Principal", currency: "EUR" };
+    const split = renderDashboardOverview({ ...example, cardAdvice: [brl, eur, brlTie] });
+    const boxes = [
+      ...split.matchAll(/class="dashboard-recommendation" role="status">([\s\S]*?)<\/div>/g),
+    ];
+    assert.equal(boxes.length, 2);
+    assert.match(boxes[0]![1]!, /Cartões empatados no maior prazo · BRL/);
+    assert.match(boxes[0]![1]!, /BRL Principal, BRL Reserva/);
+    assert.doesNotMatch(boxes[0]![1]!, /EUR Principal|Fecha/);
+    assert.match(boxes[0]![1]!, /Veja as datas de cada cartão no ranking/);
+    assert.match(boxes[1]![1]!, /Cartão recomendado · EUR/);
+    assert.match(boxes[1]![1]!, /EUR Principal/);
+    assert.match(boxes[1]![1]!, /Fecha /);
+    assert.doesNotMatch(boxes[1]![1]!, /empatados|BRL Reserva/);
+
+    const filtered = renderDashboardOverview({ ...example, cardAdvice: [eur] }, "EUR");
+    assert.equal((filtered.match(/class="dashboard-recommendation"/g) ?? []).length, 1);
+    assert.match(filtered, /name="currency" value="EUR"/);
+    assert.doesNotMatch(filtered, /BRL Principal|empatados/);
+  });
 });

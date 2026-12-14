@@ -231,9 +231,12 @@ A refatoração acrescenta três blocos de decisão ao cockpit, preservando
    quando a moeda está ausente; uma moeda informada que não seja um código
    ISO 4217 válido (não basta ter três letras — ex.: `ZZZ`) é rejeitada
    com HTTP 400 (`CARD_CURRENCY_INVALID`).
-   Os cartões empatados recebem igual destaque, com fechamento/vencimento
-   explícitos. O cálculo reutiliza `calculateInvoicePeriod`, inclusive no
-   dia de fechamento. A simulação de outra data modifica somente a recomendação.
+   Com uma moeda selecionada, só os cartões daquela moeda entram no ranking.
+   Em **Todas**, a recomendação é separada por moeda, sem empate entre moedas.
+   Cartões empatados dentro da mesma moeda recebem igual destaque. Quando suas
+   datas diferem, o ranking mostra o fechamento e o vencimento de cada cartão.
+   O cálculo reutiliza `calculateInvoicePeriod`, inclusive no dia de fechamento.
+   A simulação de outra data modifica somente a recomendação.
 2. **Compromissos e posição:** lista contas a pagar e faturas do mês corrente,
    incluindo pendências vencidas anteriores, e mostra saldo por conta e tipo
    sem classificar investimentos como liquidez imediata. Cada compromisso mostra

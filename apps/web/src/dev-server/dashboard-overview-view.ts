@@ -73,7 +73,6 @@ function title(eyebrow: string, heading: string, link?: { href: string; label: s
 
 function renderCardAdvice(data: DashboardOverview, selectedCurrency?: string): string {
   const winners = data.cardAdvice.filter((card) => card.recommended);
-  const first = winners[0];
   const today = data.purchaseOn === data.purchaseToday;
   const simulation = `<form method="get" action="/dashboard" class="dashboard-simulate">
     ${selectedCurrency ? `<input type="hidden" name="currency" value="${escape(selectedCurrency)}">` : ""}
@@ -82,25 +81,40 @@ function renderCardAdvice(data: DashboardOverview, selectedCurrency?: string): s
     <button type="submit" class="button-link secondary-link">Simular</button>
     ${today ? "" : '<a class="text-link" href="/dashboard">Voltar para hoje</a>'}
   </form>`;
-  if (!first)
+  if (winners.length === 0)
     return `<section class="panel dashboard-widget dashboard-card-advice" aria-label="Melhor cartão para comprar">
     ${title("Decisão de compra", "Melhor cartão para comprar " + (today ? "hoje" : "na data escolhida"))}
     ${empty("Cadastre um cartão ativo com pelo menos um instrumento ativo para comparar prazos.")}
     ${simulation}
   </section>`;
-  const winnerNames = winners.map((card) => card.name).join(", ");
+  const winnersByCurrency = new Map<string, DashboardOverview["cardAdvice"]>();
+  for (const card of winners) {
+    const group = winnersByCurrency.get(card.currency);
+    if (group) group.push(card);
+    else winnersByCurrency.set(card.currency, [card]);
+  }
+  const recommendations = [...winnersByCurrency].map(([currency, cards]) => {
+    const [first] = cards;
+    if (!first) return "";
+    const label = cards.length > 1 ? "Cartões empatados no maior prazo" : "Cartão recomendado";
+    const names = cards.map((card) => card.name).join(", ");
+    const sameDates = cards.every(
+      (card) => card.closingOn === first.closingOn && card.dueOn === first.dueOn,
+    );
+    return `<div class="dashboard-recommendation" role="status">
+      <span class="eyebrow">${label}${winnersByCurrency.size > 1 ? ` · ${escape(currency)}` : ""}</span>
+      <strong class="dashboard-recommendation-name">${escape(names)}</strong>
+      <strong class="dashboard-recommendation-days">${first.daysUntilPayment} <small>dias até o vencimento</small></strong>
+      <span>${sameDates ? `Fecha ${date(first.closingOn)} · Vence ${date(first.dueOn)}` : "Veja as datas de cada cartão no ranking."}</span>
+    </div>`;
+  });
   return `<section class="panel dashboard-widget dashboard-card-advice" aria-label="Melhor cartão para comprar">
     ${title(
       "Decisão de compra",
       "Melhor cartão para comprar " + (today ? "hoje" : "na data escolhida"),
       { href: "/contas-cartoes?resource=cards", label: "Gerenciar cartões" },
     )}
-    <div class="dashboard-recommendation" role="status">
-      <span class="eyebrow">${winners.length > 1 ? "Cartões empatados no maior prazo" : "Cartão recomendado"}</span>
-      <strong class="dashboard-recommendation-name">${escape(winnerNames)}</strong>
-      <strong class="dashboard-recommendation-days">${first.daysUntilPayment} <small>dias até o vencimento</small></strong>
-      <span>Fecha ${date(first.closingOn)} · Vence ${date(first.dueOn)}</span>
-    </div>
+    ${recommendations.join("")}
     <div class="dashboard-comparison" aria-label="Ranking dos cartões por prazo até o pagamento">
       ${data.cardAdvice
         .map(
@@ -115,7 +129,7 @@ function renderCardAdvice(data: DashboardOverview, selectedCurrency?: string): s
         .join("")}
     </div>
     ${simulation}
-    <p class="muted dashboard-footnote">Datas estimadas pelas regras cadastradas. Compras no dia do fechamento podem entrar no ciclo atual dependendo do processamento. Com uma moeda selecionada, o comparativo considera os cartões ativos daquela moeda. Maior prazo não representa saldo disponível ou aprovação de compra.</p>
+    <p class="muted dashboard-footnote">Datas estimadas pelas regras cadastradas. Compras no dia do fechamento podem entrar no ciclo atual dependendo do processamento. Com uma moeda selecionada, o comparativo considera os cartões ativos daquela moeda. Em Todas, recomendações e empates são separados por moeda. Maior prazo não representa saldo disponível ou aprovação de compra.</p>
   </section>`;
 }
 
