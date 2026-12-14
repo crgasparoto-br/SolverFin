@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from session_review_evidence import passed_cases
 
 REPO = "crgasparoto-br/SolverFin"
 PR = 813
@@ -111,14 +111,9 @@ def run(out):
 
 
 def verify_junit(data):
-    require(len(data) <= 65536 and b"<!" not in data, "invalid JUnit")
-    root = ET.fromstring(data)
-    cases = list(root.iter("testcase"))
-    require(len(cases) == 1, "expected one case")
-    case = cases[0]
-    require(case.get("name") == CASE and case.get("classname") == "tests.test_session_review_verifier",
-            "unexpected test identity")
-    require(not any(child.tag in {"failure", "error", "skipped"} for child in case), "test did not pass")
+    require(len(data) <= 65536, "oversized JUnit")
+    require(passed_cases(data) == {f"tests.test_session_review_verifier::{CASE}"},
+            "expected exactly one named passing test")
 
 
 def finalize(out):

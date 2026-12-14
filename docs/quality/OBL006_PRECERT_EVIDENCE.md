@@ -12,7 +12,9 @@ Não certifica o dossiê nem prova que o publicador operou.
 Integrar por PR regular, com revisão independente sobre o SHA da mudança
 e os checks exigidos. O primeiro push após a integração em `develop`
 protegida executa a coleta quando a definição ou seu coletor mudou. Não
-roda em branches candidatas. Se a identidade mudou, a execução falha
+roda em branches candidatas. O job separado de contrato em pull request
+roda somente fixtures em leitura, sem credenciais no teste e sem publicar
+artefato de evidência. Se a identidade mudou, a execução falha
 sem publicar evidência. Não reaplicar a definição só para disparar CI.
 
 O workflow não faz checkout do candidato, não usa cache nem recebe segredos

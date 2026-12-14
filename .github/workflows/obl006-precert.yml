@@ -1,6 +1,9 @@
 name: OBL-006 precertificate evidence for PR 813
 
 on:
+  pull_request:
+    branches: [develop]
+    paths: [".github/workflows/obl006-precert.yml", "scripts/collect_obl006_precert.py", "tests/test_obl006_precert_collection.py"]
   push:
     branches: [develop]
     paths: [".github/workflows/obl006-precert.yml", "scripts/collect_obl006_precert.py"]
@@ -10,8 +13,24 @@ permissions:
   pull-requests: read
 
 jobs:
+  contract:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Test contract without GitHub credentials or uploads
+        run: python -m unittest discover -s tests -p test_obl006_precert_collection.py -v
   collect:
-    if: github.repository == 'crgasparoto-br/SolverFin' && github.ref_protected
+    if: github.event_name == 'push' && github.repository == 'crgasparoto-br/SolverFin' && github.ref_protected
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
