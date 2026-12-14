@@ -90,9 +90,11 @@ inexistente (ex.: `ZZZ`) é inválido. Cartões legados sem moeda padrão —
 ou com moeda inválida — ficam fora do ranking: a compra neles seria
 bloqueada com HTTP 409 (`CARD_CURRENCY_REQUIRED`) quando a moeda está
 ausente, e com HTTP 400 (`CARD_CURRENCY_INVALID`) quando a moeda
-informada não é um código ISO 4217 válido. Vários cartões podem receber
-`recommended=true` se empatarem no maior prazo. O ranking não faz conversão
-de moedas nem presume limite de crédito disponível. A data de vencimento é
+informada não é um código ISO 4217 válido. O campo `recommended=true` indica
+o maior prazo dentro da moeda do cartão. Mais de um cartão na mesma moeda
+pode receber essa marca em caso de empate. Cartões de moedas diferentes
+são avaliados separadamente, sem conversão. O ranking não presume limite
+de crédito disponível. A data de vencimento é
 estimada conforme calendário cadastrado; compras no dia do fechamento podem
 ser processadas pela instituição em outro ciclo.
 

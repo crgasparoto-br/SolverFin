@@ -118,6 +118,34 @@ try {
         assert.deepEqual(measurements.currencies, ["BRL", "USD"]);
         if (state === "multi-currency") {
           assert.equal(measurements.hasPartial, false, "Complete multi-currency state is partial");
+          const cardRecommendations = await evaluate(
+            browser.cdp,
+            `Array.from(document.querySelectorAll("#dashboard-best-card .dashboard-recommendation"), (group) => ({
+              label: group.querySelector(".eyebrow")?.textContent?.trim(),
+              names: group.querySelector(".dashboard-recommendation-name")?.textContent?.trim(),
+              days: group.querySelector(".dashboard-recommendation-days")?.textContent?.trim(),
+              fits: group.scrollWidth <= group.clientWidth,
+            }))`,
+          );
+          assert.deepEqual(
+            cardRecommendations,
+            [
+              {
+                label: "Cartões empatados no maior prazo · BRL",
+                names: "Cartão Principal BRL, Cartão Empate BRL",
+                days: "48 dias até o vencimento",
+                fits: true,
+              },
+              {
+                label: "Cartão recomendado · USD",
+                names: "Cartão Principal USD",
+                days: "48 dias até o vencimento",
+                fits: true,
+              },
+            ],
+            "Equal payment terms must not create a cross-currency tie",
+          );
+          measurements.cardRecommendations = cardRecommendations;
         }
       }
       if (state === "partial" || state === "multi-currency-partial") {
@@ -370,6 +398,28 @@ async function renderScenario(variant) {
             daysUntilPayment: 40,
             recommended: false,
           },
+          ...(variant === "multi-currency"
+            ? [
+                {
+                  id: "card-tie-BRL",
+                  name: "Cartão Empate BRL",
+                  currency: "BRL",
+                  closingOn: "2026-07-20",
+                  dueOn: "2026-08-18",
+                  daysUntilPayment: 48,
+                  recommended: true,
+                },
+                {
+                  id: "card-a-USD",
+                  name: "Cartão Principal USD",
+                  currency: "USD",
+                  closingOn: "2026-07-20",
+                  dueOn: "2026-08-18",
+                  daysUntilPayment: 48,
+                  recommended: true,
+                },
+              ]
+            : []),
         ],
         payables: currencies.flatMap((currency) => [
           {
