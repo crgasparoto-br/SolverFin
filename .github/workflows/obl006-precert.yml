@@ -1,0 +1,44 @@
+name: OBL-006 precertificate evidence for PR 813
+
+on:
+  push:
+    branches: [develop]
+    paths: [".github/workflows/obl006-precert.yml", "scripts/collect_obl006_precert.py"]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  collect:
+    if: github.repository == 'crgasparoto-br/SolverFin' && github.ref_protected
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned test runner
+        run: python -m pip install --disable-pip-version-check pytest==9.0.2
+      - name: Verify candidate identity and fetch only three Git blobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/collect_obl006_precert.py prepare "$RUNNER_TEMP/obl006"
+      - name: Run the exact named protected-base test without authentication
+        run: python scripts/collect_obl006_precert.py run "$RUNNER_TEMP/obl006"
+      - name: Recheck identity and publish raw evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/collect_obl006_precert.py finalize "$RUNNER_TEMP/obl006"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: obl006-precert-pr813-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/obl006/manifest.json
+            ${{ runner.temp }}/obl006/junit.xml
+          if-no-files-found: error
+          retention-days: 14
