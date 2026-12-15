@@ -74,12 +74,15 @@ function title(eyebrow: string, heading: string, link?: { href: string; label: s
 function renderCardAdvice(data: DashboardOverview, selectedCurrency?: string): string {
   const winners = data.cardAdvice.filter((card) => card.recommended);
   const today = data.purchaseOn === data.purchaseToday;
+  const returnToToday = selectedCurrency
+    ? `/dashboard?currency=${encodeURIComponent(selectedCurrency)}`
+    : "/dashboard";
   const simulation = `<form method="get" action="/dashboard" class="dashboard-simulate">
     ${selectedCurrency ? `<input type="hidden" name="currency" value="${escape(selectedCurrency)}">` : ""}
     <label for="dashboard-purchase-date">Simular data da compra</label>
     <input id="dashboard-purchase-date" type="date" name="purchaseOn" min="${escape(data.purchaseToday)}" value="${escape(data.purchaseOn)}" required>
     <button type="submit" class="button-link secondary-link">Simular</button>
-    ${today ? "" : '<a class="text-link" href="/dashboard">Voltar para hoje</a>'}
+    ${today ? "" : `<a class="text-link" href="${returnToToday}">Voltar para hoje</a>`}
   </form>`;
   if (winners.length === 0)
     return `<section class="panel dashboard-widget dashboard-card-advice" aria-label="Melhor cartão para comprar">

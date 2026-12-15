@@ -166,6 +166,18 @@ describe("dashboard operational widgets", () => {
     assert.match(html, /na data escolhida/);
   });
 
+  it("preserves the currency filter when returning from a simulated purchase date", () => {
+    const simulated = { ...example, purchaseOn: "2026-11-20" };
+    const filtered = renderDashboardOverview(simulated, "BRL");
+    assert.match(filtered, /name="currency" value="BRL"/);
+    assert.match(filtered, /href="\/dashboard\?currency=BRL">Voltar para hoje/);
+    assert.doesNotMatch(filtered, /href="\/dashboard">Voltar para hoje/);
+
+    const unfiltered = renderDashboardOverview(simulated);
+    assert.match(unfiltered, /href="\/dashboard">Voltar para hoje/);
+    assert.doesNotMatch(renderDashboardOverview(example, "BRL"), /Voltar para hoje/);
+  });
+
   it("only reports ties within one currency when winners share a payment term", () => {
     const brl = { ...example.cardAdvice[0]!, name: "BRL Principal", daysUntilPayment: 17 };
     const brlTie = { ...brl, id: "brl-2", name: "BRL Reserva", closingOn: "2026-11-30" };
