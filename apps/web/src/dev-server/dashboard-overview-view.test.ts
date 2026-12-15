@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { renderProjectionChart } from "./dashboard-cashflow-chart.js";
 import { renderDashboardOverview, type DashboardOverview } from "./dashboard-overview-view.js";
 
 const example: DashboardOverview = {
@@ -93,6 +94,80 @@ describe("dashboard operational widgets", () => {
     assert.ok(html.includes('href="/cartoes?cardId=cartao-1&amp;invoiceId=invoice-1"'));
     assert.ok(html.includes('href="/lancamentos?month=2026-11&amp;accountId=conta-1"'));
     assert.doesNotMatch(html, /pagar-receber/);
+  });
+
+  it("isolates empty category and trend series without hiding other dashboard widgets", () => {
+    const noCategories = renderDashboardOverview({ ...example, categoryExpenses: [] });
+    assert.match(noCategories, /Ainda não existem despesas realizadas no mês/);
+    assert.doesNotMatch(noCategories, /class="dashboard-bar-list"/);
+    assert.match(noCategories, /class="dashboard-trend-columns"/);
+    assert.match(noCategories, /Conta corrente/);
+
+    const noTrend = renderDashboardOverview({ ...example, monthlyTrend: [] });
+    assert.match(noTrend, /Histórico insuficiente para evolução financeira/);
+    assert.doesNotMatch(noTrend, /class="dashboard-trend-columns"/);
+    assert.match(noTrend, /class="dashboard-bar-list"/);
+    assert.match(noTrend, /Mercado/);
+    assert.match(noTrend, /Conta corrente/);
+  });
+
+  it("scales category and monthly charts separately for each currency", () => {
+    const html = renderDashboardOverview({
+      ...example,
+      categoryExpenses: [
+        { currency: "BRL", category: "Mercado BRL", amountMinor: 10000 },
+        { currency: "BRL", category: "Casa BRL", amountMinor: 5000 },
+        { currency: "USD", category: "Mercado USD", amountMinor: 1000 },
+        { currency: "USD", category: "Casa USD", amountMinor: 500 },
+      ],
+      monthlyTrend: [
+        { currency: "BRL", month: "2026-11", incomeMinor: 10000, expensesMinor: 5000 },
+        { currency: "USD", month: "2026-11", incomeMinor: 1000, expensesMinor: 500 },
+      ],
+    });
+    const categories = [
+      ...html.matchAll(
+        /role="img" aria-label="((?:Mercado|Casa) (?:BRL|USD)): [^"]+">\s*<span style="width:([\d.]+)%"/g,
+      ),
+    ];
+    assert.deepEqual(
+      categories.map((match) => [match[1], match[2]]),
+      [
+        ["Mercado BRL", "100.0"],
+        ["Casa BRL", "50.0"],
+        ["Mercado USD", "100.0"],
+        ["Casa USD", "50.0"],
+      ],
+    );
+    const trend = [
+      ...html.matchAll(
+        /aria-label="2026-11 em (BRL|USD): receitas [^"]+">\s*<span class="dashboard-trend-income" style="height:([\d.]+)%"><\/span>\s*<span class="dashboard-trend-expense" style="height:([\d.]+)%"/g,
+      ),
+    ];
+    assert.deepEqual(
+      trend.map((match) => [match[1], match[2], match[3]]),
+      [
+        ["BRL", "100.0", "50.0"],
+        ["USD", "100.0", "50.0"],
+      ],
+    );
+  });
+
+  it("renders cash projection only when two dated balance points exist", () => {
+    const first = { date: "2026-11-19", balance: { amountMinor: 10000, currency: "BRL" } };
+    const last = { date: "2026-11-20", balance: { amountMinor: 5000, currency: "BRL" } };
+    for (const points of [[], [first]]) {
+      const html = renderProjectionChart(points);
+      assert.match(html, /Série diária insuficiente/);
+      assert.doesNotMatch(html, /<svg|dashboard-projection-chart/);
+    }
+    const chart = renderProjectionChart([first, last]);
+    assert.match(
+      chart,
+      /role="img" aria-label="Trajetória de caixa de 19\/11\/2026 até 20\/11\/2026/,
+    );
+    assert.match(chart, /<polyline points="32\.0,35\.0 688\.0,180\.0"/);
+    assert.doesNotMatch(chart, /Série diária insuficiente/);
   });
 
   it("distinguishes original payable status independently of due date and origin", () => {
