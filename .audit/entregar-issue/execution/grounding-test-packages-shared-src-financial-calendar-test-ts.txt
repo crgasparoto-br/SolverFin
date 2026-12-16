@@ -1,0 +1,6 @@
+HEAD: af4730c65ba0029f5f1fe045009ffe8305ea2421
+COMMAND: node --test .tmp-tests/shared/financial-calendar.test.js
+EXIT_CODE: 0
+REACHED: packages/shared/src/financial-calendar.test.ts
+SOURCE: Local execution on material af4730c6; financial-calendar explicit test 1/1 passed (node --test summary)
+ORIGINAL_OBSERVATION: Brazil civil-day calendar passed; tests 1, pass 1, fail 0

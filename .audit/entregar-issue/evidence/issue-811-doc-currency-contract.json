@@ -1,0 +1,235 @@
+{
+  "evidence_id": "DOC-CURRENCY-811",
+  "material_head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+  "verifier": "evidence/verify-doc-currency-contract.mjs",
+  "verifier_sha256": "a1087273602e310150d3c135c0ca62b522d77594f7362707ca10a2bdef9ef5d3",
+  "contract_path": "apps/api/src/card-currency-contract.ts",
+  "contract_sha256": "743a7432a6e6bd1cedd8a10f6558b3fadcccbaa8a6b3904912fb7e1b458dc7cb",
+  "code_behavior_derived_from_source": {
+    "creationMissing": {
+      "code": "CARD_CURRENCY_REQUIRED",
+      "status": 400
+    },
+    "creationInvalid": {
+      "code": "CARD_CURRENCY_INVALID",
+      "status": 400
+    },
+    "purchaseMissing": {
+      "code": "CARD_CURRENCY_REQUIRED",
+      "status": 409
+    },
+    "purchaseInvalid": {
+      "code": "CARD_CURRENCY_INVALID",
+      "status": 400
+    }
+  },
+  "positive": {
+    "command": "node .audit/entregar-issue/evidence/verify-doc-currency-contract.mjs --repo . --head af4730c65ba0029f5f1fe045009ffe8305ea2421",
+    "exit_code": 0,
+    "verdict": "PASS",
+    "claims_checked": 12,
+    "claims_matched": 12,
+    "claims": [
+      {
+        "id": "DOC-CARDS-CREATION-MISSING",
+        "doc": "docs/CARDS.md",
+        "doc_sha256": "5c5c9fc000194c3020b22e5bdfc2fcf346809a73fb32698adaf4244ebbacd8e2",
+        "flow": "creation",
+        "condition": "absent",
+        "expected": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 400
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 400
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-CARDS-CREATION-INVALID",
+        "doc": "docs/CARDS.md",
+        "doc_sha256": "5c5c9fc000194c3020b22e5bdfc2fcf346809a73fb32698adaf4244ebbacd8e2",
+        "flow": "creation",
+        "condition": "invalid",
+        "expected": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-CARDS-PURCHASE-MISSING",
+        "doc": "docs/CARDS.md",
+        "doc_sha256": "5c5c9fc000194c3020b22e5bdfc2fcf346809a73fb32698adaf4244ebbacd8e2",
+        "flow": "purchase",
+        "condition": "absent",
+        "expected": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-CARDS-PURCHASE-ABSENT-409",
+        "doc": "docs/CARDS.md",
+        "doc_sha256": "5c5c9fc000194c3020b22e5bdfc2fcf346809a73fb32698adaf4244ebbacd8e2",
+        "flow": "purchase",
+        "condition": "absent",
+        "expected": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-CARDS-PURCHASE-INVALID",
+        "doc": "docs/CARDS.md",
+        "doc_sha256": "5c5c9fc000194c3020b22e5bdfc2fcf346809a73fb32698adaf4244ebbacd8e2",
+        "flow": "purchase",
+        "condition": "invalid",
+        "expected": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-API-DASHBOARD-PURCHASE-MISSING",
+        "doc": "docs/API_DASHBOARD_OVERVIEW.md",
+        "doc_sha256": "48105f479b9a9c818221b734a58c7cd0e3675aac688fa56bf125e3d708769064",
+        "flow": "purchase",
+        "condition": "absent",
+        "expected": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-API-DASHBOARD-PURCHASE-INVALID",
+        "doc": "docs/API_DASHBOARD_OVERVIEW.md",
+        "doc_sha256": "48105f479b9a9c818221b734a58c7cd0e3675aac688fa56bf125e3d708769064",
+        "flow": "purchase",
+        "condition": "invalid",
+        "expected": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-DASHBOARD-PURCHASE-MISSING",
+        "doc": "docs/DASHBOARD.md",
+        "doc_sha256": "c35b0084fab3137f84465dccbabd54804bacb9e9e53f8c92723050658ebe6337",
+        "flow": "purchase",
+        "condition": "absent",
+        "expected": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 409
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-DASHBOARD-PURCHASE-INVALID",
+        "doc": "docs/DASHBOARD.md",
+        "doc_sha256": "c35b0084fab3137f84465dccbabd54804bacb9e9e53f8c92723050658ebe6337",
+        "flow": "purchase",
+        "condition": "invalid",
+        "expected": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-INVOICES-CREATION-MISSING",
+        "doc": "docs/API_CREDIT_CARDS_INVOICES.md",
+        "doc_sha256": "c03ee0167b77524b15f452414fb22e1fad83efb6053822a5e023a7f19bb51f14",
+        "flow": "creation",
+        "condition": "absent",
+        "expected": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 400
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_REQUIRED",
+          "status": 400
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-INVOICES-CREATION-INVALID",
+        "doc": "docs/API_CREDIT_CARDS_INVOICES.md",
+        "doc_sha256": "c03ee0167b77524b15f452414fb22e1fad83efb6053822a5e023a7f19bb51f14",
+        "flow": "creation",
+        "condition": "invalid",
+        "expected": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "code_behavior": {
+          "code": "CARD_CURRENCY_INVALID",
+          "status": 400
+        },
+        "match": true
+      },
+      {
+        "id": "DOC-INVOICES-EXAMPLE-CURRENCY",
+        "doc": "docs/API_CREDIT_CARDS_INVOICES.md",
+        "doc_sha256": "c03ee0167b77524b15f452414fb22e1fad83efb6053822a5e023a7f19bb51f14",
+        "flow": "creation",
+        "condition": "example",
+        "expected": null,
+        "code_behavior": null,
+        "match": true
+      }
+    ]
+  },
+  "negative_control": {
+    "id": "NEG-811-16-04-DOCS",
+    "description": "Real negative control: the verifier was run against a copy of the docs with the old contradictory CARDS.md:102 sentence restored (creation absence claimed as HTTP 409). The verifier must fail naming the contradiction; a verifier that passed both the real and the mutated docs would not discriminate documentation.",
+    "mutation": "In the scratch copy of docs/CARDS.md, the sentence 'e a ausencia tambem e rejeitada com HTTP 400 (`CARD_CURRENCY_REQUIRED`)' was replaced by 'e a ausencia e rejeitada com HTTP 409 (`CARD_CURRENCY_REQUIRED`)'. No repo file was mutated; the mutated copy lives only in the regen scratch (hidden_files/regen10-part1/mutated-docs/CARDS.md).",
+    "mutated_cards_sha256": "99def366e850f50a10631435e7337f2ac7b8f9a62d2d56b34d3e5e0769d94e47",
+    "command": "node .audit/entregar-issue/evidence/verify-doc-currency-contract.mjs --repo . --head af4730c65ba0029f5f1fe045009ffe8305ea2421 --docs-dir <scratch>/mutated-docs",
+    "exit_code": 2,
+    "verdict": "FAIL",
+    "contradictions": [
+      "DOC-CARDS-CREATION-MISSING (docs/CARDS.md, creation/absent): code=CARD_CURRENCY_REQUIRED/400 expected=CARD_CURRENCY_REQUIRED/400 required_found=false forbidden_found=true"
+    ]
+  },
+  "scope": "All currency-contract statements in the four docs that state the contract (docs/CARDS.md, docs/API_DASHBOARD_OVERVIEW.md, docs/DASHBOARD.md, docs/API_CREDIT_CARDS_INVOICES.md) on material af4730c6, including the two docs changed by the A-006 documentation fix and the two docs that already stated the purchase flow correctly. Other HTTP 409 occurrences in the docs (CARD_PURCHASE_INVOICE_LOCKED, installment edit, concurrency) belong to other contracts and were not in scope.",
+  "limitation": "This control proves documentary consistency of the currency contract (docs vs code) on this material. It does not certify AC11 as a whole: the terminal independent exact-SHA audit (OBL-016) remains open, and the matrix/readiness validator still BLOCKs on the documentation family because its rule keys on covered obligations. See OBL-016 rationale."
+}

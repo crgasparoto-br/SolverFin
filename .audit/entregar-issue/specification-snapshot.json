@@ -1,31 +1,31 @@
 {
   "schema_version": 1,
   "repository": "crgasparoto-br/SolverFin",
-  "issue": 808,
-  "created_at": "2026-11-23T01:10:08.350776+00:00",
-  "primary_source_id": "SRC-ISSUE-808",
+  "issue": 811,
+  "created_at": "2026-12-04T21:03:22.902535+00:00",
+  "primary_source_id": "SRC-ISSUE-811",
   "sources": [
     {
-      "id": "SRC-ISSUE-808",
+      "id": "SRC-ISSUE-811",
       "kind": "issue-body",
-      "path": "specification-sources/SRC-ISSUE-808.txt",
-      "locator": "/mnt/data/delivery809/input/issue-808.md",
-      "sha256": "d309c4083c6f5e20a1de97f4fc5ddbbbcd3c5b7424f87a1f2b0b9bfb3e0cefb4",
+      "path": "specification-sources/SRC-ISSUE-811.txt",
+      "locator": "/tmp/issue811_live_body.txt",
+      "sha256": "66cf1c4daf6f3efad94765b80f8f2c63262f269d8ffa5bc53677f36f2f6133e5",
       "textual": true,
       "extract_source_id": null,
       "required": true,
-      "line_count": 68
+      "line_count": 40
     },
     {
-      "id": "SRC-ISSUE-810",
-      "kind": "issue-body",
-      "path": "specification-sources/SRC-ISSUE-810.txt",
-      "locator": "/mnt/data/delivery809/input/issue-810.md",
-      "sha256": "02dbd083b46160b91d66edc8157d91c47eb962bff44a8f15fc3134ec1736f31d",
+      "id": "SRC-USER-APPROVAL-812",
+      "kind": "user-decision",
+      "path": "specification-sources/SRC-USER-APPROVAL-812.txt",
+      "locator": "/tmp/dossier-88a8d89/.audit/entregar-issue/specification-sources/SRC-USER-APPROVAL-812.txt",
+      "sha256": "1718a32f5088a200cee42664be56740d8bb2836b368d00e968cc2202b587f87b",
       "textual": true,
       "extract_source_id": null,
       "required": true,
-      "line_count": 54
+      "line_count": 1
     }
   ]
 }

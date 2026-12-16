@@ -55,7 +55,7 @@ POST   /api/credit-card-instruments/:instrumentId/archive
 
 ### Criacao de agrupador
 
-`POST /api/credit-card-accounts` cria o agrupador e seus instrumentos iniciais no mesmo contrato. O corpo deve conter os dados do agrupador e uma lista `instruments` com ao menos um instrumento ativo.
+`POST /api/credit-card-accounts` cria o agrupador e seus instrumentos iniciais no mesmo contrato. O corpo deve conter os dados do agrupador e uma lista `instruments` com ao menos um instrumento ativo. A moeda padrao (`currency`) e obrigatoria e deve ser um codigo ISO 4217 valido: a ausencia e rejeitada com HTTP 400 (`CARD_CURRENCY_REQUIRED`), e um codigo inexistente (ex.: ZZZ) com HTTP 400 (`CARD_CURRENCY_INVALID`).
 
 Exemplo:
 
@@ -64,6 +64,7 @@ Exemplo:
   "name": "Cartao C6",
   "institutionKey": "c6",
   "brandKey": "mastercard",
+  "currency": "BRL",
   "closingDay": 20,
   "dueDay": 10,
   "creditLimitMinor": 500000,
