@@ -1,5 +1,13 @@
 # Issue #714 — Technical closeout ledger (updated 10 November 2026)
 
+## Current reading — historical ledger, no retrospective approval
+
+GitHub records [PR #760](https://github.com/crgasparoto-br/SolverFin/pull/760) as merged in `72323bae8a6a920347da6a79164371111ee06e90`. The entries below describe the historical state and procedure as recorded on 10 November. References to “current PR #760,” preparing its current HEAD, and re-running its handoff are **historical only**, not instructions to reopen, recertify or approve #760.
+
+For the current authorized scope, read the [#762 decision](https://github.com/crgasparoto-br/SolverFin/issues/762#issuecomment-7465233534) and the [ADR 0019 post-merge procedure](../adr/0019-operator-attested-session-review.md#homologacao-m2-apos-a-integracao-da-pr-760). PR #813 covers only the documentary roadmap. A separate eligible PR and authenticated operational proof are still required; neither this note, the visual acceptance, nor green CI supplies a receipt or approval. Keep #762, #714 and #702 open, with no change to `Delivery V2 gate` or branch protections.
+
+---
+
 Repository: crgasparoto-br/SolverFin. Issue: #714. Epic: #702. Delivery PR: #760, base develop.
 
 **Status: PARTIAL. This ledger is not a certificate, independent audit or approval to merge.**
@@ -12,9 +20,11 @@ The approved assurance is `operator-attested-session-review`, with `third_party_
 
 The M2 bootstrap has installed matching trusted session-review policies in `develop` and `main` with `mode=enabled`. This is an opt-in to evaluation, **not** an approval or an exemption from positive/negative/regression controls, exact-SHA CI/Chrome, a current `critical` handoff, or an authenticated separate-session review. The required `Delivery V2 gate`, protected branches and prohibition of fake/retroactive approval stay unchanged.
 
-For the current PR #760, **OBL-003, OBL-008 and OBL-021 remain deferred**, alongside the four new governance obligations OBL-023 through OBL-026. The issue remains **partial (19/26)**: 19 covered and 7 deferred, never 26 passed. The prospective baseline-and-delta review still requires an authenticated neutral packet, a real separate-session reference, JUnit positive/negative/regression controls and a trusted exact-SHA receipt. Keep #714/#702 open; do not regenerate or retroactively approve the historic #713 certificate.
+**Historical snapshot (not current):** For the current PR #760, **OBL-003, OBL-008 and OBL-021 remain deferred**, alongside the four new governance obligations OBL-023 through OBL-026. The issue remains **partial (19/26)**: 19 covered and 7 deferred, never 26 passed. The prospective baseline-and-delta review still requires an authenticated neutral packet, a real separate-session reference, JUnit positive/negative/regression controls and a trusted exact-SHA receipt. Keep #714/#702 open; do not regenerate or retroactively approve the historic #713 certificate.
 
-A subsequent merge of `develop` into this PR is a material change. Previous CI, Chrome and handoff evidence applies only to its own frozen SHAs: regenerate the current-target handoff and read back the new material/HEAD before inviting a separate-context audit. A successful merge probe does not satisfy any review requirement.
+**Historical target: PR #760 (do not execute).** A subsequent merge of `develop` into this PR is a material change. Previous CI, Chrome and handoff evidence applies only to its own frozen SHAs: regenerate the current-target handoff and read back the new material/HEAD before inviting a separate-context audit. A successful merge probe does not satisfy any review requirement.
+
+For a new eligible trial PR, a material change requires fresh exact-SHA CI, Chrome and handoff evidence and a read-back of the new material before inviting the independent reviewer. Do not reuse evidence from a different SHA.
 
 ## Current canonical inventory (10 November 2026)
 
@@ -77,7 +87,7 @@ scripts/statement-visual/issue-714-documentation-contract.test.mjs defines 22 po
 ## Remaining blocking work
 
 1. Rebuild the closure and exact-SHA critical attack-matrix, saturation, inherited-controls and relevant provenance using crgasparoto-br/skill@develop. Do not treat a lexical/documentary mutation as a substitute for a financial or browser behavior test.
-2. Run the canonical official builders and prepublication validation for #714 / PR #760 on the current material SHA. Publish only a valid direct result-only child and verify the remote terminal handoff. The inherited .audit/entregar-issue/handoff-ready.json on the base belongs to #728 / PR #759 and cannot be reused.
+2. **Historical procedure (do not execute):** Run the canonical official builders and prepublication validation for #714 / PR #760 on the current material SHA. Publish only a valid direct result-only child and verify the remote terminal handoff. The inherited .audit/entregar-issue/handoff-ready.json on the base belongs to #728 / PR #759 and cannot be reused.
 3. Confirm all required new-head CI and visual evidence according to the frozen scope. Historical Chrome runs are supporting evidence, not new-head proof.
 4. Obtain and register technical review in a genuinely independent context. Only then decide on closing #714; keep epic #702 open for other pending subissues.
 
