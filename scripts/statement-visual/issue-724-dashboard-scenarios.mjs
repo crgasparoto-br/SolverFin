@@ -3,9 +3,18 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { renderDashboardPage } from "../../apps/web/dist/dev-server/dashboard-page.js";
 import { evaluate, launchChrome, navigate, screenshot, setViewport, sleep } from "./cdp.mjs";
 import { loginExpression } from "./fixtures.mjs";
+import { renderScenario } from "./issue-724-dashboard-fixtures.mjs";
+import {
+  expandLongEvidence,
+  focusEvidence,
+  focusFirstAction,
+  inspectDashboard,
+  inspectEvidence,
+  intrusivePanelProbe,
+  navigationStretchProbe,
+} from "./issue-724-dashboard-inspect.mjs";
 
 const baseUrl = process.env.SOLVERFIN_WEB_URL ?? "http://127.0.0.1:5173";
 const outputDir = process.env.STATEMENT_VISUAL_OUTPUT ?? "artifacts/statement-visual";
@@ -22,8 +31,9 @@ if (!process.env.CHROME_BIN) throw new Error("CHROME_BIN is required.");
 await mkdir(outputDir, { recursive: true });
 
 const report = {
-  commit: process.env.GITHUB_SHA ?? "local",
+  commit: process.env.STATEMENT_VISUAL_CANDIDATE_SHA ?? process.env.GITHUB_SHA ?? "local",
   route: "/dashboard",
+  mockupReference: "Issue #811 — item 4, Proposta de reorganização visual, 19/11/2026",
   state,
   provenance:
     "real dashboard SSR renderer with controlled API responses; authenticated browser session",
@@ -69,17 +79,73 @@ try {
       assert.equal(measurements.currencyCount, 0, "Error state leaked totals");
     } else {
       assert.equal(measurements.hasNextActions, true, "Next actions missing");
-      assert.equal(measurements.primaryCount, state.startsWith("multi-currency") ? 4 : 2);
+      assert.equal(measurements.primaryCount, state.startsWith("multi-currency") ? 12 : 6);
       assert.equal(
         measurements.supportingAfterActions,
         true,
         "Secondary indicators precede next action",
       );
       assert.equal(measurements.amountsSeparatedByCurrency, true, "Mixed currencies in a summary");
+      assert.equal(measurements.mockupOrderValid, true, "Approved mockup region order drifted");
+      assert.equal(
+        measurements.operationalRowsOrdered,
+        true,
+        "Approved bill/card/analysis pairing drifted",
+      );
+      assert.equal(measurements.hasWideProjection, true, "Full-width cash-flow region missing");
+      if (state !== "partial") {
+        assert.equal(
+          measurements.widgetRowPairing,
+          true,
+          "Widgets must pair on desktop and stack on mobile",
+        );
+        assert.equal(
+          measurements.hasDashboardCharts,
+          true,
+          "Cash-flow and consumption charts must render",
+        );
+      }
+      if (width <= 390) {
+        assert.equal(
+          measurements.visiblePrimaryCount,
+          state.startsWith("multi-currency") ? 4 : 2,
+          "Only balance and free-to-spend may appear before actions on mobile",
+        );
+      } else if (width === 1366) {
+        assert.equal(measurements.desktopKpiColumns, 3, "Desktop mockup requires 3 KPI columns");
+      }
       if (state.startsWith("multi-currency")) {
         assert.deepEqual(measurements.currencies, ["BRL", "USD"]);
         if (state === "multi-currency") {
           assert.equal(measurements.hasPartial, false, "Complete multi-currency state is partial");
+          const cardRecommendations = await evaluate(
+            browser.cdp,
+            `Array.from(document.querySelectorAll("#dashboard-best-card .dashboard-recommendation"), (group) => ({
+              label: group.querySelector(".eyebrow")?.textContent?.trim(),
+              names: group.querySelector(".dashboard-recommendation-name")?.textContent?.trim(),
+              days: group.querySelector(".dashboard-recommendation-days")?.textContent?.trim(),
+              fits: group.scrollWidth <= group.clientWidth,
+            }))`,
+          );
+          assert.deepEqual(
+            cardRecommendations,
+            [
+              {
+                label: "Cartões empatados no maior prazo · BRL",
+                names: "Cartão Principal BRL, Cartão Empate BRL",
+                days: "48 dias até o vencimento",
+                fits: true,
+              },
+              {
+                label: "Cartão recomendado · USD",
+                names: "Cartão Principal USD",
+                days: "48 dias até o vencimento",
+                fits: true,
+              },
+            ],
+            "Equal payment terms must not create a cross-currency tie",
+          );
+          measurements.cardRecommendations = cardRecommendations;
         }
       }
       if (state === "partial" || state === "multi-currency-partial") {
@@ -114,6 +180,17 @@ try {
     const stem = "issue-724-dashboard-" + state + "-" + width;
     await screenshot(browser.cdp, join(outputDir, stem + ".png"));
     const item = { width, height, screenshot: stem + ".png", measurements };
+    if (state === "multi-currency" || state === "long-content") {
+      const mockupStem = "issue-811-approved-mockup-" + state + "-" + width;
+      await screenshot(browser.cdp, join(outputDir, mockupStem + ".png"));
+      item.mockupViewportScreenshot = mockupStem + ".png";
+      item.fullMockupHeight = await captureApprovedMockupFullPage(
+        browser.cdp,
+        join(outputDir, mockupStem + "-full.png"),
+        width,
+      );
+      item.fullMockupScreenshot = mockupStem + "-full.png";
+    }
     if (state === "error" && width <= 390) {
       const negative = await evaluate(browser.cdp, "(" + navigationStretchProbe.toString() + ")()");
       assert.equal(
@@ -190,233 +267,20 @@ if (report.failures.length > 0) {
   console.log("Dashboard visual state " + state + " passed in all three viewports.");
 }
 
-async function renderScenario(variant) {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (input) => {
-    const path = new URL(String(input)).pathname;
-    if (path === "/api/financial-summary") {
-      if (variant === "error")
-        return response({ error: { message: "Falha controlada no resumo financeiro" } }, 503);
-      const blocks = [currencyBlock("BRL", variant)];
-      if (variant.startsWith("multi-currency")) blocks.push(currencyBlock("USD", variant));
-      return response({
-        currencyBlocks: blocks,
-        recentItems:
-          variant === "long-content"
-            ? [
-                {
-                  description: "QA " + "Descrição extensa de compromisso financeiro ".repeat(8),
-                  kind: "expense",
-                  amountMinor: 2500,
-                  currency: "BRL",
-                  occurredOn: "2026-07-12",
-                  status: "posted",
-                },
-              ]
-            : [],
-      });
-    }
-    if (path === "/api/cash-flow-projection") {
-      return response({
-        referenceDate: "2026-07-01",
-        horizonDays: 30,
-        from: "2026-07-02",
-        to: "2026-07-31",
-        currencyBlocks: (variant.startsWith("multi-currency") ? ["BRL", "USD"] : ["BRL"]).map(
-          (currency) => ({ currency, closingBalanceMinor: 10200 }),
-        ),
-        ...(variant === "multi-currency"
-          ? {
-              freeToSpend: {
-                referenceDate: "2026-07-01",
-                horizonDays: 30,
-                currencyBlocks: ["BRL", "USD"].map((currency) => ({
-                  currency,
-                  status: "available",
-                  minimumProjectedBalanceMinor: 10000,
-                  minimumBalanceOn: "2026-07-10",
-                  freeToSpendMinor: 9000,
-                  projectedDeficitMinor: 0,
-                })),
-              },
-            }
-          : {}),
-      });
-    }
-    if (path === "/api/bank-message-inbox") {
-      return variant === "partial" || variant === "multi-currency-partial"
-        ? response({ error: { message: "Serviço temporariamente indisponível" } }, 503)
-        : response({ messages: [] });
-    }
-    if (path === "/api/invoices") return response({ invoices: [] });
-    if (path === "/api/financial-insights")
-      return response({ state: "active", total: 0, offset: 0, limit: 2, items: [] });
-    return response({ error: { message: "Fonte opcional indisponível" } }, 503);
-  };
-  try {
-    const html = await renderDashboardPage("issue-724-visual-" + variant);
-    if (!html.includes("<!doctype html>"))
-      throw new Error("Renderer returned an incomplete document");
-    return html;
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-}
-
-function currencyBlock(currency, variant) {
-  return {
-    currency,
-    availableBalanceMinor: currency === "USD" ? 420050 : 123450,
-    incomeMinor: 25000,
-    expensesMinor: 10000,
-    netVariationMinor: 15000,
-    plannedCommitmentsMinor: 5000,
-    accounts: [
-      {
-        id: "visual-" + currency.toLowerCase(),
-        name:
-          variant === "long-content"
-            ? "Conta com nome extenso " + "para testar reflow e detalhes ".repeat(7)
-            : "Conta de teste " + currency,
-        status: "active",
-      },
-    ],
-  };
-}
-function response(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8" },
+async function captureApprovedMockupFullPage(cdp, path, viewportWidth) {
+  const layout = await cdp.send("Page.getLayoutMetrics");
+  const bounds = layout.cssContentSize ?? layout.contentSize;
+  const pageHeight = Math.ceil(bounds?.height ?? 0);
+  assert.ok(
+    pageHeight > 0 && pageHeight <= 16000,
+    "Full Dashboard mockup must fit Chrome's 16000px screenshot safety bound",
+  );
+  const screenshotResult = await cdp.send("Page.captureScreenshot", {
+    format: "png",
+    fromSurface: true,
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: viewportWidth, height: pageHeight, scale: 1 },
   });
-}
-function inspectDashboard() {
-  const root = document.documentElement;
-  const summaries = [...document.querySelectorAll(".currency-summary")];
-  const action = document.querySelector(".next-actions");
-  const firstAction = action?.querySelector(".next-action-row");
-  const firstActionLabel = firstAction?.querySelector("strong");
-  const firstActionLink = firstAction?.querySelector("a[href]");
-  const firstActionHref = firstActionLink?.getAttribute("href") ?? "";
-  const firstActionDestinationValid =
-    firstActionHref.startsWith("/") ||
-    (firstActionHref.startsWith("#") && Boolean(document.getElementById(firstActionHref.slice(1))));
-  const withinFirstFold = (element) => {
-    if (!element) return false;
-    const rect = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    return (
-      rect.width > 0 &&
-      rect.height > 0 &&
-      rect.top >= 0 &&
-      rect.bottom <= innerHeight &&
-      style.visibility === "visible" &&
-      style.display !== "none"
-    );
-  };
-  const supporting = document.querySelector(".dashboard-supporting-section");
-  return {
-    viewportWidth: innerWidth,
-    documentUrl: location.href,
-    noHorizontalOverflow: root.scrollWidth <= root.clientWidth + 1,
-    mainPresent: Boolean(document.querySelector("main")),
-    navigationHeight: document.querySelector(".sidebar")?.getBoundingClientRect().height ?? null,
-    hasError: document.body.textContent.includes("Não foi possível carregar o Dashboard"),
-    hasPartial: Boolean(document.querySelector('[data-quality="partial"]')),
-    currencyCount: summaries.length,
-    currencies: summaries.map((section) => section.id.replace("currency-", "")),
-    primaryCount: document.querySelectorAll(".currency-summary .dashboard-metric").length,
-    hasNextActions: Boolean(action),
-    actionVisibleInFirstViewport:
-      withinFirstFold(firstActionLabel) && withinFirstFold(firstActionLink),
-    firstActionLabelVisibleInFirstViewport: withinFirstFold(firstActionLabel),
-    firstActionLinkVisibleInFirstViewport: withinFirstFold(firstActionLink),
-    firstActionLinkHasDestination: Boolean(
-      firstActionLink && firstActionLink.tabIndex >= 0 && firstActionDestinationValid,
-    ),
-    allPrimaryBeforeActions: Boolean(
-      action &&
-      summaries.length &&
-      summaries.every(
-        (section) => section.getBoundingClientRect().bottom <= action.getBoundingClientRect().top,
-      ),
-    ),
-    primaryValuesOnOneLine: [
-      ...document.querySelectorAll(".currency-summary .sf-metric-card-value"),
-    ].every((value) => {
-      const range = document.createRange();
-      range.selectNodeContents(value);
-      return range.getClientRects().length === 1 && value.scrollWidth <= value.clientWidth + 1;
-    }),
-    supportingAfterActions: Boolean(
-      action &&
-      supporting &&
-      action.compareDocumentPosition(supporting) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ),
-    amountsSeparatedByCurrency: summaries.every((section) =>
-      [...section.querySelectorAll(".sf-metric-card-value")].every(
-        (value) => value.textContent.trim().length > 0,
-      ),
-    ),
-    longItemVisible: document.body.textContent.includes(
-      "Descrição extensa de compromisso financeiro",
-    ),
-  };
-}
-function navigationStretchProbe() {
-  const shell = document.querySelector(".app-shell");
-  const sidebar = document.querySelector(".sidebar");
-  const previousRows = shell.style.gridTemplateRows;
-  shell.style.gridTemplateRows = "auto auto";
-  const stretchedHeight = sidebar.getBoundingClientRect().height;
-  shell.style.gridTemplateRows = previousRows;
-  const restoredHeight = sidebar.getBoundingClientRect().height;
-  return { stretchedHeight, restoredHeight };
-}
-function intrusivePanelProbe() {
-  const action = document.querySelector(".next-actions");
-  const firstLink = action?.querySelector(".next-action-row a[href]");
-  if (!action || !firstLink)
-    return { actionVisibleAfterIntrusion: true, actionVisibleAfterRemoval: false };
-  const linkWithinFirstFold = () => {
-    const rect = firstLink.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight;
-  };
-  const panel = document.createElement("aside");
-  panel.style.height = "600px";
-  panel.setAttribute("aria-label", "Controle negativo de painel secundário intrusivo");
-  action.parentElement.insertBefore(panel, action);
-  const actionVisibleAfterIntrusion = linkWithinFirstFold();
-  panel.remove();
-  const actionVisibleAfterRemoval = linkWithinFirstFold();
-  return { actionVisibleAfterIntrusion, actionVisibleAfterRemoval };
-}
-
-function focusFirstAction() {
-  const link = document.querySelector(".next-actions .next-action-row a[href]");
-  const href = link?.getAttribute("href") ?? "";
-  if (
-    !link ||
-    !(href.startsWith("/") || (href.startsWith("#") && document.getElementById(href.slice(1))))
-  )
-    return false;
-  link.focus();
-  return document.activeElement === link;
-}
-
-function focusEvidence() {
-  const link = document.querySelector('a[href="#dashboard-evidence-brl-available"]');
-  if (!link) return false;
-  link.focus();
-  return document.activeElement === link;
-}
-function inspectEvidence() {
-  const target = document.getElementById("dashboard-evidence-brl-available");
-  return { open: Boolean(target && target.open), hash: location.hash };
-}
-function expandLongEvidence() {
-  const target = document.getElementById("dashboard-evidence-brl-available");
-  if (!target) return false;
-  target.open = true;
-  target.scrollIntoView({ block: "center" });
-  return target.textContent.includes("Conta com nome extenso");
+  await writeFile(path, Buffer.from(screenshotResult.data, "base64"));
+  return pageHeight;
 }

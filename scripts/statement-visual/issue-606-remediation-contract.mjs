@@ -1,3 +1,5 @@
+import { DASHBOARD_TAB_CLAIM } from "./dashboard-keyboard-proof.mjs";
+
 const SEMANTIC_INTERACTION_MODULE = "scripts/statement-visual/issue-606-semantic-interactions.mjs";
 const CARDS_SEMANTIC_INTERACTION_MODULE =
   "scripts/statement-visual/issue-610-cards-semantic-interactions.mjs";
@@ -45,7 +47,13 @@ const RECORD_ENRICHMENTS = new Map([
       legacyProcessorIds: ["statement-list-sorting", "statement-insight-context"],
     },
   ],
-  ["core-pages:1", { components: ["PageContainer", "PageHeader"] }],
+  [
+    "core-pages:1",
+    {
+      components: ["PageContainer", "PageHeader"],
+      requiredAssertions: [DASHBOARD_TAB_CLAIM],
+    },
+  ],
   [
     "reports-category-evolution:0",
     {
@@ -92,7 +100,9 @@ const SCENARIO_ENRICHMENTS = new Map([
   ],
   [
     "account-remuneration",
-    { legacyProcessorIds: ["statement-list-sorting", "account-remuneration-disclosure"] },
+    {
+      legacyProcessorIds: ["statement-list-sorting", "account-remuneration-disclosure"],
+    },
   ],
   ["account-remuneration-mobile", { legacyProcessorIds: ["account-remuneration-disclosure"] }],
   ["financial-insights", { legacyProcessorIds: ["statement-insight-context"] }],

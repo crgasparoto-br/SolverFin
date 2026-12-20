@@ -1,98 +1,136 @@
 {
-  "controls": [
-    {
-      "control_type": "gate",
-      "evidence": "evidence/foreign-base-handoff.json",
-      "evidence_sha256": "7f172d3429e3772d0c8d2082c100bbb1073fcab6ebe9e15d6479150e3ff4ea00",
-      "expected": "Inherited foreign subject must not become a current PR certificate; exact-SHA gate must reject until target-specific result-only certificate exists.",
-      "head_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
-      "id": "AUD-809-A-001-FOREIGN-CERT-REJECT",
-      "observed": "Base and material contain identical old handoff for issue 806/PR 807, while trusted provenance/session checks reject current PR 809; both CI gate failures are documented and will require separate terminal recheck.",
-      "procedure": "Read handoff bytes from immutable base and material Git trees, compare blob identity, parse subject and observe trusted provenance gate rejection.",
-      "status": "passed",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429"
-    }
-  ],
-  "head_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
-  "retired_controls": [
-    {
-      "disposition": "not-applicable",
-      "evidence": "evidence/issue-747-scope-diff.txt",
-      "evidence_sha256": "f411afefe8ced43ef5a83afa81f28e11e1e25907eb0e71473994eef43e826406",
-      "expected": "A changed free-to-spend aggregation producer or FX financial-summary path would invalidate this retirement.",
-      "id": "FREE-TO-SPEND-AVAIL-001",
-      "observed": "Current material diff B..M changes notifications and rules UI, tests and docs; no free-to-spend source. Previous retirement was recorded historically and has not been promoted as current proof.",
-      "procedure": "Compare the exact immutable issue start with current material commit for free-to-spend financial-summaries source and relevant reporting/deduction selectors.",
-      "reason": "Preserve previous explicit retirement as historical provenance: current UI-only delta on notifications and rules does not touch the free-to-spend financial aggregation or FX producer.",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429"
-    },
-    {
-      "disposition": "not-applicable",
-      "evidence": "evidence/issue-747-footer-controls.json",
-      "evidence_sha256": "0c1e722b8d965ea6a69247de2edfab9f41d457894aa6df91f20e0ca54673d0f9",
-      "expected": "Historical footer/manual-origin control remains archived with explicit provenance and is not incorrectly reused as a current exact-head result.",
-      "id": "AUD-714-03-FOOTER-CLIP",
-      "observed": "The issue-808/810 diff is notification/settings UI, SSR tests, Chrome scenarios and docs; the archived issue-747 control had a different head, so it is explicitly retired from current risk-scoped active controls.",
-      "procedure": "Compare current PR material code diff against the historical statement/footer affected surface; retain original evidence immutably and do not claim its old runner executed on current material.",
-      "reason": "This control was a historical issue-747 statement/manual-entry surface; the current issue-808/810 material delta modifies notifications/rules UI only, so past proof is retained but NOT reused as an exact-material-head test.",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429"
-    },
-    {
-      "disposition": "not-applicable",
-      "evidence": "evidence/issue-747-footer-controls.json",
-      "evidence_sha256": "0c1e722b8d965ea6a69247de2edfab9f41d457894aa6df91f20e0ca54673d0f9",
-      "expected": "Historical footer/manual-origin control remains archived with explicit provenance and is not incorrectly reused as a current exact-head result.",
-      "id": "AUD-749-A-005-ACTION-LABEL",
-      "observed": "The issue-808/810 diff is notification/settings UI, SSR tests, Chrome scenarios and docs; the archived issue-747 control had a different head, so it is explicitly retired from current risk-scoped active controls.",
-      "procedure": "Compare current PR material code diff against the historical statement/footer affected surface; retain original evidence immutably and do not claim its old runner executed on current material.",
-      "reason": "This control was a historical issue-747 statement/manual-entry surface; the current issue-808/810 material delta modifies notifications/rules UI only, so past proof is retained but NOT reused as an exact-material-head test.",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429"
-    },
-    {
-      "disposition": "not-applicable",
-      "evidence": "evidence/issue-747-footer-controls.json",
-      "evidence_sha256": "0c1e722b8d965ea6a69247de2edfab9f41d457894aa6df91f20e0ca54673d0f9",
-      "expected": "Historical footer/manual-origin control remains archived with explicit provenance and is not incorrectly reused as a current exact-head result.",
-      "id": "AUD-749-A-006-MANUAL-ORIGIN",
-      "observed": "The issue-808/810 diff is notification/settings UI, SSR tests, Chrome scenarios and docs; the archived issue-747 control had a different head, so it is explicitly retired from current risk-scoped active controls.",
-      "procedure": "Compare current PR material code diff against the historical statement/footer affected surface; retain original evidence immutably and do not claim its old runner executed on current material.",
-      "reason": "This control was a historical issue-747 statement/manual-entry surface; the current issue-808/810 material delta modifies notifications/rules UI only, so past proof is retained but NOT reused as an exact-material-head test.",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429"
-    }
-  ],
   "schema_version": 1,
+  "head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
   "source_audits": [
     {
+      "rejection_id": "audit-rejection:618-handoff-not-produced-2420228",
       "finding_ids": [
         "A-001"
-      ],
-      "rejection_id": "audit-rejection:618-handoff-not-produced-2420228"
+      ]
     },
     {
+      "rejection_id": "audit-rejection:618-unavailable-semantics-2420228",
       "finding_ids": [
         "A-002"
-      ],
-      "rejection_id": "audit-rejection:618-unavailable-semantics-2420228"
+      ]
     },
     {
+      "rejection_id": "audit-rejection:issuecomment-6189467904",
       "finding_ids": [
         "F-714-03"
-      ],
-      "rejection_id": "audit-rejection:issuecomment-6189467904"
+      ]
     },
     {
+      "rejection_id": "audit-rejection:c69918e5-8117-40a6-98b8-86fcca3b2dbd",
       "finding_ids": [
         "A-005",
         "A-006",
         "A-007"
-      ],
-      "rejection_id": "audit-rejection:c69918e5-8117-40a6-98b8-86fcca3b2dbd"
+      ]
     },
     {
+      "rejection_id": "audit-rejection:01f69eb6-b1d6-445b-8d82-ea7ee10e0a8c",
       "finding_ids": [
-        "A-001"
-      ],
-      "rejection_id": "audit-rejection:issuecomment-7088789291"
+        "A-001",
+        "A-002",
+        "A-003"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "AUD-812-A001-FOREIGN-BINDING",
+      "status": "passed",
+      "control_type": "gate",
+      "head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "evidence": "evidence/foreign-handoff-binding.json",
+      "evidence_sha256": "69ac858f3a69f76705371998c28f190b84ac2711eb628a7f04cc15ea361fd9cd",
+      "attack_control_id": "NEG-811-16-03-SUBJECT",
+      "risk_family": "reference-liveness",
+      "surface": "handoff-provenance",
+      "dimension": "inherited-foreign-target",
+      "procedure": "Enforce exact issue/PR/base target binding for the inherited certificate before constructing a new result-only child.",
+      "expected": "Audited escape is detected by a source-bound discriminant condition, not by green CI alone.",
+      "observed": "Official delivery_target_binding.py with immutable Git base comparison yields status foreign-target, reuse_allowed=false and requires_fresh_handoff=true, observed subject issue #808 / PR #809 on base c582125; classify_handoff_recovery.py yields fresh-handoff-required; the binding output is byte-identical to the evidence file (sha256 69ac858f3a69f76705371998c28f190b84ac2711eb628a7f04cc15ea361fd9cd)."
+    },
+    {
+      "id": "AUD-812-A002-APPROVAL-SOURCE",
+      "status": "passed",
+      "control_type": "gate",
+      "head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "evidence": "evidence/issue-811-audit-rejection-negative-controls.log",
+      "evidence_sha256": "1e388d2a03a98bd832bc6cc34f81ba50bf52d49b2d8787b2408a8b0481a0f542",
+      "attack_control_id": "NEG-811-05-02-HUMAN",
+      "risk_family": "reference-liveness",
+      "surface": "approval-provenance",
+      "dimension": "no-human-approval-source",
+      "procedure": "Reject attempts to treat image fixtures alone as a user approval by removing the direct user-decision source from canonical closure.",
+      "expected": "Audited escape is detected by a source-bound discriminant condition, not by green CI alone.",
+      "observed": "A001 exit 3 (requires_fresh_handoff, observed subject #808/#809), HUMAN mutations on material af4730c6: two mutations exit 2 (orphan sets 1 and 16 candidates, identical to the canonical re-runs), while the unmutated 17-obligation closure is READY on material af4730c6. The regenerated negative-controls log is recorded at evidence/issue-811-audit-rejection-negative-controls.log (sha256 1e388d2a03a98bd832bc6cc34f81ba50bf52d49b2d8787b2408a8b0481a0f542)."
+    },
+    {
+      "id": "AUD-812-A003-OVERDUE-DATE",
+      "status": "passed",
+      "control_type": "test",
+      "head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "evidence": "apps/web/src/dev-server/dashboard-presenter.test.ts",
+      "evidence_sha256": "7f11b19cc75ea1e98671e263864f1a288234dfd8fbeac10e264c204af849ffc1",
+      "attack_control_id": "NEG-811-06-02-DUE",
+      "risk_family": "temporal-consistency",
+      "surface": "invoice-due-semantics",
+      "dimension": "past-invoice-not-upcoming",
+      "procedure": "Exercise overdue-only, overdue-and-future, due today and timezone-boundary test cases in presenter after introducing the new due-date helper.",
+      "expected": "Audited escape is detected by a source-bound discriminant condition, not by green CI alone.",
+      "observed": "Local execution on material af4730c6: @solverfin/web 168 compiled test files passed, including dev-server/dashboard-presenter.test.js; historical browser artifact 14821049730 (material 6b571c87) showed overdue invoice as 1 fatura vencida em 10/07/2026."
+    }
+  ],
+  "retired_controls": [
+    {
+      "id": "AUD-714-03-FOOTER-CLIP",
+      "disposition": "not-applicable",
+      "reason": "The audited 2026-11 #811 dashboard refactor does not change the Statement entry-form footer or its Cancel action clipping, as authenticated by the 30-path Git diff and transactional form diff.",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "evidence": "evidence/issue-811-scope-diff.txt",
+      "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
+      "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",
+      "expected": "No modified file or changed behavior from issue #811 should reopen the specific old-issue statement action or manual-origin requirement; earlier financial summary EUR/JPY producer remains unchanged.",
+      "observed": "The current dashboard Chrome and keyboard checks are independently included in the issue #811 matrix; Statement form footer clipping from issue #747 is not a changed exposure in this candidate."
+    },
+    {
+      "id": "AUD-749-A-005-ACTION-LABEL",
+      "disposition": "not-applicable",
+      "reason": "The audited 2026-11 #811 dashboard refactor does not modify the Statement entry-form action button labels addressed in issue #747; diff on transactions-page-v2.ts only delegates São Paulo civil calendar helper.",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "evidence": "evidence/issue-811-scope-diff.txt",
+      "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
+      "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",
+      "expected": "No modified file or changed behavior from issue #811 should reopen the specific old-issue statement action or manual-origin requirement; earlier financial summary EUR/JPY producer remains unchanged.",
+      "observed": "The real UI route is dashboard and does not alter earlier Statement entry-form duplicate action labels."
+    },
+    {
+      "id": "AUD-749-A-006-MANUAL-ORIGIN",
+      "disposition": "not-applicable",
+      "reason": "The audited 2026-11 #811 dashboard refactor does not modify the transaction persistence purpose or manual-origin immutability contract; diff adds only dashboard API and calendar extraction.",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "evidence": "evidence/issue-811-scope-diff.txt",
+      "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
+      "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",
+      "expected": "No modified file or changed behavior from issue #811 should reopen the specific old-issue statement action or manual-origin requirement; earlier financial summary EUR/JPY producer remains unchanged.",
+      "observed": "Repository CI includes API tests, but no new manual-origin behavior is claimed on this issue; earlier issue #747 source contract is unaffected."
+    },
+    {
+      "id": "FREE-TO-SPEND-AVAIL-001",
+      "disposition": "not-applicable",
+      "reason": "The audited #811 delta does not touch the historical EUR/JPY financial-summary producer contract described by this retirement; it only adds currency-specific dashboard presentation and overview read paths.",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "evidence": "evidence/issue-811-scope-diff.txt",
+      "evidence_sha256": "69961ce79ab624562e8f2bbc8f5af12b0b815fc4388208243f1c658f780f148c",
+      "procedure": "Inspect authenticated Git base..material full diff path list and the exact Statement date helper-only change before exempting old-target controls from dashboard-specific proof.",
+      "expected": "No modified file or changed behavior from issue #811 should reopen the specific old-issue statement action or manual-origin requirement; earlier financial summary EUR/JPY producer remains unchanged.",
+      "observed": "Git scope confirms no edit to prior canonical financial-summary aggregation implementation; new dashboard currency tests independently exercise BRL and USD segregation."
     }
   ],
   "unresolved_controls": []

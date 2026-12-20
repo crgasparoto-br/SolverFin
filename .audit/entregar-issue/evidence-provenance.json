@@ -1,39 +1,39 @@
 {
   "schema_version": 1,
-  "material_head_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
-  "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+  "material_head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+  "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
   "evidence": [
     {
-      "evidence_id": "VISUAL-issue-693-notifications",
+      "evidence_id": "CHROME-811",
       "kind": "quantitative",
-      "path": "evidence/issue-693-notifications.json",
-      "sha256": "5129066e1f96a27e23ec35faef3e7c977461931b5dc152874573168d6b1197a3",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
-      "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+      "path": "evidence/issue-811-chrome-real.json",
+      "sha256": "a25ed90fe05e729fc44af3c0f7c709fbe7e6464aa04c71dca575bf9273222100",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
       "freshness_policy": "exact-material-head",
-      "producer": "Real Chrome GitHub Actions run 45081920192, scenario issue 693/808, immutable M",
+      "producer": "GitHub Actions Statement visual validation run 47555844754 (attempt 2)",
       "status": "passed"
     },
     {
-      "evidence_id": "VISUAL-settings-interface",
-      "kind": "quantitative",
-      "path": "evidence/settings-interface.json",
-      "sha256": "837152c134740ea234308e81e787a23bafc3a7c05f6324e1fc12432177dcffb4",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
-      "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
-      "freshness_policy": "exact-material-head",
-      "producer": "Real Chrome GitHub Actions run 45081920192, scenario issue 558/810, immutable M",
-      "status": "passed"
-    },
-    {
-      "evidence_id": "LOCAL-NEGATIVE-NODE",
+      "evidence_id": "VISUAL-NEG-811",
       "kind": "behavioral",
-      "path": "evidence/focused-node-tests-809.log",
-      "sha256": "3c3376f18f5ee06c8ee2e0ef75a24f1c0615a5af9e0007adc7a4868edbb41fad",
-      "subject_sha": "72ef5a38eddafda0c74f51445c763aacac3ee429",
+      "path": "evidence/issue-811-visual-negative-controls.log",
+      "sha256": "94c025f07d463467d520cf825101073aac1d7ad6150ec0015c9e53fdb4fd6ba1",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
       "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
       "freshness_policy": "exact-material-head",
-      "producer": "Focused Node tests locally executed on exact M with explicit negative fixtures",
+      "producer": "node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs, material af4730c6, local 15/15 passed",
+      "status": "passed"
+    },
+    {
+      "evidence_id": "VISUAL-COV-811",
+      "kind": "quantitative",
+      "path": "evidence/issue-811-visual-coverage.log",
+      "sha256": "640793927d3b61cb7af9ab378929b3a167171ca23029107cb0a0a65fa3bd7cf9",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+      "freshness_policy": "exact-material-head",
+      "producer": "node scripts/validate-statement-visual-coverage.mjs, material af4730c6, local 77/77 passed",
       "status": "passed"
     }
   ]
