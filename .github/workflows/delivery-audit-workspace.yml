@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: crgasparoto-br/skill
-          ref: develop
+          ref: main
           fetch-depth: 0
           path: delivery-skill
           persist-credentials: false
