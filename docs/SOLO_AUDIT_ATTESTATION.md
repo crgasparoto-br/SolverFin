@@ -8,7 +8,7 @@ A implementação M1 é optativa, não modifica rulesets, contagem de aprovaçõ
 
 ## Fonte confiável
 
-- Catálogo normativo: [crgasparoto-br/skill](https://github.com/crgasparoto-br/skill/tree/develop). Os módulos oficiais foram integrados ao SolverFin pela PR #766 e têm identidade autenticada contra a base protegida; a execução não baixa nem executa código da PR candidata.
+- Catálogo normativo: [crgasparoto-br/skill — catálogo vigente em main](https://github.com/crgasparoto-br/skill/tree/main). Os módulos oficiais foram integrados ao SolverFin pela PR #766 e têm identidade autenticada contra a base protegida; a execução não baixa nem executa código da PR candidata.
 - Workflow: `.github/workflows/solo-audit-attestation.yml` em base protegida e na branch default `main`.
 - Controlador canônico: `scripts/verify_solo_audit_attestation.py` e módulos `scripts/solo_audit_*.py`, conforme o inventário `TRUSTED_PATHS` em `scripts/solo_audit_source.py`. A execução compara todos os bytes com a base imutável da PR e usa `github.workflow_sha`, nunca o HEAD candidato. Não manter adaptador ou workflow concorrente.
 - Assinatura, schema v3, registro público de chaves, comentário único/imutável, identidade PR/issue, hash do corpo da issue, HEAD/base/preview, permissão do autor e resolução de eventos são validados pelo código oficial fixado da Skill.
