@@ -627,7 +627,11 @@ class TestScopedEvidenceWriter(unittest.TestCase):
                 "mode": "result-only-child", "allowed_paths": [SCOPED_CERT_PATH, SCOPED_CLOSURE_PATH],
             },
         }
-        self.commit = {"sha": HEAD, "parents": [{"sha": MATERIAL}]}
+        self.parts = SCOPED_CERT_PATH.split("/")
+        self.tree_oids = [f"{n:040x}" for n in range(1, len(self.parts) + 1)]
+        self.leaf_mode = "100644"
+        self.tree_updates = {}
+        self.commit = {"sha": HEAD, "parents": [{"sha": MATERIAL}], "tree": {"sha": self.tree_oids[0]}}
         self.compare = {"total_commits": 1, "files": [
             {"filename": SCOPED_CERT_PATH, "status": "added"}, {"filename": SCOPED_CLOSURE_PATH, "status": "added"},
         ]}
@@ -646,6 +650,17 @@ class TestScopedEvidenceWriter(unittest.TestCase):
     def api(self, endpoint):
         if endpoint == f"/repos/{REPO}/git/commits/{HEAD}":
             return self.commit
+        if endpoint.startswith(f"/repos/{REPO}/git/trees/"):
+            oid = endpoint.rsplit("/", 1)[1]
+            level = self.tree_oids.index(oid)
+            leaf = level == len(self.parts) - 1
+            entry = {"path": self.parts[level], "type": "blob" if leaf else "tree",
+                     "mode": self.leaf_mode if leaf else "040000",
+                     "sha": evidence.git_sha(self.certificate_bytes()) if leaf else self.tree_oids[level + 1]}
+            data = {"sha": oid, "truncated": False, "tree": [entry]}
+            if level in self.tree_updates:
+                self.tree_updates[level](data, entry)
+            return data
         self.assertEqual(endpoint, f"/repos/{REPO}/compare/{MATERIAL}...{HEAD}")
         return self.compare
 
@@ -708,3 +723,35 @@ class TestScopedEvidenceWriter(unittest.TestCase):
         self.collect()
         for filename in ("junit.xml", "handoff-ready.json", "session-review-evidence.json"):
             self.assertEqual((legacy / filename).read_bytes(), (self.out / filename).read_bytes())
+
+    def test_regular_executable_blob_is_an_allowed_git_file_mode(self):
+        self.leaf_mode = "100755"
+        self.collect()
+        self.assertEqual((self.out / "handoff-ready.json").read_bytes(), self.certificate_bytes())
+
+    def test_tree_mode_inventory_and_identity_fail_before_contents_read(self):
+        leaf = len(self.parts) - 1
+        for level, update, reason in (
+            (leaf, lambda _d, e: e.update(mode="120000"), "regular file"),
+            (leaf, lambda _d, e: e.update(type="commit", mode="160000"), "regular file"),
+            (1, lambda _d, e: e.update(type="blob", mode="100644"), "ordinary tree"),
+            (0, lambda d, _e: d.update(truncated=True), "identity or inventory"),
+            (0, lambda d, _e: d.update(sha="d" * 40), "identity or inventory"),
+            (leaf, lambda d, _e: d.update(tree=[]), "missing or ambiguous"),
+            (leaf, lambda d, e: d["tree"].append(dict(e)), "missing or ambiguous"),
+            (leaf, lambda _d, e: e.update(sha="not-an-oid"), "blob object ID"),
+        ):
+            with self.subTest(level=level, reason=reason):
+                self.tree_updates = {level: update}
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.collect()
+                self.reader.assert_not_called()
+                self.assertFalse(self.out.exists())
+
+    def test_authenticated_contents_digest_must_also_match_exact_tree_blob_oid(self):
+        leaf = len(self.parts) - 1
+        self.tree_updates[leaf] = lambda _d, e: e.update(sha="d" * 40)
+        with self.assertRaisesRegex(ValueError, "authenticated tree blob"):
+            self.collect()
+        self.reader.assert_called_once_with(REPO, SCOPED_CERT_PATH, HEAD)
+        self.assertFalse(self.out.exists())

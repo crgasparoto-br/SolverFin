@@ -18,7 +18,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from session_review import canonical, digest, require, safe_path, strict_json
-from prepare_session_review_packet import api, file_at
+from prepare_session_review_packet import api, file_at, git_sha
 
 WORKFLOW = ".github/workflows/session-review-evidence.yml"
 RUN_NAME = "Session review evidence (exact SHA)"
@@ -124,6 +124,31 @@ def _write_evidence(junit: Path, read_certificate, out: Path, repository: str,
     (out / "session-review-evidence.json").write_bytes(canonical(payload) + b"\n")
 
 
+def _scoped_certificate_blob(repository: str, tree_oid: object, path: str) -> str:
+    """Walk the fixed namespace one authenticated, non-recursive tree at a time."""
+    parts = path.split("/")
+    for i, part in enumerate(parts):
+        require(isinstance(tree_oid, str) and SHA.fullmatch(tree_oid),
+                "scoped certificate tree object ID is invalid")
+        tree = api(f"/repos/{repository}/git/trees/{tree_oid}")
+        rows = tree.get("tree") if isinstance(tree, dict) else None
+        require(isinstance(rows, list) and tree.get("sha") == tree_oid
+                and tree.get("truncated") is False
+                and all(isinstance(row, dict) and isinstance(row.get("path"), str) for row in rows),
+                "scoped certificate tree identity or inventory is invalid")
+        matches = [row for row in rows if row["path"] == part]
+        require(len(matches) == 1, "scoped certificate tree entry is missing or ambiguous")
+        entry = matches[0]
+        leaf = i == len(parts) - 1
+        require((entry.get("type") == "blob" and entry.get("mode") in ("100644", "100755"))
+                if leaf else (entry.get("type") == "tree" and entry.get("mode") == "040000"),
+                "scoped certificate Git entry is not an ordinary tree or regular file")
+        tree_oid = entry.get("sha")
+    require(isinstance(tree_oid, str) and SHA.fullmatch(tree_oid),
+            "scoped certificate blob object ID is invalid")
+    return tree_oid
+
+
 def write_scoped_evidence_from_git(
     junit: Path, out: Path, repository: str, number: int, base: str, head: str,
     *, issue: int, material: str,
@@ -143,10 +168,18 @@ def write_scoped_evidence_from_git(
             "invalid authenticated scoped evidence target")
     root = f".audit/entregar-issue/handoffs/issue-{issue}/pr-{number}/"
     path = root + "handoff-ready.json"
+    commit = api(f"/repos/{repository}/git/commits/{head}")
+    parents = commit.get("parents") if isinstance(commit, dict) else None
+    require(isinstance(parents, list) and len(parents) == 1
+            and isinstance(parents[0], dict) and parents[0].get("sha") == material
+            and commit.get("sha") == head, "scoped evidence HEAD is not the direct material child")
+    tree = commit.get("tree")
+    blob_oid = _scoped_certificate_blob(repository, tree.get("sha") if isinstance(tree, dict) else None, path)
     text, verified_digest = file_at(repository, path, head)
     raw = text.encode("utf-8")
     require(0 < len(raw) < 2 * 1024 * 1024 and digest(raw) == verified_digest,
             "scoped certificate differs from authenticated Git bytes")
+    require(git_sha(raw) == blob_oid, "scoped certificate bytes differ from the authenticated tree blob")
     document = strict_json(text)
     require(isinstance(document, dict) and document.get("schema_version") == 2
             and document.get("phase") == "final" and document.get("status") == "ready"
@@ -170,11 +203,6 @@ def write_scoped_evidence_from_git(
             and len(set(allowed)) == len(allowed) and path in allowed
             and root + "requirement-closure.json" in allowed,
             "scoped certificate result-only inventory is not canonical")
-    commit = api(f"/repos/{repository}/git/commits/{head}")
-    parents = commit.get("parents") if isinstance(commit, dict) else None
-    require(isinstance(parents, list) and len(parents) == 1
-            and isinstance(parents[0], dict) and parents[0].get("sha") == material
-            and commit.get("sha") == head, "scoped evidence HEAD is not the direct material child")
     comparison = api(f"/repos/{repository}/compare/{material}...{head}")
     files = comparison.get("files") if isinstance(comparison, dict) else None
     require(isinstance(files, list) and len(files) == len(allowed)
