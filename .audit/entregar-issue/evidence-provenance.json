@@ -1,6 +1,40 @@
 {
   "schema_version": 1,
-  "material_head_sha": "2274927adaf4ee7679a4b3e322d727a3145f03c7",
-  "base_sha": "0fc7c118689bef56a70d19c0d58e64d87643a276",
-  "evidence": []
+  "material_head_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+  "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+  "evidence": [
+    {
+      "evidence_id": "CHROME-811",
+      "kind": "quantitative",
+      "path": "evidence/issue-811-chrome-real.json",
+      "sha256": "a25ed90fe05e729fc44af3c0f7c709fbe7e6464aa04c71dca575bf9273222100",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "base_sha": "c58212582cb89d6f6a0f7462f63c05be0f02211b",
+      "freshness_policy": "exact-material-head",
+      "producer": "GitHub Actions Statement visual validation run 47555844754 (attempt 2)",
+      "status": "passed"
+    },
+    {
+      "evidence_id": "VISUAL-NEG-811",
+      "kind": "behavioral",
+      "path": "evidence/issue-811-visual-negative-controls.log",
+      "sha256": "94c025f07d463467d520cf825101073aac1d7ad6150ec0015c9e53fdb4fd6ba1",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+      "freshness_policy": "exact-material-head",
+      "producer": "node --test scripts/statement-visual/dashboard-724-behavior-evidence.test.mjs, material af4730c6, local 15/15 passed",
+      "status": "passed"
+    },
+    {
+      "evidence_id": "VISUAL-COV-811",
+      "kind": "quantitative",
+      "path": "evidence/issue-811-visual-coverage.log",
+      "sha256": "640793927d3b61cb7af9ab378929b3a167171ca23029107cb0a0a65fa3bd7cf9",
+      "subject_sha": "af4730c65ba0029f5f1fe045009ffe8305ea2421",
+      "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+      "freshness_policy": "exact-material-head",
+      "producer": "node scripts/validate-statement-visual-coverage.mjs, material af4730c6, local 77/77 passed",
+      "status": "passed"
+    }
+  ]
 }

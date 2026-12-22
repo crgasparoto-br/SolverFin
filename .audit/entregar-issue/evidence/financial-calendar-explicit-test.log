@@ -1,0 +1,11 @@
+▶ Brazil civil-day calendar
+  ✔ uses Sao Paulo's date, not the server's UTC date, around midnight (20.542676ms)
+✔ Brazil civil-day calendar (21.91319ms)
+ℹ tests 1
+ℹ suites 1
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.983939

@@ -3,99 +3,134 @@
   "status": "ready",
   "phase": "final",
   "completion": {
-    "issue_completion": "complete",
-    "deferred_obligation_ids": [],
-    "remaining_issue_ids": [],
-    "parent_issue_must_remain_open": false
+    "issue_completion": "partial",
+    "deferred_obligation_ids": [
+      "OBL-029"
+    ],
+    "remaining_issue_ids": [
+      808
+    ],
+    "parent_issue_must_remain_open": true
   },
-  "created_at": "2026-11-19T11:01:36.515851+00:00",
+  "created_at": "2026-11-23T19:40:06.094823+00:00",
   "identity": {
-    "head_sha": "4296b6778da8f457e99557fe53d9be25412d10e0",
-    "material_head_sha": "4296b6778da8f457e99557fe53d9be25412d10e0",
-    "base_sha": "bfe12b2e63d6ee39b4147ed598d046f08f6ee65a",
-    "merge_preview_sha": "a4c8890ec246c80e6da5893b49fffee786c7bb86",
-    "material_merge_preview_sha": "a4c8890ec246c80e6da5893b49fffee786c7bb86"
+    "head_sha": "06903c044b17a488f3165cc392ba55c0c9f9a1eb",
+    "material_head_sha": "06903c044b17a488f3165cc392ba55c0c9f9a1eb",
+    "base_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+    "merge_preview_sha": "8c5964a3a8e679ce975345a62efd254969b973bb",
+    "material_merge_preview_sha": "8c5964a3a8e679ce975345a62efd254969b973bb"
   },
   "subject": {
     "repository": "crgasparoto-br/SolverFin",
-    "issue_number": 695,
-    "pull_request_number": 796,
+    "issue_number": 808,
+    "pull_request_number": 809,
     "work_item_kind": "issue",
-    "work_item_number": 695,
-    "pull_request": 796,
+    "work_item_number": 808,
+    "pull_request": 809,
     "base_ref": "develop",
-    "head_ref": "feat/issue-695-whatsapp-confirmation"
+    "head_ref": "feat/808-notifications-experience"
   },
   "scope": {
     "schema_version": 1,
-    "work_item_start_sha": "bfe12b2e63d6ee39b4147ed598d046f08f6ee65a",
-    "material_head_sha": "4296b6778da8f457e99557fe53d9be25412d10e0",
+    "work_item_start_sha": "c35847ef64ead104558fc97097448b54f27cc1ff",
+    "material_head_sha": "06903c044b17a488f3165cc392ba55c0c9f9a1eb",
     "issue_changed_paths": [
+      ".audit/entregar-issue/audit-escape-closure.json",
+      ".audit/entregar-issue/audit-remediation.json",
+      ".audit/entregar-issue/audit-source-result.json",
+      ".audit/entregar-issue/code-growth.json",
+      ".audit/entregar-issue/codebase-grounding.json",
+      ".audit/entregar-issue/evidence-provenance.json",
+      ".audit/entregar-issue/evidence/focused-node-tests-809.log",
+      ".audit/entregar-issue/evidence/foreign-base-handoff.json",
+      ".audit/entregar-issue/evidence/issue-693-notifications.json",
+      ".audit/entregar-issue/evidence/settings-interface.json",
+      ".audit/entregar-issue/execution/ci-pr809-node-reachability.txt",
+      ".audit/entregar-issue/execution/local-pr809-node-reachability.txt",
       ".audit/entregar-issue/handoff-ready.json",
-      ".audit/entregar-issue/issue-695/code-growth.json",
-      ".audit/entregar-issue/issue-695/codebase-grounding.json",
-      ".audit/entregar-issue/issue-695/evidence-provenance.json",
-      ".audit/entregar-issue/issue-695/evidence/ci-exact-sha-796.json",
-      ".audit/entregar-issue/issue-695/evidence/ground-tests-695-integration-reachability.txt",
-      ".audit/entregar-issue/issue-695/evidence/ground-tests-695-unit-reachability.txt",
-      ".audit/entregar-issue/issue-695/evidence/obligation-review-worklist.json",
-      ".audit/entregar-issue/issue-695/evidence/whatsapp-exact-head.xml",
-      ".audit/entregar-issue/issue-695/inherited-controls.json",
-      ".audit/entregar-issue/issue-695/requirement-attack-matrix.json",
-      ".audit/entregar-issue/issue-695/requirement-attack-matrix.parts/part-000.b64",
-      ".audit/entregar-issue/issue-695/requirement-attack-matrix.parts/part-001.b64",
-      ".audit/entregar-issue/issue-695/requirement-closure.json",
-      ".audit/entregar-issue/issue-695/risk-saturation.json",
-      ".audit/entregar-issue/issue-695/specification-snapshot.json",
-      ".audit/entregar-issue/issue-695/specification-sources/SRC-ISSUE-695.txt",
+      ".audit/entregar-issue/inherited-controls.json",
+      ".audit/entregar-issue/issue-808/audit-escape-closure.json",
+      ".audit/entregar-issue/issue-808/audit-remediation.json",
+      ".audit/entregar-issue/issue-808/audit-source-result.json",
+      ".audit/entregar-issue/issue-808/code-growth.json",
+      ".audit/entregar-issue/issue-808/codebase-grounding.json",
+      ".audit/entregar-issue/issue-808/evidence-provenance.json",
+      ".audit/entregar-issue/issue-808/evidence/exact-h0-visual-node-tests.log",
+      ".audit/entregar-issue/issue-808/evidence/focused-node-tests-809.log",
+      ".audit/entregar-issue/issue-808/evidence/foreign-base-handoff.json",
+      ".audit/entregar-issue/issue-808/evidence/issue-693-notifications.json",
+      ".audit/entregar-issue/issue-808/evidence/settings-interface.json",
+      ".audit/entregar-issue/issue-808/execution/ci-pr809-node-reachability.txt",
+      ".audit/entregar-issue/issue-808/execution/local-pr809-node-reachability.txt",
+      ".audit/entregar-issue/issue-808/inherited-controls.json",
+      ".audit/entregar-issue/issue-808/learning-closure.json",
+      ".audit/entregar-issue/issue-808/requirement-attack-matrix.json",
+      ".audit/entregar-issue/issue-808/requirement-closure.json",
+      ".audit/entregar-issue/issue-808/risk-saturation.json",
+      ".audit/entregar-issue/issue-808/specification-snapshot.json",
+      ".audit/entregar-issue/issue-808/specification-sources/SRC-ISSUE-808.txt",
+      ".audit/entregar-issue/issue-808/specification-sources/SRC-ISSUE-810.txt",
+      ".audit/entregar-issue/learning-closure.json",
+      ".audit/entregar-issue/requirement-attack-matrix.json",
+      ".audit/entregar-issue/requirement-closure.json",
+      ".audit/entregar-issue/risk-saturation.json",
       ".audit/entregar-issue/specification-snapshot.json",
-      "apps/api/src/whatsapp-channel-confirmation-outbound.ts",
-      "apps/api/src/whatsapp-channel-confirmation.integration.test.ts",
-      "apps/api/src/whatsapp-channel-confirmation.test.ts",
-      "apps/api/src/whatsapp-channel-confirmation.ts",
-      "apps/api/src/whatsapp-channel-event-repository.ts",
-      "apps/api/src/whatsapp-channel-service.test.ts",
-      "apps/api/src/whatsapp-channel-service.ts",
-      "apps/api/src/whatsapp-channel-types.ts",
-      "docs/WHATSAPP_CHANNEL.md",
-      "prisma/migrations/20261116180000_whatsapp_financial_confirmations/migration.sql",
-      "prisma/schema.prisma"
+      ".audit/entregar-issue/specification-sources/SRC-ISSUE-808.txt",
+      ".audit/entregar-issue/specification-sources/SRC-ISSUE-810.txt",
+      "apps/web/src/dev-server/notifications-experience.test.ts",
+      "apps/web/src/dev-server/notifications-page.test.ts",
+      "apps/web/src/dev-server/notifications-page.ts",
+      "apps/web/src/dev-server/settings-page-css.ts",
+      "apps/web/src/dev-server/settings-page.test.ts",
+      "apps/web/src/dev-server/settings-page.ts",
+      "apps/web/src/dev-server/settings-rules-ui.ts",
+      "docs/AUTOMATION_RULES.md",
+      "docs/FINANCIAL_NOTIFICATIONS.md",
+      "docs/WEB_MAINTENANCE_COVERAGE.md",
+      "scripts/statement-visual/issue-693-notifications-behavior-evidence.mjs",
+      "scripts/statement-visual/issue-693-notifications-behavior-evidence.test.mjs",
+      "scripts/statement-visual/issue-693-notifications.mjs",
+      "scripts/statement-visual/notification-populated-chrome.mjs",
+      "scripts/statement-visual/notification-populated-fixtures.mjs",
+      "scripts/statement-visual/notification-populated-fixtures.test.mjs",
+      "scripts/statement-visual/settings-interface-adversarial.mjs",
+      "scripts/statement-visual/settings-interface-probes.mjs",
+      "scripts/statement-visual/settings-rule-progressive.mjs"
     ],
-    "issue_delta_sha256": "3426643dbbd2138cca6e92b501b89da02139e081ed9c8627d58aac518c85a8cd"
+    "issue_delta_sha256": "5c94e7009e97170affb03ecec7d4f5ba7a07b5f55dc77097f5448b5b6732ec3e"
   },
   "certificate_commit_policy": {
     "mode": "result-only-child",
     "allowed_paths": [
       ".audit/entregar-issue/handoff-ready.json",
-      ".audit/entregar-issue/issue-695/code-growth.json",
-      ".audit/entregar-issue/issue-695/codebase-grounding.json",
-      ".audit/entregar-issue/issue-695/evidence-provenance.json",
-      ".audit/entregar-issue/issue-695/evidence/ci-exact-sha-796.json",
-      ".audit/entregar-issue/issue-695/evidence/ground-tests-695-integration-reachability.txt",
-      ".audit/entregar-issue/issue-695/evidence/ground-tests-695-unit-reachability.txt",
-      ".audit/entregar-issue/issue-695/evidence/obligation-review-worklist.json",
-      ".audit/entregar-issue/issue-695/evidence/whatsapp-exact-head.xml",
-      ".audit/entregar-issue/issue-695/inherited-controls.json",
-      ".audit/entregar-issue/issue-695/requirement-attack-matrix.json",
-      ".audit/entregar-issue/issue-695/requirement-attack-matrix.parts/part-000.b64",
-      ".audit/entregar-issue/issue-695/requirement-attack-matrix.parts/part-001.b64",
-      ".audit/entregar-issue/issue-695/requirement-closure.json",
-      ".audit/entregar-issue/issue-695/risk-saturation.json",
-      ".audit/entregar-issue/issue-695/specification-snapshot.json",
-      ".audit/entregar-issue/issue-695/specification-sources/SRC-ISSUE-695.txt",
-      ".audit/entregar-issue/specification-snapshot.json"
+      ".audit/entregar-issue/issue-808/audit-escape-closure.json",
+      ".audit/entregar-issue/issue-808/audit-remediation.json",
+      ".audit/entregar-issue/issue-808/audit-source-result.json",
+      ".audit/entregar-issue/issue-808/code-growth.json",
+      ".audit/entregar-issue/issue-808/codebase-grounding.json",
+      ".audit/entregar-issue/issue-808/evidence-provenance.json",
+      ".audit/entregar-issue/issue-808/evidence/focused-node-tests-809.log",
+      ".audit/entregar-issue/issue-808/evidence/issue-693-notifications.json",
+      ".audit/entregar-issue/issue-808/evidence/post-write-stale-handoff.json",
+      ".audit/entregar-issue/issue-808/evidence/settings-interface.json",
+      ".audit/entregar-issue/issue-808/execution/ci-pr809-node-reachability.txt",
+      ".audit/entregar-issue/issue-808/execution/local-pr809-node-reachability.txt",
+      ".audit/entregar-issue/issue-808/inherited-controls.json",
+      ".audit/entregar-issue/issue-808/learning-closure.json",
+      ".audit/entregar-issue/issue-808/requirement-attack-matrix.json",
+      ".audit/entregar-issue/issue-808/risk-saturation.json"
     ]
   },
   "contract_version": "2026-08-20.3",
   "evidence_profile": "critical",
-  "remediation_mode": null,
+  "remediation_mode": "targeted-remediation",
   "producer": {
     "skill": "entregar-issue",
-    "skill_sha256": "1b1872db4640f75c6c26c49bcd6663aef42be5706fc46199f44a740385767e6a"
+    "skill_sha256": "437319ef5ef3353c5f446b1681c409b161378df742505b460be313d20b54ce6b"
   },
   "validators": {
     "validate_specification_coverage.py": "097d0d56edd5495f2a0fc3cc0606514a972d6995e6e8977d56e7595ceeb139e3",
-    "validate_handoff_readiness.py": "3082260aeec5ad89c9b52267c18097f89885a4a86dd3bb3774db2873c15fb064",
+    "validate_handoff_readiness.py": "850379e4cd676134234a453be7101a41dae8d9100586e48de6b717721c908773",
     "validate_standard_evidence.py": "87a82707220b15407cf39b956c7c5c05b6030edee3a87561b0cd0aec3328f588",
     "validate_requirement_attack_matrix.py": "738b6985c284383ba416ce658916e5f839d88cad7f93fd6c0208c8405eec77c7",
     "validate_evidence_freshness.py": "a611f63315f3a9f42d658cc90483f4b74a52d82abd5bffd1a9cbe2cb67270097",
@@ -116,9 +151,9 @@
   "artifacts": {
     "specification_snapshot": {
       "name": "specification-snapshot.json",
-      "sha256": "afbf7ac03c4666a235f9d901a1a18eaccad70fba3253ab88e557722c5044d484",
-      "logical_sha256": "afbf7ac03c4666a235f9d901a1a18eaccad70fba3253ab88e557722c5044d484",
-      "logical_size": 572,
+      "sha256": "f4b3671795f11a2395645946def3014aa815e786db60b19c3f49e5baf2514c85",
+      "logical_sha256": "f4b3671795f11a2395645946def3014aa815e786db60b19c3f49e5baf2514c85",
+      "logical_size": 947,
       "artifact_transport": {
         "format": "plain-json",
         "version": 1
@@ -126,9 +161,9 @@
     },
     "requirement_closure": {
       "name": "requirement-closure.json",
-      "sha256": "8ff504e77ec7c514567dd7b7386ee273043eb881aedb23154acaebec5519dc0d",
-      "logical_sha256": "8ff504e77ec7c514567dd7b7386ee273043eb881aedb23154acaebec5519dc0d",
-      "logical_size": 48204,
+      "sha256": "a9f8c117421abb6cbe3d5ebce3d94499502939ff5bf6eb374602e18d3d74a821",
+      "logical_sha256": "a9f8c117421abb6cbe3d5ebce3d94499502939ff5bf6eb374602e18d3d74a821",
+      "logical_size": 63344,
       "artifact_transport": {
         "format": "plain-json",
         "version": 1
@@ -136,36 +171,19 @@
     },
     "requirement_attack_matrix": {
       "name": "requirement-attack-matrix.json",
-      "sha256": "d5a6dd91e6886e540cefd90163d3bd7456911620ec7c2b0f474011838d8e4f8a",
-      "logical_sha256": "ed8d5ede314bbf172c5f60722b8489fa0b2dd586c0f76a9b5e137575338e82b8",
-      "logical_size": 264791,
+      "sha256": "2b0c8abc61eb4ad1997b5bfb10460a2ee8182d71d5501f67c59b3685a6662b03",
+      "logical_sha256": "2b0c8abc61eb4ad1997b5bfb10460a2ee8182d71d5501f67c59b3685a6662b03",
+      "logical_size": 245321,
       "artifact_transport": {
-        "format": "base64-shards-v1",
-        "version": 1,
-        "compression": "gzip",
-        "encoded_size": 16928,
-        "decoded_size": 264791,
-        "decoded_sha256": "ed8d5ede314bbf172c5f60722b8489fa0b2dd586c0f76a9b5e137575338e82b8",
-        "encoded_sha256": "2f55c2683d75ba4d5689811d85d2b78403ec06c271076f1c5bc2e878650ceda3",
-        "parts": [
-          {
-            "path": "requirement-attack-matrix.parts/part-000.b64",
-            "size": 12288,
-            "sha256": "540ef9dc118f67d02ef0d38a770a12fe9790ebd1e9f1053c1a7b8842cc319375"
-          },
-          {
-            "path": "requirement-attack-matrix.parts/part-001.b64",
-            "size": 4640,
-            "sha256": "16147813876a73e876b88d0bdec0ac9a53c50b1689649e99b9f2f1dfbfbb9c4c"
-          }
-        ]
+        "format": "plain-json",
+        "version": 1
       }
     },
     "risk_saturation": {
       "name": "risk-saturation.json",
-      "sha256": "aeead3bc7560dca4259286b6c6ef996bf3b8b9af0687086cc33db88cc24833c1",
-      "logical_sha256": "aeead3bc7560dca4259286b6c6ef996bf3b8b9af0687086cc33db88cc24833c1",
-      "logical_size": 9551,
+      "sha256": "b2691f9b6f1e21046d7504b50676f16c4831ef12a3029977f9180a06ab4933b0",
+      "logical_sha256": "b2691f9b6f1e21046d7504b50676f16c4831ef12a3029977f9180a06ab4933b0",
+      "logical_size": 7409,
       "artifact_transport": {
         "format": "plain-json",
         "version": 1
@@ -173,9 +191,9 @@
     },
     "inherited_controls": {
       "name": "inherited-controls.json",
-      "sha256": "574728cf0b170097ee4e685a5c0465ca9dbd4f53cd6497baca7cb52373159226",
-      "logical_sha256": "574728cf0b170097ee4e685a5c0465ca9dbd4f53cd6497baca7cb52373159226",
-      "logical_size": 131,
+      "sha256": "e636c53c44bbe087c3eb6be533d20ecf3eeabb14fce966021fb3e02d25fa0970",
+      "logical_sha256": "e636c53c44bbe087c3eb6be533d20ecf3eeabb14fce966021fb3e02d25fa0970",
+      "logical_size": 7418,
       "artifact_transport": {
         "format": "plain-json",
         "version": 1
@@ -183,9 +201,49 @@
     },
     "evidence_provenance": {
       "name": "evidence-provenance.json",
-      "sha256": "73ba152b1cf4e141c72fde804cfea9d1f7144e9eafdae4df018d2c19e2b04c5d",
-      "logical_sha256": "73ba152b1cf4e141c72fde804cfea9d1f7144e9eafdae4df018d2c19e2b04c5d",
-      "logical_size": 1537,
+      "sha256": "40d75eb9e3a473a1f1127004116b1ec8faa0a743ff7a1963996d5d47ffdeea14",
+      "logical_sha256": "40d75eb9e3a473a1f1127004116b1ec8faa0a743ff7a1963996d5d47ffdeea14",
+      "logical_size": 1836,
+      "artifact_transport": {
+        "format": "plain-json",
+        "version": 1
+      }
+    },
+    "audit_escape_closure": {
+      "name": "audit-escape-closure.json",
+      "sha256": "dc3b8c84b97cbc1dcf2ec9458aaaf92b7e14e19de294c73cd5125da4303ab912",
+      "logical_sha256": "dc3b8c84b97cbc1dcf2ec9458aaaf92b7e14e19de294c73cd5125da4303ab912",
+      "logical_size": 5521,
+      "artifact_transport": {
+        "format": "plain-json",
+        "version": 1
+      }
+    },
+    "learning_closure": {
+      "name": "learning-closure.json",
+      "sha256": "1105d83848e7062277a0a0d6b17cae89a3ea1b3f77bd455a3661af1c858123db",
+      "logical_sha256": "1105d83848e7062277a0a0d6b17cae89a3ea1b3f77bd455a3661af1c858123db",
+      "logical_size": 636,
+      "artifact_transport": {
+        "format": "plain-json",
+        "version": 1
+      }
+    },
+    "audit_remediation": {
+      "name": "audit-remediation.json",
+      "sha256": "7eb132b9320693834eace4c45b5ce838c836210c8f5fce9a05cf4a91c111eb25",
+      "logical_sha256": "7eb132b9320693834eace4c45b5ce838c836210c8f5fce9a05cf4a91c111eb25",
+      "logical_size": 2490,
+      "artifact_transport": {
+        "format": "plain-json",
+        "version": 1
+      }
+    },
+    "audit_source_result": {
+      "name": "audit-source-result.json",
+      "sha256": "3b2d02151eb4b28834fb24626e3db792a6ad7400bc20d2fb520552b4c0079404",
+      "logical_sha256": "3b2d02151eb4b28834fb24626e3db792a6ad7400bc20d2fb520552b4c0079404",
+      "logical_size": 1611,
       "artifact_transport": {
         "format": "plain-json",
         "version": 1
@@ -193,9 +251,9 @@
     },
     "codebase_grounding": {
       "name": "codebase-grounding.json",
-      "sha256": "5dd257a33146074c590006cd5518a60d9cb7faed71f4017f4855b0d6d9d03d4e",
-      "logical_sha256": "5dd257a33146074c590006cd5518a60d9cb7faed71f4017f4855b0d6d9d03d4e",
-      "logical_size": 11419,
+      "sha256": "7a48513934f4b6436fbccfc46b09dab46b5956982b17c68af49e8c3127c6610a",
+      "logical_sha256": "7a48513934f4b6436fbccfc46b09dab46b5956982b17c68af49e8c3127c6610a",
+      "logical_size": 15528,
       "artifact_transport": {
         "format": "plain-json",
         "version": 1
@@ -203,9 +261,9 @@
     },
     "code_growth": {
       "name": "code-growth.json",
-      "sha256": "0b78e78fb9714f2d491e366e8fbfc86442bd697e6d7621fcbcce6b1e67ad254d",
-      "logical_sha256": "0b78e78fb9714f2d491e366e8fbfc86442bd697e6d7621fcbcce6b1e67ad254d",
-      "logical_size": 1527,
+      "sha256": "bcafa3323be0d3c7ebf0ddb79e31b6fdc77874eb2fca25c3099aa3bc35d3f390",
+      "logical_sha256": "bcafa3323be0d3c7ebf0ddb79e31b6fdc77874eb2fca25c3099aa3bc35d3f390",
+      "logical_size": 2069,
       "artifact_transport": {
         "format": "plain-json",
         "version": 1
@@ -222,8 +280,8 @@
     "source_locations": {
       "applicable": true,
       "status": "passed",
-      "checked": 814,
-      "subject_sha": "4296b6778da8f457e99557fe53d9be25412d10e0",
+      "checked": 9,
+      "subject_sha": "06903c044b17a488f3165cc392ba55c0c9f9a1eb",
       "evidence_artifacts": [
         "requirement_closure",
         "requirement_attack_matrix",
@@ -232,5 +290,5 @@
       ]
     }
   },
-  "previous_independent_rejection": false
+  "previous_independent_rejection": true
 }

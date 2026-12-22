@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { evaluate, launchChrome, navigate, screenshot, setViewport, sleep } from "./cdp.mjs";
+import { observeDashboardTab } from "./dashboard-keyboard-proof.mjs";
 import { fixtureExpression, loginExpression } from "./fixtures.mjs";
 import { pageMeasurementExpression } from "./measurements.mjs";
 
@@ -112,6 +113,7 @@ try {
         );
       }
       measurements.dashboardFirstRead = readingOrder;
+      measurements.dashboardTab = await observeDashboardTab(browser.cdp);
     }
 
     if (requestedRoute === "/lancamentos") {
@@ -215,7 +217,12 @@ try {
       assert.equal(buttons.focused, true, `Botão Salvar lançamento não é focável em ${width}px.`);
       const screenshotName = `issue-606-statement-entry-buttons-${width}.png`;
       await screenshot(browser.cdp, join(outputDir, screenshotName));
-      report.modalButtons.push({ width, height, screenshot: screenshotName, ...buttons });
+      report.modalButtons.push({
+        width,
+        height,
+        screenshot: screenshotName,
+        ...buttons,
+      });
     }
 
     // Replay a committed-but-unacknowledged write and prove a single financial effect.
@@ -342,7 +349,11 @@ function dashboardFirstReadExpression() {
     return {
       hasPrimaryMetrics: primary.length >= 2,
       hasNextActions: !!action,
-      amountsOnOneLine: [...document.querySelectorAll('.currency-summary .sf-metric-card-value')].every((value) => {
+      // Secondary KPIs are intentionally hidden on mobile by the approved mockup.
+      // Only rendered values can physically wrap or overflow in the viewport.
+      amountsOnOneLine: [...document.querySelectorAll('.currency-summary .sf-metric-card-value')]
+        .filter((value) => value.getClientRects().length > 0)
+        .every((value) => {
         const range = document.createRange();
         range.selectNodeContents(value);
         return range.getClientRects().length === 1 && value.scrollWidth <= value.clientWidth + 1;

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { DASHBOARD_TAB_CLAIM, readDashboardTabProof } from "./dashboard-keyboard-proof.mjs";
 import { collectReport718Evidence } from "./reports-718-behavior-evidence.mjs";
 import { collectDashboard724Evidence } from "./dashboard-724-behavior-evidence.mjs";
 import { collectNotifications693Evidence } from "./issue-693-notifications-behavior-evidence.mjs";
@@ -126,14 +127,20 @@ async function collectCorePagesEvidence() {
     `${fileName} contains a viewport with global overflow.`,
   );
   const assertions = ["behavior:layout:desktop", "behavior:layout:mobile"];
+  const observations = {
+    widths: [...widths].sort((left, right) => left - right),
+  };
   if (requestedRoute === "/dashboard") {
+    assert.equal(report.commit, candidateSha, "Dashboard Tab proof HEAD mismatch");
+    observations.dashboardTab = readDashboardTabProof(report.pages);
+    assertions.push(DASHBOARD_TAB_CLAIM);
     assertions.unshift("behavior:component:PageHeader");
     assertions.unshift("behavior:component:PageContainer");
   }
   return {
     files: [fileName],
     assertions,
-    observations: { widths: [...widths].sort((left, right) => left - right) },
+    observations,
   };
 }
 
