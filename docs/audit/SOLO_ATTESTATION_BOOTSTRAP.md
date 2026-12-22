@@ -4,7 +4,7 @@
 
 Preparar a modalidade oficial `single-operator-separate-context` para o SolverFin, sem alegar revisão humana de terceiros. Esta modalidade publica exclusivamente o check `Verify solo audit attestation (exact SHA)` e **não** substitui `Verify independent audit (exact SHA)`.
 
-Fonte normativa: [crgasparoto-br/skill, branch develop](https://github.com/crgasparoto-br/skill/tree/develop), especialmente `auditar-issue/references/external-audit-contract.md`, `docs/SECURITY.md` e `docs/WEB_INDEPENDENT_AUDIT.md`.
+Fonte normativa à época do bootstrap: `crgasparoto-br/skill/develop`. Para consultas atuais, use [crgasparoto-br/skill, branch main](https://github.com/crgasparoto-br/skill/tree/main). O bootstrap consultou especialmente `auditar-issue/references/external-audit-contract.md`, `docs/SECURITY.md` e `docs/WEB_INDEPENDENT_AUDIT.md`.
 
 ## Estado de implantação
 
