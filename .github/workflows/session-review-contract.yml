@@ -18,11 +18,13 @@ on:
       - "scripts/session_review_github.py"
       - "scripts/session_review_checks.py"
       - "scripts/session_review_evidence.py"
+      - "scripts/session_review_target_preflight.py"
       - "scripts/verify_session_review.py"
       - "tests/test_session_review.py"
       - "tests/test_session_review_packet.py"
       - "tests/test_session_review_verifier.py"
       - "tests/test_session_review_certificate.py"
+      - "tests/test_session_review_target_preflight.py"
 permissions:
   contents: read
 jobs:
@@ -52,6 +54,10 @@ jobs:
           ref: a28be10db466631cd5e5e4dbe0429da250cd8b42
           path: .trusted-code-growth-skill
           persist-credentials: false
+      - name: Validate exact-target handoff preflight on synthetic Git histories
+        env:
+          SOLVERFIN_PREFLIGHT_SKILL_ROOT: ${{ github.workspace }}/.trusted-code-growth-skill
+        run: python -m unittest discover -v -s tests -p 'test_session_review_target_preflight.py'
       - name: Execute CODE-GROWTH-001 against exact base and HEAD
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
