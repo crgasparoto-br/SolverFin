@@ -13,6 +13,21 @@ A mudanca da politica para `mode=enabled` representa somente **opt-in de avaliac
 
 O restante deste ADR preserva as restricoes e o planejamento historico de bootstrap. O registro datado acima e a fonte vigente para decisoes que ja ocorreram; afirmacoes abaixo sobre codigo ainda nao instalado referem-se ao estado anterior a 10/11/2026.
 
+## Proposta prospectiva: auditoria técnica na migração do exportador (#816)
+
+Esta seção é uma proposta de escopo exclusivo e não autoriza a própria PR documental, nem muda por si só a regra em vigor. Só poderá ser usada depois do aceite específico do responsável e da publicação formal na base protegida `develop`. A PR #815 continua sujeita à regra vigente até lá.
+
+Para a migração da referência móvel de Skills do exportador em `develop`, a decisão proposta é usar auditoria técnica independente em leitura, conforme a Skill central, em vez de exigir certificado do ensaio de revisão por sessão. O revisor deve verificar a issue e seus critérios de aceite, o diff, o risco de regressão e o CI oficial na revisão efetiva. Este recorte não é parte do ensaio histórico #714/#762 e não altera seus resultados, obrigações ou evidências.
+
+Critérios mínimos, cumulativos:
+
+- Manter o check obrigatório `Delivery V2 gate`, na classificação aplicável (CRITICAL para o workflow exportador), com sucesso explícito e emissor registrado na proteção efetiva.
+- Verificar na origem o evento, workflow, tentativa, HEAD, base corrente e prévia exata. Registrar os testes executados e as limitações; não contar etapas puladas nem reaproveitar prova de revisão anterior.
+- Conferir no exportador o checkout de `skill/main`, SHA efetivamente resolvido, manifesto, identidade do pacote e restauração. Exportação bem-sucedida não é parecer independente.
+- Obter parecer de uma sessão revisora separada, vinculado à issue, PR e revisão verificadas. Preservar achados, recusar evidência divergente e exigir decisão de merge do responsável.
+
+A rejeição do certificado de outro alvo permanece correta e não será convertida em sucesso nem suprimida. Esta proposta não altera workflows, permissões, proteções ou controles funcionais. Não permite que uma PR aplique sua própria mudança de política, nem estende a decisão a outras PRs, à `main`, a releases ou a deploy. Se a regra vigente exigir outro controle para a adoção, registrar a pendência sem contornar o gate.
+
 ## Homologacao M2 apos a integracao da PR #760
 
 A [PR #760](https://github.com/crgasparoto-br/SolverFin/pull/760) ja foi integrada em `72323bae8a6a920347da6a79164371111ee06e90`. O estado de merge vem da metadata do GitHub; anotacoes anteriores sobre PR aberta sao historicas. O merge, o aceite visual e o CI verde nao constituem recibo de revisao. O [verificador trusted](../../scripts/verify_session_review.py) exige PR aberta e pronta para revisao; o [contrato do parecer](../../scripts/session_review.py) exige conclusao favoravel. Nao tentar obter aprovacao retroativa na #760, reabrir a #713, fabricar recibo nem reexecutar os checks terminais desses SHAs.
