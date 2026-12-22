@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
+import tempfile
+import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
@@ -601,3 +604,154 @@ def test_review_watermark_url_encodes_exact_check_name_and_preserves_rejection()
     with patch.object(checks, "paged", return_value=[{**prior, "output": {"text": "not-json"}}]):
         with pytest.raises(ValueError):
             checks.review_watermark(REPO, HEAD)
+
+
+SCOPED_CERT_PATH = ".audit/entregar-issue/handoffs/issue-42/pr-99/handoff-ready.json"
+SCOPED_CLOSURE_PATH = ".audit/entregar-issue/handoffs/issue-42/pr-99/requirement-closure.json"
+
+
+class TestScopedEvidenceWriter(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.path = Path(work.name)
+        self.junit = self.path / "junit.xml"
+        self.junit.write_bytes(junit(name="scoped fixture", classname="local"))
+        self.out = self.path / "evidence"
+        self.certificate = {
+            "schema_version": 2, "phase": "final", "status": "ready", "evidence_profile": "critical",
+            "identity": {"base_sha": BASE, "head_sha": MATERIAL, "material_head_sha": MATERIAL},
+            "subject": {"repository": REPO, "work_item_kind": "issue", "work_item_number": 42,
+                        "issue_number": 42, "pull_request": 99, "pull_request_number": 99},
+            "certificate_commit_policy": {
+                "mode": "result-only-child", "allowed_paths": [SCOPED_CERT_PATH, SCOPED_CLOSURE_PATH],
+            },
+        }
+        self.parts = SCOPED_CERT_PATH.split("/")
+        self.tree_oids = [f"{n:040x}" for n in range(1, len(self.parts) + 1)]
+        self.leaf_mode = "100644"
+        self.tree_updates = {}
+        self.commit = {"sha": HEAD, "parents": [{"sha": MATERIAL}], "tree": {"sha": self.tree_oids[0]}}
+        self.compare = {"total_commits": 1, "files": [
+            {"filename": SCOPED_CERT_PATH, "status": "added"}, {"filename": SCOPED_CLOSURE_PATH, "status": "added"},
+        ]}
+        git = patch("session_review_evidence.file_at", side_effect=self.file_at)
+        api = patch("session_review_evidence.api", side_effect=self.api)
+        self.addCleanup(git.stop)
+        self.addCleanup(api.stop)
+        self.reader = git.start()
+        api.start()
+
+    def file_at(self, repository, path, head):
+        self.assertEqual((repository, path, head), (REPO, SCOPED_CERT_PATH, HEAD))
+        raw = self.certificate_bytes()
+        return raw.decode(), evidence.digest(raw)
+
+    def api(self, endpoint):
+        if endpoint == f"/repos/{REPO}/git/commits/{HEAD}":
+            return self.commit
+        if endpoint.startswith(f"/repos/{REPO}/git/trees/"):
+            oid = endpoint.rsplit("/", 1)[1]
+            level = self.tree_oids.index(oid)
+            leaf = level == len(self.parts) - 1
+            entry = {"path": self.parts[level], "type": "blob" if leaf else "tree",
+                     "mode": self.leaf_mode if leaf else "040000",
+                     "sha": evidence.git_sha(self.certificate_bytes()) if leaf else self.tree_oids[level + 1]}
+            data = {"sha": oid, "truncated": False, "tree": [entry]}
+            if level in self.tree_updates:
+                self.tree_updates[level](data, entry)
+            return data
+        self.assertEqual(endpoint, f"/repos/{REPO}/compare/{MATERIAL}...{HEAD}")
+        return self.compare
+
+    def certificate_bytes(self):
+        return json.dumps(self.certificate).encode()
+
+    def collect(self):
+        evidence.write_scoped_evidence_from_git(self.junit, self.out, REPO, 99, BASE, HEAD,
+                                       issue=42, material=MATERIAL)
+
+    def test_local_checkout_certificate_never_supplies_evidence_bytes(self):
+        fake_worktree = self.path / "candidate"
+        wrong = fake_worktree / SCOPED_CERT_PATH
+        wrong.parent.mkdir(parents=True)
+        wrong.write_bytes(b"not committed")
+        old = fake_worktree / ".audit/entregar-issue/handoff-ready.json"
+        old.write_bytes(b"unrelated old record")
+        current = Path.cwd()
+        try:
+            os.chdir(fake_worktree)
+            self.collect()
+        finally:
+            os.chdir(current)
+        self.reader.assert_called_once_with(REPO, SCOPED_CERT_PATH, HEAD)
+        self.assertEqual((self.out / "handoff-ready.json").read_bytes(), self.certificate_bytes())
+
+    def test_absent_scoped_git_certificate_does_not_fall_back(self):
+        self.reader.side_effect = ValueError("selected certificate missing")
+        with self.assertRaisesRegex(ValueError, "selected certificate missing"):
+            self.collect()
+        self.reader.assert_called_once_with(REPO, SCOPED_CERT_PATH, HEAD)
+        self.assertFalse(self.out.exists())
+
+    def test_foreign_pr_and_wrong_git_digest_block(self):
+        self.certificate["subject"]["pull_request_number"] = 809
+        with self.assertRaisesRegex(ValueError, "exact issue/PR/base/material"):
+            self.collect()
+        self.certificate["subject"]["pull_request_number"] = 99
+        self.reader.side_effect = None
+        self.reader.return_value = (self.certificate_bytes().decode(), "0" * 64)
+        with self.assertRaisesRegex(ValueError, "authenticated Git bytes"):
+            self.collect()
+        self.assertFalse(self.out.exists())
+
+    def test_wrong_parent_and_incomplete_result_allowlist_block(self):
+        self.commit["parents"] = [{"sha": BASE}]
+        with self.assertRaisesRegex(ValueError, "not the direct material child"):
+            self.collect()
+        self.commit["parents"] = [{"sha": MATERIAL}]
+        self.compare["files"].append({"filename": "unexpected.txt", "status": "added"})
+        with self.assertRaisesRegex(ValueError, "differs from the exact Git child"):
+            self.collect()
+        self.assertFalse(self.out.exists())
+
+    def test_legacy_writer_keeps_the_same_archive_contract(self):
+        previous = self.path / "legacy.json"
+        previous.write_bytes(self.certificate_bytes())
+        legacy = self.path / "legacy"
+        evidence.write_evidence(self.junit, previous, legacy, REPO, 99, BASE, HEAD)
+        self.collect()
+        for filename in ("junit.xml", "handoff-ready.json", "session-review-evidence.json"):
+            self.assertEqual((legacy / filename).read_bytes(), (self.out / filename).read_bytes())
+
+    def test_regular_executable_blob_is_an_allowed_git_file_mode(self):
+        self.leaf_mode = "100755"
+        self.collect()
+        self.assertEqual((self.out / "handoff-ready.json").read_bytes(), self.certificate_bytes())
+
+    def test_tree_mode_inventory_and_identity_fail_before_contents_read(self):
+        leaf = len(self.parts) - 1
+        for level, update, reason in (
+            (leaf, lambda _d, e: e.update(mode="120000"), "regular file"),
+            (leaf, lambda _d, e: e.update(type="commit", mode="160000"), "regular file"),
+            (1, lambda _d, e: e.update(type="blob", mode="100644"), "ordinary tree"),
+            (0, lambda d, _e: d.update(truncated=True), "identity or inventory"),
+            (0, lambda d, _e: d.update(sha="d" * 40), "identity or inventory"),
+            (leaf, lambda d, _e: d.update(tree=[]), "missing or ambiguous"),
+            (leaf, lambda d, e: d["tree"].append(dict(e)), "missing or ambiguous"),
+            (leaf, lambda _d, e: e.update(sha="not-an-oid"), "blob object ID"),
+        ):
+            with self.subTest(level=level, reason=reason):
+                self.tree_updates = {level: update}
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.collect()
+                self.reader.assert_not_called()
+                self.assertFalse(self.out.exists())
+
+    def test_authenticated_contents_digest_must_also_match_exact_tree_blob_oid(self):
+        leaf = len(self.parts) - 1
+        self.tree_updates[leaf] = lambda _d, e: e.update(sha="d" * 40)
+        with self.assertRaisesRegex(ValueError, "authenticated tree blob"):
+            self.collect()
+        self.reader.assert_called_once_with(REPO, SCOPED_CERT_PATH, HEAD)
+        self.assertFalse(self.out.exists())

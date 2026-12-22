@@ -43,7 +43,11 @@ python scripts/prepare_session_review_packet.py --repo crgasparoto-br/SolverFin 
 A receita abaixo acompanha a suite de governanca dos workflows de contrato e evidencia, incluindo o certificado. Resultado local nao substitui CI autenticada, parecer independente ou ensaio operacional.
 
 ```sh
-python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py
+# SOLVERFIN_PREFLIGHT_SKILL_ROOT deve apontar para checkout oficial da Skill no SHA fixado
+# a28be10db466631cd5e5e4dbe0429da250cd8b42, sem credenciais no checkout.
+: "${SOLVERFIN_PREFLIGHT_SKILL_ROOT:?informe o checkout antecipadamente verificado}"
+export SOLVERFIN_PREFLIGHT_SKILL_ROOT
+python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_target_preflight.py
 ```
 
 ## Ativacao operacional M2 no plano original — registro historico
