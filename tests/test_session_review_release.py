@@ -68,6 +68,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(facts["deliveries"], {9: (17, H, release.digest(b"Refs #17"),
                                                    release.digest(b"real issue"))})
         self.assertEqual(facts["commits"], [H])
+        self.assertEqual(facts["attribution"], {H: (9, 17)})
         self.assertEqual(facts["material_paths"], ["doc.md"])
         self.assertEqual(facts["preview"], P)
 
@@ -119,6 +120,72 @@ class ReleaseTests(unittest.TestCase):
                     pages["pulls/9/commits"] = []
                 with self.assertRaises(ValueError):
                     classify(pr)
+
+    def test_every_commit_is_queried_and_overlaps_fail(self):
+        # A's PR membership covers H; old code never queried H's association.
+        a = "0" * 40
+        maps, pages, classify = fixture()
+        root = f"/repos/{REPO}"
+        maps[root + f"/compare/{B}...{H}"].update(
+            ahead_by=2, total_commits=2, commits=[{"sha": a}, {"sha": H}])
+        maps[root + "/pulls/9"]["commits"] = 2
+        pages["pulls/9/commits"] = [{"sha": a}, {"sha": H}]
+        pages[f"commits/{a}/pulls"] = [DELIVERY]
+        self.assertEqual(classify()["attribution"], {a: (9, 17), H: (9, 17)})
+        other = {**DELIVERY, "number": 10, "body": "Refs #18"}
+        pages[f"commits/{H}/pulls"] = [DELIVERY, other]
+        with self.assertRaisesRegex(ValueError, "one attributable"):
+            classify()
+        # Even individually unique association endpoints cannot contradict
+        # overlapping PR membership.
+        pages[f"commits/{H}/pulls"] = [other]
+        maps[root + "/pulls/10"] = other
+        maps[root + "/issues/18"] = {"number": 18, "body": "other issue"}
+        pages["pulls/10/commits"] = [{"sha": H}]
+        with self.assertRaisesRegex(ValueError, "overlaps or conflicts"):
+            classify()
+
+    def test_malformed_pr_cannot_select_ordinary_route(self):
+        for side in ("head", "base"):
+            for malformed in (None, [], {}, {"ref": "", "sha": H}, {"ref": ["develop"], "sha": H},
+                              {"ref": "../bad", "sha": H}, {"ref": "fix/ok", "sha": None},
+                              {"ref": "fix/ok", "sha": H, "repo": []}):
+                with self.subTest(side=side, malformed=malformed):
+                    _, _, classify = fixture()
+                    pr = copy.deepcopy(PR)
+                    pr[side] = malformed
+                    with self.assertRaises(ValueError):
+                        classify(pr)
+
+    def test_malformed_nested_release_api_is_controlled_block(self):
+        root = f"/repos/{REPO}"
+        cases = ((root, []), (root + "/branches/main", {"name": "main", "protected": True, "commit": []}),
+                 (root + f"/git/commits/{H}", {"sha": H, "tree": []}),
+                 (root + f"/git/commits/{P}", {"sha": P, "tree": {"sha": HT}, "parents": [None]}),
+                 (root + f"/git/trees/{BT}?recursive=1", {"sha": BT, "truncated": False, "tree": [[]]}),
+                 (root + f"/compare/{B}...{H}", {"base_commit": []}),
+                 (root + "/pulls/9", []), (root + "/issues/17", []))
+        for key, value in cases:
+            with self.subTest(key=key):
+                maps, _, classify = fixture()
+                maps[key] = value
+                with self.assertRaises(ValueError):
+                    classify()
+        for malformed in (None, {}, [None], [{"base": []}]):
+            _, pages, classify = fixture()
+            pages[f"commits/{H}/pulls"] = malformed
+            with self.assertRaises(ValueError):
+                classify()
+
+    def test_malformed_release_ref_finishes_blocking_check(self):
+        import verify_session_review as verifier
+        pr = copy.deepcopy(PR)
+        pr["base"]["ref"] = None
+        with patch.object(collector, "api", return_value=pr), patch.object(verifier, "begin_check", return_value=42), \
+                patch.object(verifier, "review_watermark", return_value=0), patch.object(verifier, "finish_check") as finish:
+            self.assertEqual(verifier.evaluate(REPO, 90, 17, "1"), 2)
+            self.assertFalse(finish.call_args.args[5])
+            self.assertIn("ValueError", finish.call_args.args[6])
 
     def test_classifier_cannot_authorize_its_uninstalled_bytes(self):
         maps, pages, _ = fixture()

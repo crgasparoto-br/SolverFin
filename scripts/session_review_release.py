@@ -28,6 +28,32 @@ TRUSTED_ROUTING = (
 )
 
 
+def _obj(value):
+    require(isinstance(value, dict), "malformed release API object")
+    return value
+
+
+def _list(value):
+    require(isinstance(value, list) and all(isinstance(x, dict) for x in value),
+            "malformed release API list")
+    return value
+
+
+def _ref(pr, side):
+    value = _obj(_obj(pr).get(side))
+    ref = value.get("ref")
+    require(isinstance(ref, str) and bool(ref) and not re.search(r"[\s\x00-\x1f\x7f~^:?*\[\\]", ref)
+            and ".." not in ref and "@{" not in ref and ref != "@" and not ref.endswith(".")
+            and all(part and not part.startswith(".") and not part.endswith(".lock") for part in ref.split("/")),
+            "invalid release branch reference")
+    _sha(value.get("sha"))
+    identity = _obj(value.get("repo"))
+    require(type(identity.get("id")) is int and identity["id"] > 0
+            and isinstance(identity.get("full_name"), str) and bool(identity["full_name"]),
+            "invalid release repository reference")
+    return value
+
+
 def _sha(value):
     require(isinstance(value, str) and SHA.fullmatch(value), "invalid release Git identity")
     return value
@@ -41,25 +67,25 @@ def _rows(value, total, limit):
 
 
 def _commit(repo, sha, api):
-    obj = api(f"/repos/{repo}/git/commits/{_sha(sha)}")
+    obj = _obj(api(f"/repos/{repo}/git/commits/{_sha(sha)}"))
     require(obj.get("sha") == sha, "release commit identity differs")
-    return obj, _sha(obj["tree"]["sha"])
+    return obj, _sha(_obj(obj.get("tree")).get("sha"))
 
 
 def _tree(repo, oid, api):
-    obj = api(f"/repos/{repo}/git/trees/{oid}?recursive=1")
+    obj = _obj(api(f"/repos/{repo}/git/trees/{oid}?recursive=1"))
     require(obj.get("sha") == oid and obj.get("truncated") is False
             and isinstance(obj.get("tree"), list), "release tree inventory unavailable")
     entries = {}
-    for row in obj["tree"]:
+    for row in _list(obj.get("tree")):
         path = row.get("path")
         require(isinstance(path, str) and safe_path(path) and path not in entries,
                 "invalid or duplicate release tree path")
         kind, mode = row.get("type"), row.get("mode")
-        require((kind, mode) in {("tree", "040000"), ("blob", "100644"),
+        require(isinstance(kind, str) and isinstance(mode, str) and (kind, mode) in {("tree", "040000"), ("blob", "100644"),
                 ("blob", "100755"), ("blob", "120000"), ("commit", "160000")},
                 "unknown Git tree member")
-        entries[path] = (kind, mode, _sha(row["sha"]))
+        entries[path] = (kind, mode, _sha(row.get("sha")))
     return {p: v for p, v in entries.items() if v[0] != "tree"}
 
 
@@ -68,67 +94,84 @@ def _changed(before, after):
 
 
 def _refs(pr, repository, number, base, head, api):
-    require(pr.get("number") == number and pr.get("state") == "open"
-            and pr.get("head", {}).get("ref") == "develop"
-            and pr.get("base", {}).get("ref") == "main"
+    h, b = _ref(pr, "head"), _ref(pr, "base")
+    require(type(pr.get("number")) is int and pr.get("number") == number and pr.get("state") == "open"
+            and h.get("ref") == "develop"
+            and b.get("ref") == "main"
             and pr["head"].get("sha") == head and pr["base"].get("sha") == base,
             "release PR identity or tips changed")
-    remote = api(f"/repos/{repository}")
+    remote = _obj(api(f"/repos/{repository}"))
     require(remote.get("full_name") == repository and remote.get("default_branch") == "main"
             and type(remote.get("id")) is int, "release repository identity differs")
     for side, ref, sha in (("head", "develop", head), ("base", "main", base)):
-        identity = pr[side].get("repo") or {}
-        branch = api(f"/repos/{repository}/branches/{ref}")
-        require(identity.get("id") == remote["id"] and identity.get("full_name") == repository
+        identity = _obj(pr[side].get("repo"))
+        branch = _obj(api(f"/repos/{repository}/branches/{ref}"))
+        require(type(identity.get("id")) is int and identity.get("id") == remote["id"] and identity.get("full_name") == repository
                 and branch.get("name") == ref and branch.get("protected") is True
-                and branch.get("commit", {}).get("sha") == sha,
+                and _obj(branch.get("commit")).get("sha") == sha,
                 "release repository, protected ref or tip differs")
     return _sha(pr.get("merge_commit_sha"))
 
 
 def _inventory(repo, commits, paged, api, issue_reference):
     """Associate every ahead commit with an actual integrated issue PR."""
-    covered, deliveries = set(), {}
+    attribution, deliveries, memberships = {}, {}, {}
     for sha in sorted(commits):
-        if sha in covered:
-            continue
-        associations = paged(repo, f"commits/{sha}/pulls")
-        eligible = [p for p in associations if p.get("merged_at")
-                    and p.get("base", {}).get("ref") == "develop"
-                    and p.get("merge_commit_sha") in commits]
-        require(len(eligible) == 1 and type(eligible[0].get("number")) is int,
-                "release commit lacks one attributable integrated PR")
+        associations = _list(paged(repo, f"commits/{sha}/pulls"))
+        eligible = []
+        for p in associations:
+            base = _obj(p.get("base"))
+            ref = base.get("ref")
+            require(isinstance(ref, str) and bool(ref), "invalid associated PR base")
+            if p.get("merged_at") is not None:
+                require(isinstance(p["merged_at"], str) and bool(p["merged_at"]),
+                        "invalid associated PR merge time")
+                if ref == "develop" and _sha(p.get("merge_commit_sha")) in commits:
+                    eligible.append(p)
+        require(len(eligible) == 1 and type(eligible[0].get("number")) is int
+                and eligible[0]["number"] > 0, "release commit lacks one attributable integrated PR")
         number = eligible[0]["number"]
-        item = api(f"/repos/{repo}/pulls/{number}")
-        merge = item.get("merge_commit_sha")
-        require(item.get("number") == number and item.get("merged") is True
-                and item.get("state") == "closed" and merge in commits
-                and item["base"].get("ref") == "develop"
-                and all(item[side].get("repo", {}).get("full_name") == repo
-                        for side in ("head", "base")), "release delivery identity differs")
-        issue = issue_reference(item)
-        source = api(f"/repos/{repo}/issues/{issue}")
-        require(source.get("number") == issue and "pull_request" not in source
-                and isinstance(source.get("body"), str) and isinstance(item.get("body"), str),
-                "release delivery issue missing")
-        rows = _rows(paged(repo, f"pulls/{number}/commits"), item.get("commits"), 200)
-        members = {_sha(row.get("sha")) for row in rows}
-        require(len(members) == len(rows) and sha in members | {merge},
+        if number not in deliveries:
+            item = _obj(api(f"/repos/{repo}/pulls/{number}"))
+            merge = _sha(item.get("merge_commit_sha"))
+            require(type(item.get("number")) is int and item.get("number") == number
+                    and item.get("merged") is True and item.get("state") == "closed"
+                    and merge in commits and _obj(item.get("base")).get("ref") == "develop"
+                    and all(_obj(_obj(item.get(side)).get("repo")).get("full_name") == repo
+                            for side in ("head", "base")) and isinstance(item.get("body"), str),
+                    "release delivery identity differs")
+            issue = issue_reference(item)
+            source = _obj(api(f"/repos/{repo}/issues/{issue}"))
+            require(type(issue) is int and issue > 0 and type(source.get("number")) is int and source.get("number") == issue
+                    and "pull_request" not in source and isinstance(source.get("body"), str),
+                    "release delivery issue missing")
+            rows = _rows(paged(repo, f"pulls/{number}/commits"), item.get("commits"), 200)
+            members = {_sha(row.get("sha")) for row in rows}
+            require(len(members) == len(rows), "release commit attribution not proven")
+            memberships[number] = (members | {merge}) & commits
+            deliveries[number] = (issue, merge, digest(item["body"].encode()), digest(source["body"].encode()))
+        issue, merge, _, _ = deliveries[number]
+        require(eligible[0].get("merge_commit_sha") == merge and sha in memberships[number],
                 "release commit attribution not proven")
-        covered.update((members | {merge}) & commits)
-        deliveries[number] = (issue, merge, digest(item["body"].encode()), digest(source["body"].encode()))
-    require(covered == commits and deliveries, "release commit inventory is not fully attributed")
-    return deliveries
+        attribution[sha] = (number, issue)
+    require(set(attribution) == commits and deliveries, "release commit inventory is not fully attributed")
+    require(all(attribution[sha] == (number, deliveries[number][0])
+                for number, members in memberships.items() for sha in members),
+            "release delivery membership overlaps or conflicts")
+    return deliveries, attribution
 
 
 def classify(pr, repo, number, base, head, *, api, paged, file_at, issue_reference):
     """Return None for ordinary issues; never fall back after a release-shaped target."""
     # Reserve this topology even when it is incomplete or foreign: ambiguity
     # fails closed instead of allowing an issue/release fallback selected by prose.
-    if pr.get("head", {}).get("ref") != "develop" or pr.get("base", {}).get("ref") != "main":
+    h, b = _ref(pr, "head"), _ref(pr, "base")
+    require(type(number) is int and number > 0 and type(pr.get("number")) is int
+            and pr["number"] == number and pr.get("state") in ("open", "closed")
+            and h["sha"] == _sha(head) and b["sha"] == _sha(base),
+            "invalid release PR identity")
+    if h["ref"] != "develop" or b["ref"] != "main":
         return None
-    _sha(base)
-    _sha(head)
     require(base != head, "same commit is not a release")
     preview = _refs(pr, repo, number, base, head, api)
     # No candidate can introduce the rule and use it for its own release.
@@ -140,11 +183,11 @@ def classify(pr, repo, number, base, head, *, api, paged, file_at, issue_referen
     p, pt = _commit(repo, preview, api)
     _, bt = _commit(repo, base, api)
     _, ht = _commit(repo, head, api)
-    require([x.get("sha") for x in p.get("parents", [])] == [base, head] and pt == ht,
+    require([x.get("sha") for x in _list(p.get("parents"))] == [base, head] and pt == ht,
             "release preview is not the exact promoted tree")
-    comparison = api(f"/repos/{repo}/compare/{base}...{head}")
-    require(comparison.get("base_commit", {}).get("sha") == base
-            and comparison.get("status") in {"ahead", "diverged"}
+    comparison = _obj(api(f"/repos/{repo}/compare/{base}...{head}"))
+    require(_obj(comparison.get("base_commit")).get("sha") == base
+            and isinstance(comparison.get("status"), str) and comparison.get("status") in {"ahead", "diverged"}
             and type(comparison.get("ahead_by")) is int
             and comparison["ahead_by"] == comparison.get("total_commits"),
             "release graph inventory unavailable")
@@ -152,7 +195,7 @@ def classify(pr, repo, number, base, head, *, api, paged, file_at, issue_referen
     ids = {_sha(row.get("sha")) for row in commits}
     require(len(ids) == len(commits) and head in ids and base not in ids,
             "release graph inventory is ambiguous")
-    mb = _sha(comparison.get("merge_base_commit", {}).get("sha"))
+    mb = _sha(_obj(comparison.get("merge_base_commit")).get("sha"))
     _, mt = _commit(repo, mb, api)
     before, after = _tree(repo, bt, api), _tree(repo, ht, api)
     material = _changed(before, after)
@@ -171,15 +214,15 @@ def classify(pr, repo, number, base, head, *, api, paged, file_at, issue_referen
                     "invalid release rename")
             observed.add(old)
         else:
-            require(row.get("status") in {"added", "removed", "modified", "changed"},
+            require(isinstance(row.get("status"), str) and row.get("status") in {"added", "removed", "modified", "changed"},
                     "unsupported release file status")
     require(observed == three_dot, "release changed files do not cover the authenticated tree delta")
-    deliveries = _inventory(repo, ids, paged, api, issue_reference)
+    deliveries, attribution = _inventory(repo, ids, paged, api, issue_reference)
     require(_refs(api(f"/repos/{repo}/pulls/{number}"), repo, number, base, head, api) == preview,
             "release identity changed during inventory")
     return {"repository": repo, "pull_request": number, "base": base, "head": head,
             "preview": preview, "tree": ht, "commits": sorted(ids),
-            "deliveries": deliveries, "material_paths": sorted(material),
+            "deliveries": deliveries, "attribution": attribution, "material_paths": sorted(material),
             "pr_paths": sorted(three_dot)}
 
 
@@ -207,7 +250,7 @@ def require_issue(pr, repo, number, base, head):
     authenticate_ci_workflows(repo, base, head, head, required)
     runs = prove_ci(repo, head, required, number, base)
     run = runs["Repository CI"]
-    jobs = collector.api(f"/repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")
+    jobs = _obj(collector.api(f"/repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100"))
     rows = _rows(jobs.get("jobs"), jobs.get("total_count"), 100)
     for name in ("Merge preview compatibility", "Delivery V2 gate", "Repository CI gate"):
         matches = [job for job in rows if job.get("name") == name]
@@ -216,26 +259,26 @@ def require_issue(pr, repo, number, base, head):
                 and matches[0].get("conclusion") == "success", "release required gate missing or failed")
         if name == "Delivery V2 gate":
             match = re.fullmatch(rf"https://api.github.com/repos/{re.escape(repo)}/check-runs/([1-9][0-9]*)",
-                                 matches[0].get("check_run_url") or "")
+                                 matches[0].get("check_run_url") if isinstance(matches[0].get("check_run_url"), str) else "")
             require(match is not None, "release gate Check Run provenance missing")
             check_id = int(match[1])
-            check = collector.api(f"/repos/{repo}/check-runs/{check_id}")
+            check = _obj(collector.api(f"/repos/{repo}/check-runs/{check_id}"))
             require(check.get("id") == check_id and check.get("name") == name
                     and check.get("head_sha") == head and check.get("status") == "completed"
-                    and check.get("conclusion") == "success" and (check.get("app") or {}).get("id") == 15368,
+                    and check.get("conclusion") == "success" and _obj(check.get("app")).get("id") == 15368,
                     "release required gate does not bind trusted Actions app")
     require(_refs(collector.api(f"/repos/{repo}/pulls/{number}"), repo, number, base, head,
                   collector.api) == facts["preview"], "release identity changed after CI read")
     for pr_number, (issue, merge, pr_digest, issue_digest) in facts["deliveries"].items():
-        live = collector.api(f"/repos/{repo}/pulls/{pr_number}")
-        source = collector.api(f"/repos/{repo}/issues/{issue}")
+        live = _obj(collector.api(f"/repos/{repo}/pulls/{pr_number}"))
+        source = _obj(collector.api(f"/repos/{repo}/issues/{issue}"))
         require(live.get("number") == pr_number and live.get("merged") is True
                 and live.get("merge_commit_sha") == merge
-                and digest(live["body"].encode()) == pr_digest and source.get("number") == issue
-                and "pull_request" not in source and digest(source["body"].encode()) == issue_digest,
+                and isinstance(live.get("body"), str) and digest(live["body"].encode()) == pr_digest and source.get("number") == issue
+                and "pull_request" not in source and isinstance(source.get("body"), str) and digest(source["body"].encode()) == issue_digest,
                 "release delivery source changed after CI read")
     evidence = {"schema_version": 1, "main": base, "items": {
-        "issues-delivered": {"value": json.dumps({"deliveries": facts["deliveries"], "commits": facts["commits"]}, sort_keys=True),
+        "issues-delivered": {"value": json.dumps({"deliveries": facts["deliveries"], "commits": facts["commits"], "attribution": facts["attribution"]}, sort_keys=True),
                              "source": f"GitHub API PR {number} complete commit attribution base {base} head {head}"},
         "develop-sha": {"value": head, "source": "Protected GitHub develop tip"},
         "gates": {"value": "; ".join(f"{name} run {r['id']} attempt {r['run_attempt']} success" for name, r in runs.items()),
