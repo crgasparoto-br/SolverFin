@@ -143,6 +143,7 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
           "head": {"sha": HEAD, "ref": "feature/governance"}}
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
+         patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
          patch.object(handoff, "inspect_handoff", return_value=proof), \
          patch.object(source.subprocess, "run", return_value=SimpleNamespace(
              returncode=0, stdout="PASS", stderr="")) as runner:
@@ -157,6 +158,7 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
 
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
+         patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
          patch.object(handoff, "inspect_handoff", return_value=proof), \
          patch.object(source.subprocess, "run", return_value=SimpleNamespace(
              returncode=2, stdout="BLOCK: invalid certified closure", stderr="")):
@@ -370,3 +372,138 @@ def test_trusted_github_api_allows_exact_sha_compare_but_never_traversal():
             with pytest.raises(ValueError, match="unsafe GitHub endpoint"):
                 collector.api(unsafe)
             run.assert_not_called()
+
+def test_artifact_binder_accepts_one_exact_junit_member(tmp_path):
+    from session_review_evidence_transport import read_uploaded_junit
+    xml = b'<testsuite tests="1"><testcase classname="test" name="case"/></testsuite>'
+    with zipfile.ZipFile(tmp_path / "artifact.zip", "w") as archive:
+        archive.writestr("session-review-junit.xml", xml)
+    assert read_uploaded_junit(tmp_path) == xml
+
+
+@pytest.mark.parametrize("mutation", ["foreign", "duplicate", "traversal", "symlink", "extra-file", "oversized"])
+def test_artifact_binder_rejects_unsafe_transport_before_binding(tmp_path, mutation):
+    import stat
+    from session_review_evidence_transport import bind_uploaded_junit
+    xml = b'<testsuite tests="1"><testcase classname="test" name="case"/></testsuite>'
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    with zipfile.ZipFile(incoming / "artifact.zip", "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        if mutation == "foreign":
+            archive.writestr("other.xml", xml)
+        elif mutation == "traversal":
+            archive.writestr("../session-review-junit.xml", xml)
+        elif mutation == "symlink":
+            info = zipfile.ZipInfo("session-review-junit.xml")
+            info.create_system = 3
+            info.external_attr = (stat.S_IFLNK | 0o777) << 16
+            archive.writestr(info, "foreign.xml")
+        elif mutation == "oversized":
+            archive.writestr("session-review-junit.xml", b"x" * evidence.MAX_XML)
+        else:
+            archive.writestr("session-review-junit.xml", xml)
+            if mutation == "duplicate":
+                with pytest.warns(UserWarning, match="Duplicate name"):
+                    archive.writestr("session-review-junit.xml", xml)
+    if mutation == "extra-file":
+        (incoming / "additional").write_bytes(b"foreign")
+    with patch("session_review_evidence_transport.write_routed_evidence") as binder:
+        with pytest.raises(ValueError, match="JUnit transport|JUnit transfer"):
+            bind_uploaded_junit(incoming, tmp_path / "out", REPO, 10, BASE, HEAD)
+        binder.assert_not_called()
+    assert not (tmp_path / "out").exists()
+
+
+def test_policy_scoped_binder_never_falls_back_to_historical_certificate(tmp_path):
+    import prepare_session_review_packet as collector
+    from session_review_evidence_transport import write_routed_evidence
+    from session_review_handoff_layout import HandoffLayout
+    pr = {"state": "open", "number": 10, "body": "Refs #9",
+          "base": {"sha": BASE, "ref": "develop", "repo": {"full_name": REPO}},
+          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"full_name": REPO}}}
+    layout = HandoffLayout(9, 10, True)
+    with patch.object(collector, "api", return_value=pr), \
+         patch.object(collector, "layout_for_pr", return_value=layout), \
+         patch("session_review_evidence_transport.authenticate_binding_source"), \
+         patch.object(collector, "file_at") as legacy, \
+         patch.object(evidence, "write_selected_evidence", side_effect=ValueError("scoped artifact absent")):
+        with pytest.raises(ValueError, match="scoped artifact absent"):
+            write_routed_evidence(tmp_path / "junit.xml", tmp_path / "out", REPO, 10, BASE, HEAD)
+        legacy.assert_not_called()
+
+
+def test_historical_binder_uses_only_authenticated_regular_git_bytes(tmp_path):
+    import prepare_session_review_packet as collector
+    from session_review_evidence_transport import write_routed_evidence
+    from session_review_handoff_layout import HandoffLayout, LEGACY_CERT
+    pr = {"state": "open", "number": 10, "body": "Refs #9",
+          "base": {"sha": BASE, "ref": "develop", "repo": {"full_name": REPO}},
+          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"full_name": REPO}}}
+    raw = json.dumps({"schema_version": 2, "status": "ready",
+          "subject": {"repository": REPO, "pull_request_number": 10},
+          "identity": {"base_sha": BASE, "material_head_sha": MATERIAL}}).encode()
+    parts = LEGACY_CERT.split("/")
+    tree_ids = [f"{i+1:040x}" for i in range(len(parts))]
+    trees = {}
+    for i, name in enumerate(parts):
+        leaf = i == len(parts) - 1
+        oid = tree_ids[i]
+        trees[oid] = {"sha": oid, "truncated": False, "tree": [{
+            "path": name, "type": "blob" if leaf else "tree",
+            "mode": "100644" if leaf else "040000",
+            "sha": collector.git_sha(raw) if leaf else tree_ids[i+1]}]}
+    def read(endpoint):
+        if "/pulls/" in endpoint:
+            return pr
+        if "/git/commits/" in endpoint:
+            return {"sha": HEAD, "tree": {"sha": tree_ids[0]}}
+        if "/git/trees/" in endpoint:
+            return trees[endpoint.rsplit("/", 1)[-1]]
+        raise AssertionError(endpoint)
+    xml = tmp_path / "junit.xml"
+    xml.write_text('<testsuite tests="1"><testcase classname="test" name="case"/></testsuite>')
+    with patch.object(collector, "api", side_effect=read), \
+         patch.object(collector, "layout_for_pr", return_value=HandoffLayout(9, 10, False)), \
+         patch("session_review_evidence_transport.authenticate_binding_source"), \
+         patch.object(collector, "file_at", return_value=(raw.decode(), collector.digest(raw))) as member:
+        write_routed_evidence(xml, tmp_path / "out", REPO, 10, BASE, HEAD)
+        assert (tmp_path / "out/handoff-ready.json").read_bytes() == raw
+        member.assert_called_once_with(REPO, LEGACY_CERT, HEAD)
+        trees[tree_ids[-1]]["tree"][0]["mode"] = "120000"
+        with pytest.raises(ValueError, match="regular file"):
+            write_routed_evidence(xml, tmp_path / "bad", REPO, 10, BASE, HEAD)
+    assert not (tmp_path / "bad").exists()
+
+
+def test_official_workflows_include_previously_uninvoked_producers_suite():
+    root = Path(__file__).resolve().parents[1]
+    for name in ("session-review-contract.yml", "session-review-evidence.yml"):
+        source_text = (root / ".github/workflows" / name).read_text()
+        # The file must be included in the actual invocation, not solely paths filter.
+        command = next(line for line in source_text.splitlines() if "python -m pytest -q" in line)
+        start = source_text.index(command)
+        fragment = source_text[start:source_text.index("\n      - name:", start)]
+        assert "tests/test_session_review_trusted_producers.py" in fragment
+
+@pytest.mark.parametrize("drift", [None, BASE, HEAD, "e" * 40])
+def test_binder_rejects_source_or_installation_drift(drift):
+    import prepare_session_review_packet as collector
+    import session_review_evidence_transport as transport
+    path = "scripts/session_review_evidence_transport.py"
+    def api(endpoint):
+        if endpoint == f"/repos/{REPO}":
+            return {"default_branch": "main"}
+        if endpoint == f"/repos/{REPO}/branches/main":
+            return {"commit": {"sha": "e" * 40}}
+        raise AssertionError(endpoint)
+    def file_at(repo, name, sha):
+        raw = (transport.ROOT / name).read_bytes()
+        if name == path and sha == drift:
+            raw += b"\n"
+        return raw.decode(), collector.digest(raw)
+    with patch.object(collector, "api", side_effect=api), patch.object(collector, "file_at", side_effect=file_at):
+        if drift:
+            with pytest.raises(ValueError, match="binder source differs from protected base"):
+                transport.authenticate_binding_source(REPO, BASE, HEAD)
+        else:
+            transport.authenticate_binding_source(REPO, BASE, HEAD)

@@ -36,8 +36,10 @@ TRUSTED_PATHS = (
     "scripts/prepare_session_review_packet.py",
     "scripts/session_review_packet_handoff.py",
     "scripts/session_review_certificate.py",
+    "scripts/session_review_handoff_layout.py",
     ".github/workflows/session-review-certificate.yml",
     "scripts/session_review_evidence.py",
+    "scripts/session_review_evidence_transport.py",
     "scripts/session_review_checks.py",
     "scripts/verify_session_review.py",
 )
@@ -213,10 +215,24 @@ def evaluate(repo: str, number: int, issue_number: int, run_id: str) -> int:
                 "GitHub implementation provenance changed before publication")
         # Recheck the current technical gate and artifact identity. No cached
         # success is permitted after a new failing run or a changed artifact.
+        from session_review_handoff_layout import select_layout
+        layout = select_layout(policy, current["issue"], number)
+        if layout.scoped:
+            target = collector.api(f"/repos/{repo}/pulls/{number}")
+            require(target.get("number") == number and target.get("state") == "open"
+                    and target["head"]["sha"] == head and target["base"]["sha"] == current["base_sha"]
+                    and collector.issue_reference(target) == current["issue"],
+                    "live scoped handoff target changed")
+            handoff = collector.inspect_handoff(repo, number, current["base_sha"], head,
+                expected_issue=current["issue"], expected_base_ref=target["base"]["ref"],
+                expected_head_ref=target["head"]["ref"], layout=layout)
+            material, cert_digest = handoff["material_head_sha"], handoff["certificate_sha256"]
+        else:
+            material = native_material(packet, repo, number)
+            cert_digest = collector.file_at(repo, ".audit/entregar-issue/handoff-ready.json", head)[1]
         fresh, _ = evidence.collect_verified(
             repo, number, current["base_sha"], current["head_sha"],
-            native_material(packet, repo, number),
-            collector.file_at(repo, ".audit/entregar-issue/handoff-ready.json", head)[1],
+            material, cert_digest,
             visual_required=any(path.startswith(("head/apps/web/", "head/docs/GOLDEN_STATEMENT.md",
                                                  "head/docs/adr/0018-golden-statement"))
                                 for path in packet["sources"]))
