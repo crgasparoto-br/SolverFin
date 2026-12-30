@@ -39,6 +39,7 @@ TRUSTED_PATHS = (
     "scripts/session_review_handoff_layout.py",
     ".github/workflows/session-review-certificate.yml",
     "scripts/session_review_evidence.py",
+    "scripts/session_review_evidence_transport.py",
     "scripts/session_review_checks.py",
     "scripts/verify_session_review.py",
 )

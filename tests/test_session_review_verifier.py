@@ -250,7 +250,18 @@ def test_workflow_never_checkout_candidate_under_writable_token():
     assert "github.event.pull_request.head.sha" not in trusted
     assert "pull_request:" in evidence_workflow and "checks: write" not in evidence_workflow
     assert "persist-credentials: false" in evidence_workflow
-    assert "candidate/.audit/entregar-issue/handoff-ready.json" in evidence_workflow
+    collection, binder = evidence_workflow.split("\n  evidence:", 1)
+    assert "GH_TOKEN:" not in collection and "GITHUB_TOKEN:" not in collection
+    assert "github.event.pull_request.head.sha" in collection
+    assert "needs: collect" in binder and "path: candidate" not in binder
+    assert "working-directory: candidate" not in binder and "npm " not in binder
+    assert "trusted/scripts/session_review_evidence.py" in binder
+    assert "skip-decompress: true" in binder and "digest-mismatch: error" in binder
+    assert "--trusted-routing" in binder and "--junit-archive-dir" in binder
+    assert "GH_TOKEN:" in binder
+    assert "candidate/.audit/" not in binder
+    assert "session-review-junit-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.event.pull_request.head.sha }}" in collection
+    assert "session-review-junit-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.event.pull_request.head.sha }}" in binder
 
 
 def test_disabled_or_missing_policy_can_only_publish_failure():

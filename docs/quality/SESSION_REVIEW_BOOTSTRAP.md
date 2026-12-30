@@ -47,7 +47,7 @@ A receita abaixo acompanha a suite de governanca dos workflows de contrato e evi
 # 62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22 (preparacao candidata), sem credenciais no checkout.
 : "${SOLVERFIN_PREFLIGHT_SKILL_ROOT:?informe o checkout antecipadamente verificado}"
 export SOLVERFIN_PREFLIGHT_SKILL_ROOT
-python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_target_preflight.py
+python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_target_preflight.py
 ```
 
 ## Ativacao operacional M2 no plano original — registro historico
@@ -121,15 +121,28 @@ reescrever, atribuir ou recertificar os registros da PR #809.
 
 O coletor, produtor e verificador usam a mesma decisão protegida; o produtor
 revalida o checkout e o pin da Skill, e os bytes de cada membro contra Git antes
-do validador oficial. A rota `--trusted-selection` da coleta só pode ser chamada
-em contexto protegido e isolado sem execução de candidato. O job atual que
-executa os testes candidatos não recebe token novo nem ativa essa rota. O
-chamador legado bloqueia se a política protegida selecionar aquele alvo.
-Instalação protegida, integração do transporte isolado e ativação da política
-são etapas distintas, nenhuma realizada nesta PR candidata.
+do validador oficial. O workflow candidato separa coleta não privilegiada e binder em runners
+distintos: apenas o JUnit de run/tentativa/HEAD exatos é transportado, com
+digest obrigatório, sem extração automática e inventário de um único membro.
+O binder executa somente código da base protegida, com as permissões de leitura
+já existentes; deriva o perfil pela política e lê o certificado de Git.
+A política protegida vigente não seleciona nenhum alvo scoped. A instalação
+administrativa regular e a seleção explícita futura continuam separadas.
+Se a API de leitura ou a base confiável não suportar o novo transporte,
+o binder deve falhar fechado, sem aumentar permissões ou alegar certidão.
 
 O perfil scoped da Skill aceita fase final sem rejeição anterior, replay ou
 bootstrap. Isto não invalida nem suprime rejeições de #762; qualquer entrega
 que dependa desse histórico permanece bloqueada até uma solução autorizada
 compatível. M1/M2, atestação independente e encerramento de #762 não são
 inferidos de testes locais ou da instalação.
+
+
+A instalação deste recorte segue o bootstrap administrativo do ADR 0019:
+decisão específica externa para o HEAD exato, CI obrigatório e parecer técnico
+separado, integração regular em `develop` e promoção regular para `main`, com
+read-back dos mesmos bytes confiáveis. O candidato não pode autorizar a própria
+instalação, e as falhas por ausência de certificado/autoridade permanecem
+falhas. Esta descrição não aprova o merge nem dispensa os gates vigentes.
+A PR de instalação não deve ser usada como ensaio operacional M2; o alvo
+prospectivo elegível é decisão separada, sem apagar nenhuma rejeição anterior.

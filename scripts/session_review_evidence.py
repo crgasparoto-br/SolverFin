@@ -387,9 +387,13 @@ def collect_verified(repo: str, number: int, base: str, head: str, material: str
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--junit", type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--junit", type=Path)
+    inputs.add_argument("--junit-archive-dir", type=Path)
     route = parser.add_mutually_exclusive_group(required=True)
     route.add_argument("--certificate", type=Path)
+    route.add_argument("--trusted-routing", action="store_true",
+                       help="Protected isolated binder, using same-run archive")
     route.add_argument("--trusted-selection", action="store_true",
                        help="Only protected isolated collector; derives scope from base/default policy")
     parser.add_argument("--out", type=Path, required=True)
@@ -399,22 +403,18 @@ def main() -> int:
     parser.add_argument("--head", required=True)
     args = parser.parse_args()
     try:
-        if args.trusted_selection:
-            import prepare_session_review_packet as collector
-            pr = collector.api(f"/repos/{args.repo}/pulls/{args.pr}")
-            require(pr.get("state") == "open" and pr.get("number") == args.pr
-                    and pr["head"]["sha"] == args.head and pr["base"]["sha"] == args.base
-                    and pr["head"]["repo"]["full_name"] == args.repo
-                    and pr["base"]["repo"]["full_name"] == args.repo
-                    and pr["base"]["ref"] in {"develop", "main"},
-                    "live evidence target differs")
-            issue = collector.issue_reference(pr)
-            layout = collector.layout_for_pr(args.repo, args.pr, args.base, issue)
-            write_selected_evidence(args.junit, args.out, args.repo, args.pr,
-                                    args.base, args.head, pr=pr, layout=layout)
+        if args.trusted_routing:
+            from session_review_evidence_transport import bind_uploaded_junit
+            require(args.junit_archive_dir is not None, "isolated binder requires same-run archive")
+            bind_uploaded_junit(args.junit_archive_dir, args.out, args.repo, args.pr, args.base, args.head)
+        elif args.trusted_selection:
+            from session_review_evidence_transport import write_routed_evidence
+            require(args.junit is not None, "scoped route requires local verified JUnit")
+            write_routed_evidence(args.junit, args.out, args.repo, args.pr, args.base, args.head, scoped_only=True)
         else:
             # Existing read-only job cannot activate scoped routing or fall back
             # after a protected policy explicitly selects this PR.
+            require(args.junit is not None, "legacy route requires local JUnit")
             from session_review import POLICY_PATH
             policy = strict_json((Path(__file__).resolve().parents[1] / POLICY_PATH).read_text())
             from session_review_handoff_layout import select_layout
@@ -424,7 +424,7 @@ def main() -> int:
                     "scoped policy requires isolated trusted evidence collection")
             write_evidence(args.junit, args.certificate, args.out, args.repo, args.pr,
                            args.base, args.head)
-    except (ValueError, OSError, json.JSONDecodeError, ElementTree.ParseError) as exc:
+    except (ValueError, KeyError, TypeError, OSError, json.JSONDecodeError, ElementTree.ParseError, zipfile.BadZipFile) as exc:
         print(f"BLOCK: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
     print("Evidence built without approval; review must be conducted in a separate context")
