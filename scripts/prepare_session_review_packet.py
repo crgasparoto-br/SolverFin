@@ -225,6 +225,8 @@ def collect(repo: str, number: int) -> dict:
     base_ref = raw_pr["base"]["ref"]
     require(base_ref in {"develop", "main"} and SHA_RE.fullmatch(base)
             and SHA_RE.fullmatch(head), "untrusted PR identity")
+    from session_review_release import require_issue
+    require_issue(raw_pr, repo, number, base, head)
     number_issue = issue_reference(raw_pr)
     issue = api(f"/repos/{repo}/issues/{number_issue}")
     require(issue.get("number") == number_issue and "pull_request" not in issue

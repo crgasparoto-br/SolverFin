@@ -18,6 +18,7 @@ on:
       - "scripts/session_review_github.py"
       - "scripts/session_review_checks.py"
       - "scripts/session_review_handoff_layout.py"
+      - "scripts/session_review_release.py"
       - "scripts/session_review_evidence.py"
       - "scripts/session_review_evidence_transport.py"
       - "scripts/session_review_target_preflight.py"
@@ -28,6 +29,7 @@ on:
       - "tests/test_session_review_certificate.py"
       - "tests/test_session_review_trusted_producers.py"
       - "tests/test_session_review_target_preflight.py"
+      - "tests/test_session_review_release.py"
 permissions:
   contents: read
 jobs:
@@ -58,7 +60,7 @@ jobs:
       - name: Validate source contract and collector (no review check emitted)
         env:
           SOLVERFIN_PREFLIGHT_SKILL_ROOT: ${{ github.workspace }}/.trusted-code-growth-skill
-        run: python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py
+        run: python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_release.py
       - name: Validate exact-target handoff preflight on synthetic Git histories
         env:
           SOLVERFIN_PREFLIGHT_SKILL_ROOT: ${{ github.workspace }}/.trusted-code-growth-skill
