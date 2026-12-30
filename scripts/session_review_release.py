@@ -20,6 +20,10 @@ TRUSTED_ROUTING = (
     "scripts/session_review_certificate.py",
     "scripts/session_review_evidence_transport.py",
     "scripts/session_review_evidence.py",
+    "scripts/session_review_handoff_layout.py",
+    "scripts/session_review_packet_handoff.py",
+    "scripts/session_review_github.py",
+    "scripts/session_review_checks.py",
     "scripts/verify_session_review.py",
 )
 
@@ -104,14 +108,15 @@ def _inventory(repo, commits, paged, api, issue_reference):
                         for side in ("head", "base")), "release delivery identity differs")
         issue = issue_reference(item)
         source = api(f"/repos/{repo}/issues/{issue}")
-        require(source.get("number") == issue and "pull_request" not in source,
+        require(source.get("number") == issue and "pull_request" not in source
+                and isinstance(source.get("body"), str) and isinstance(item.get("body"), str),
                 "release delivery issue missing")
         rows = _rows(paged(repo, f"pulls/{number}/commits"), item.get("commits"), 200)
         members = {_sha(row.get("sha")) for row in rows}
         require(len(members) == len(rows) and sha in members | {merge},
                 "release commit attribution not proven")
         covered.update((members | {merge}) & commits)
-        deliveries[number] = (issue, merge)
+        deliveries[number] = (issue, merge, digest(item["body"].encode()), digest(source["body"].encode()))
     require(covered == commits and deliveries, "release commit inventory is not fully attributed")
     return deliveries
 
@@ -221,6 +226,14 @@ def require_issue(pr, repo, number, base, head):
                     "release required gate does not bind trusted Actions app")
     require(_refs(collector.api(f"/repos/{repo}/pulls/{number}"), repo, number, base, head,
                   collector.api) == facts["preview"], "release identity changed after CI read")
+    for pr_number, (issue, merge, pr_digest, issue_digest) in facts["deliveries"].items():
+        live = collector.api(f"/repos/{repo}/pulls/{pr_number}")
+        source = collector.api(f"/repos/{repo}/issues/{issue}")
+        require(live.get("number") == pr_number and live.get("merged") is True
+                and live.get("merge_commit_sha") == merge
+                and digest(live["body"].encode()) == pr_digest and source.get("number") == issue
+                and "pull_request" not in source and digest(source["body"].encode()) == issue_digest,
+                "release delivery source changed after CI read")
     evidence = {"schema_version": 1, "main": base, "items": {
         "issues-delivered": {"value": json.dumps({"deliveries": facts["deliveries"], "commits": facts["commits"]}, sort_keys=True),
                              "source": f"GitHub API PR {number} complete commit attribution base {base} head {head}"},

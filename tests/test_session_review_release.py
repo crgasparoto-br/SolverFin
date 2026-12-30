@@ -65,7 +65,8 @@ class ReleaseTests(unittest.TestCase):
     def test_real_release_inventory_and_exact_preview(self):
         _, _, classify = fixture()
         facts = classify()
-        self.assertEqual(facts["deliveries"], {9: (17, H)})
+        self.assertEqual(facts["deliveries"], {9: (17, H, release.digest(b"Refs #17"),
+                                                   release.digest(b"real issue"))})
         self.assertEqual(facts["commits"], [H])
         self.assertEqual(facts["material_paths"], ["doc.md"])
         self.assertEqual(facts["preview"], P)
@@ -158,5 +159,25 @@ class ReleaseTests(unittest.TestCase):
             "session_review_evidence.authenticate_ci_workflows"), patch(
             "session_review_evidence.prove_ci", return_value=runs), redirect_stdout(output):
             with self.assertRaisesRegex(ValueError, "required gate missing"):
+                release.require_issue(PR, REPO, 90, B, H)
+        self.assertEqual(output.getvalue(), "")
+
+    def test_wrong_required_gate_app_cannot_emit_handoff(self):
+        maps, _, classify = fixture()
+        facts = classify()
+        runs = {"Repository CI": {"id": 123, "run_attempt": 1}}
+        maps[f"/repos/{REPO}/actions/runs/123/attempts/1/jobs?per_page=100"] = {
+            "total_count": 3, "jobs": [
+                {"name": n, "run_id": 123, "head_sha": H, "status": "completed",
+                 "conclusion": "success", "check_run_url": f"https://api.github.com/repos/{REPO}/check-runs/10"}
+                for n in ("Merge preview compatibility", "Delivery V2 gate", "Repository CI gate")]}
+        maps[f"/repos/{REPO}/check-runs/10"] = {"id": 10, "name": "Delivery V2 gate",
+            "head_sha": H, "status": "completed", "conclusion": "success", "app": {"id": 1}}
+        output = StringIO()
+        with patch.object(release, "classify", return_value=facts), patch.object(
+            collector, "api", side_effect=maps.__getitem__), patch(
+            "session_review_evidence.authenticate_ci_workflows"), patch(
+            "session_review_evidence.prove_ci", return_value=runs), redirect_stdout(output):
+            with self.assertRaisesRegex(ValueError, "trusted Actions app"):
                 release.require_issue(PR, REPO, 90, B, H)
         self.assertEqual(output.getvalue(), "")
