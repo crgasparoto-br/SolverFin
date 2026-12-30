@@ -137,7 +137,6 @@ que dependa desse histórico permanece bloqueada até uma solução autorizada
 compatível. M1/M2, atestação independente e encerramento de #762 não são
 inferidos de testes locais ou da instalação.
 
-
 A instalação deste recorte segue o bootstrap administrativo do ADR 0019:
 decisão específica externa para o HEAD exato, CI obrigatório e parecer técnico
 separado, integração regular em `develop` e promoção regular para `main`, com
