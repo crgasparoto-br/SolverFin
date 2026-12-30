@@ -143,6 +143,7 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
           "head": {"sha": HEAD, "ref": "feature/governance"}}
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
+         patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
          patch.object(handoff, "inspect_handoff", return_value=proof), \
          patch.object(source.subprocess, "run", return_value=SimpleNamespace(
              returncode=0, stdout="PASS", stderr="")) as runner:
@@ -157,6 +158,7 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
 
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
+         patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
          patch.object(handoff, "inspect_handoff", return_value=proof), \
          patch.object(source.subprocess, "run", return_value=SimpleNamespace(
              returncode=2, stdout="BLOCK: invalid certified closure", stderr="")):

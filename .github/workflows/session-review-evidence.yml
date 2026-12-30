@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: crgasparoto-br/skill
-          ref: a28be10db466631cd5e5e4dbe0429da250cd8b42
+          ref: 62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22
           path: skill
           persist-credentials: false
       - name: Python 3.12

@@ -125,28 +125,8 @@ def _write_evidence(junit: Path, read_certificate, out: Path, repository: str,
 
 
 def _scoped_certificate_blob(repository: str, tree_oid: object, path: str) -> str:
-    """Walk the fixed namespace one authenticated, non-recursive tree at a time."""
-    parts = path.split("/")
-    for i, part in enumerate(parts):
-        require(isinstance(tree_oid, str) and SHA.fullmatch(tree_oid),
-                "scoped certificate tree object ID is invalid")
-        tree = api(f"/repos/{repository}/git/trees/{tree_oid}")
-        rows = tree.get("tree") if isinstance(tree, dict) else None
-        require(isinstance(rows, list) and tree.get("sha") == tree_oid
-                and tree.get("truncated") is False
-                and all(isinstance(row, dict) and isinstance(row.get("path"), str) for row in rows),
-                "scoped certificate tree identity or inventory is invalid")
-        matches = [row for row in rows if row["path"] == part]
-        require(len(matches) == 1, "scoped certificate tree entry is missing or ambiguous")
-        entry = matches[0]
-        leaf = i == len(parts) - 1
-        require((entry.get("type") == "blob" and entry.get("mode") in ("100644", "100755"))
-                if leaf else (entry.get("type") == "tree" and entry.get("mode") == "040000"),
-                "scoped certificate Git entry is not an ordinary tree or regular file")
-        tree_oid = entry.get("sha")
-    require(isinstance(tree_oid, str) and SHA.fullmatch(tree_oid),
-            "scoped certificate blob object ID is invalid")
-    return tree_oid
+    from session_review_handoff_layout import git_blob
+    return git_blob(repository, tree_oid, path, api=api)
 
 
 def write_scoped_evidence_from_git(
@@ -212,6 +192,24 @@ def write_scoped_evidence_from_git(
             and {row["filename"] for row in files} == set(allowed),
             "scoped certificate result-only inventory differs from the exact Git child")
     _write_evidence(junit, lambda: raw, out, repository, number, base, head)
+
+
+def write_selected_evidence(junit: Path, out: Path, repository: str, number: int,
+                            base: str, head: str, *, pr: dict, layout) -> None:
+    """Trusted collector already authenticated event, policy and exact Git target."""
+    from prepare_session_review_packet import api_json, MAX_FILES
+    from session_review_packet_handoff import inspect_handoff
+    require(layout.scoped and layout.pr == number and pr.get("number") == number
+            and pr.get("state") == "open" and pr["head"]["sha"] == head
+            and pr["base"]["sha"] == base and pr["head"]["repo"]["full_name"] == repository
+            and pr["base"]["repo"]["full_name"] == repository,
+            "selected evidence requires scoped protected policy and exact live PR")
+    proof = inspect_handoff(repository, number, base, head,
+        expected_issue=layout.issue, expected_head_ref=pr["head"]["ref"],
+        expected_base_ref=pr["base"]["ref"], layout=layout,
+        file_at=file_at, api=api, api_json=api_json, max_files=MAX_FILES)
+    _write_evidence(junit, lambda: proof["certificate_text"].encode("utf-8"),
+                    out, repository, number, base, head)
 
 
 def artifact_zip(repo: str, artifact_id: int) -> bytes:
@@ -390,7 +388,10 @@ def collect_verified(repo: str, number: int, base: str, head: str, material: str
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--junit", type=Path, required=True)
-    parser.add_argument("--certificate", type=Path, required=True)
+    route = parser.add_mutually_exclusive_group(required=True)
+    route.add_argument("--certificate", type=Path)
+    route.add_argument("--trusted-selection", action="store_true",
+                       help="Only protected isolated collector; derives scope from base/default policy")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--pr", type=int, required=True)
@@ -398,8 +399,31 @@ def main() -> int:
     parser.add_argument("--head", required=True)
     args = parser.parse_args()
     try:
-        write_evidence(args.junit, args.certificate, args.out, args.repo, args.pr,
-                       args.base, args.head)
+        if args.trusted_selection:
+            import prepare_session_review_packet as collector
+            pr = collector.api(f"/repos/{args.repo}/pulls/{args.pr}")
+            require(pr.get("state") == "open" and pr.get("number") == args.pr
+                    and pr["head"]["sha"] == args.head and pr["base"]["sha"] == args.base
+                    and pr["head"]["repo"]["full_name"] == args.repo
+                    and pr["base"]["repo"]["full_name"] == args.repo
+                    and pr["base"]["ref"] in {"develop", "main"},
+                    "live evidence target differs")
+            issue = collector.issue_reference(pr)
+            layout = collector.layout_for_pr(args.repo, args.pr, args.base, issue)
+            write_selected_evidence(args.junit, args.out, args.repo, args.pr,
+                                    args.base, args.head, pr=pr, layout=layout)
+        else:
+            # Existing read-only job cannot activate scoped routing or fall back
+            # after a protected policy explicitly selects this PR.
+            from session_review import POLICY_PATH
+            policy = strict_json((Path(__file__).resolve().parents[1] / POLICY_PATH).read_text())
+            from session_review_handoff_layout import select_layout
+            select_layout(policy, 1, args.pr)  # Reject malformed protected routing.
+            targets = policy.get("handoff_layout", {}).get("targets", [])
+            require(not any(row.get("pull_request") == args.pr for row in targets),
+                    "scoped policy requires isolated trusted evidence collection")
+            write_evidence(args.junit, args.certificate, args.out, args.repo, args.pr,
+                           args.base, args.head)
     except (ValueError, OSError, json.JSONDecodeError, ElementTree.ParseError) as exc:
         print(f"BLOCK: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2

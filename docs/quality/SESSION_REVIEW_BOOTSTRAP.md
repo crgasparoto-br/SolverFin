@@ -10,7 +10,7 @@ O [ADR 0019](../adr/0019-operator-attested-session-review.md#homologacao-m2-apos
 
 **Identidade e certificacao:** O material reconciliado sobre a nova `develop` exige testes e certificado `critical` NOVOS para o HEAD e merge preview correntes. O handoff result-only antigo de #763 (`8ce159847efa608f89c79677e3934733ed314b3a`) e os certificados da #770 pertencem a SHAs anteriores e NAO validam esta entrega. A instalacao em `main`, testes reais de revogacao e decisao administrativa permanecem M2. Os itens A-763-03..11 abaixo representam historico, nao readiness atual.
 
-**Fonte oficial:** `crgasparoto-br/skill@a28be10db466631cd5e5e4dbe0429da250cd8b42`, `docs/WEB_INDEPENDENT_AUDIT.md`.
+**Fonte oficial historica deste bootstrap:** `crgasparoto-br/skill@a28be10db466631cd5e5e4dbe0429da250cd8b42`, `docs/WEB_INDEPENDENT_AUDIT.md`.
 
 Este bootstrap **nao fecha F-714-06** nem comprova parecer independente, embora ja inclua em branch candidata o codigo de verificacao e publicacao do futuro Check Run. A politica desabilitada recusa qualquer sucesso de revisao; a instalacao e o opt-in em duas bases confiaveis continuam necessarios. O modo futuro sera `operator-attested-session-review`, explicitamente sem prova de segunda identidade.
 
@@ -44,7 +44,7 @@ A receita abaixo acompanha a suite de governanca dos workflows de contrato e evi
 
 ```sh
 # SOLVERFIN_PREFLIGHT_SKILL_ROOT deve apontar para checkout oficial da Skill no SHA fixado
-# a28be10db466631cd5e5e4dbe0429da250cd8b42, sem credenciais no checkout.
+# 62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22 (preparacao candidata), sem credenciais no checkout.
 : "${SOLVERFIN_PREFLIGHT_SKILL_ROOT:?informe o checkout antecipadamente verificado}"
 export SOLVERFIN_PREFLIGHT_SKILL_ROOT
 python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_target_preflight.py
@@ -106,3 +106,30 @@ runner como artifact, sem forjar certificado de handoff.
 O verificador em `scripts/session_review_evidence.py` nao aceita mais um workflow tecnico verde apenas por nome e SHA. Cada run elegivel precisa estar no inventario completo autenticado de GitHub Actions (`total_count` exato), pertencer a mesma PR, ao mesmo `base.sha` e ao mesmo `head.sha`, alem de corresponder ao workflow imutavel esperado. O run mais recente **da PR correta** deve terminar em `completed/success`. Runs de outra PR com o mesmo commit, inventarios truncados e bases antigas sao rejeitados. Os testes adversariais direcionados elevaram a suite local de 112 para 121 casos aprovados no commit `429e96bd944120c24b58cfa03299da1a93bafd9b`.
 
 A verificacao local nao e CI certificada no SHA publicado posterior, nem instalacao M2. Politica permanece `mode=disabled`; produtores confiaveis, certificado proprio, ensaios operacionais reais e revisao em contexto distinto continuam condicionados ao bootstrap autorizado em bases protegidas. Nenhum check de aprovacao foi habilitado por essa mudanca.
+
+## Adoção prospectiva de certificado por entrega (#762 / #350)
+
+Pin de preparação: `crgasparoto-br/skill@62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22`.
+A política protegida de base e default pode, após instalação e autorização próprias,
+selecionar explicitamente `handoff_layout.profile=issue-delivery-v1` e os pares
+`targets` de `issue` e `pull_request`. A política presente não é alterada.
+O certificado selecionado e todos os membros são lidos apenas no namespace
+`.audit/entregar-issue/handoffs/issue-N/pr-P/`, com árvore regular, hash e
+inventário result-only exatos. Ausência ou divergência bloqueia, sem consultar
+o singleton. A fase histórica continua usando o contrato existente; não mover,
+reescrever, atribuir ou recertificar os registros da PR #809.
+
+O coletor, produtor e verificador usam a mesma decisão protegida; o produtor
+revalida o checkout e o pin da Skill, e os bytes de cada membro contra Git antes
+do validador oficial. A rota `--trusted-selection` da coleta só pode ser chamada
+em contexto protegido e isolado sem execução de candidato. O job atual que
+executa os testes candidatos não recebe token novo nem ativa essa rota. O
+chamador legado bloqueia se a política protegida selecionar aquele alvo.
+Instalação protegida, integração do transporte isolado e ativação da política
+são etapas distintas, nenhuma realizada nesta PR candidata.
+
+O perfil scoped da Skill aceita fase final sem rejeição anterior, replay ou
+bootstrap. Isto não invalida nem suprime rejeições de #762; qualquer entrega
+que dependa desse histórico permanece bloqueada até uma solução autorizada
+compatível. M1/M2, atestação independente e encerramento de #762 não são
+inferidos de testes locais ou da instalação.
