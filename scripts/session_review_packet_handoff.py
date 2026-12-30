@@ -12,6 +12,7 @@ import io
 import re
 
 from session_review import digest, require, safe_path, strict_json
+from session_review_handoff_layout import HandoffLayout, authenticated_reader, check_scope
 
 MAX_TOTAL = 24 * 1024 * 1024
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
@@ -103,10 +104,17 @@ def validate_critical_payloads(cert: dict, documents: dict[str, dict]) -> None:
                 "critical code growth control did not pass")
 
 
-def _verified_certificate_artifacts(repo: str, cert: dict, head: str, *, file_at, api_json) -> None:
+def _verified_certificate_artifacts(repo: str, cert: dict, head: str, *, file_at, api_json, layout=None, read=None) -> None:
     """Authenticate distinct canonical Git blobs and critical document contents."""
     sub = cert["subject"]
-    prefix = f".audit/entregar-issue/issue-{sub['issue_number']}/"
+    prefix = layout.prefix if layout else f".audit/entregar-issue/issue-{sub['issue_number']}/"
+    allowed = set(cert["certificate_commit_policy"]["allowed_paths"]) if layout and layout.scoped else None
+
+    def member(path: str) -> tuple[str, str]:
+        if allowed is not None:
+            require(path in allowed, "consumed artifact is outside selected publication inventory")
+            return read(path)
+        return file_at(repo, path, head)
     inventory = cert.get("artifacts")
     controls = cert.get("controls") or {}
     required = set(CRITICAL_REQUIRED_ARTIFACTS)
@@ -129,7 +137,7 @@ def _verified_certificate_artifacts(repo: str, cert: dict, head: str, *, file_at
         require(name == CRITICAL_ARTIFACT_NAMES[key] and name not in seen_names,
                 "critical certificate artifact filename is not canonical or unique")
         seen_names.add(name)
-        text, actual_sha = file_at(repo, prefix + name, head)
+        text, actual_sha = member(prefix + name)
         require(artifact.get("sha256") == actual_sha,
                 f"certificate artifact digest mismatch: {key}")
         transport = artifact.get("artifact_transport") or {}
@@ -151,7 +159,7 @@ def _verified_certificate_artifacts(repo: str, cert: dict, head: str, *, file_at
                 require(isinstance(rel, str) and safe_path(rel)
                         and rel.startswith(name.rsplit(".", 1)[0] + ".parts/"),
                         "artifact shard path escaped package")
-                piece, hash_value = file_at(repo, prefix + rel, head)
+                piece, hash_value = member(prefix + rel)
                 require(hash_value == part.get("sha256") and len(piece.encode()) == part.get("size"),
                         "artifact shard digest or size mismatch")
                 size += len(piece)
@@ -174,13 +182,37 @@ def _verified_certificate_artifacts(repo: str, cert: dict, head: str, *, file_at
                 "critical artifact is not a versioned JSON document")
         documents[key] = parsed
     validate_critical_payloads(cert, documents)
+    if allowed is not None and "codebase_grounding" in documents:
+        for decision in documents["codebase_grounding"]["test_decisions"]:
+            proof = decision.get("verification") or {}
+            if proof.get("status") != "passed":
+                continue
+            relative = proof.get("evidence_path")
+            require(isinstance(relative, str) and relative.startswith(prefix + "execution/"),
+                    "grounding proof is outside selected execution namespace")
+            _, proof_sha = member(relative)
+            require(proof_sha == proof.get("evidence_sha256"),
+                    "selected grounding proof digest differs")
 
 
 def inspect_handoff(repo: str, pr_number: int, base: str, head: str,
                     *, expected_issue: int | None = None, expected_head_ref: str | None = None,
-                     expected_base_ref: str | None = None, file_at, api, api_json, max_files: int) -> dict:
-    certificate_text, certificate_digest = file_at(repo, ".audit/entregar-issue/handoff-ready.json", head)
+                     expected_base_ref: str | None = None, file_at, api, api_json, max_files: int,
+                     layout: HandoffLayout | None = None) -> dict:
+    read = None
+    if layout is not None and layout.scoped:
+        require(layout.issue == expected_issue and layout.pr == pr_number,
+                "scoped layout does not match authenticated target")
+        head_commit = api(f"/repos/{repo}/git/commits/{head}")
+        require(head_commit.get("sha") == head, "scoped Git commit identity mismatch")
+        read = authenticated_reader(repo, head, head_commit.get("tree", {}).get("sha"),
+                                    layout, api=api, file_at=file_at)
+        certificate_text, certificate_digest = read(layout.certificate)
+    else:
+        certificate_text, certificate_digest = file_at(repo, ".audit/entregar-issue/handoff-ready.json", head)
     cert = strict_json(certificate_text)
+    if layout is not None:
+        check_scope(cert, layout)
     ident, sub = cert.get("identity", {}), cert.get("subject", {})
     require(cert.get("schema_version") == 2 and cert.get("status") == "ready"
             and cert.get("phase") == "final" and cert.get("evidence_profile") == "critical",
@@ -201,7 +233,8 @@ def inspect_handoff(repo: str, pr_number: int, base: str, head: str,
     material = ident.get("material_head_sha")
     require(isinstance(material, str) and SHA_RE.fullmatch(material) and ident.get("head_sha") == material,
             "handoff material identity missing or inconsistent")
-    head_commit = api(f"/repos/{repo}/git/commits/{head}")
+    if read is None:
+        head_commit = api(f"/repos/{repo}/git/commits/{head}")
     require([x.get("sha") for x in head_commit.get("parents", [])] == [material],
             "published HEAD is not a direct result-only child of the material")
     diff = api(f"/repos/{repo}/compare/{material}...{head}")
@@ -214,7 +247,13 @@ def inspect_handoff(repo: str, pr_number: int, base: str, head: str,
     permitted = (cert.get("certificate_commit_policy") or {}).get("allowed_paths")
     require(isinstance(permitted, list) and set(permitted) == {i["filename"] for i in files}
             and len(permitted) == len(files), "result-only certificate allowlist differs from committed diff")
-    _verified_certificate_artifacts(repo, cert, head, file_at=file_at, api_json=api_json)
+    verified_paths = {}
+    if read is not None:
+        require(all(row.get("status") in {"added", "modified"} for row in files),
+                "scoped result-only change is not an ordinary file addition/modification")
+        verified_paths = {path: read(path)[1] for path in permitted}
+    _verified_certificate_artifacts(repo, cert, head, file_at=file_at, api_json=api_json,
+                                    layout=layout, read=read)
     scope = cert.get("scope") or {}
     require(scope.get("work_item_start_sha") == base and scope.get("material_head_sha") == material,
             "certificate material scope is stale")
@@ -224,6 +263,7 @@ def inspect_handoff(repo: str, pr_number: int, base: str, head: str,
             == set(scope.get("issue_changed_paths") or []),
             "certificate scope does not match actual material diff")
     return {"certificate_sha256": certificate_digest, "certificate": cert,
+            "certificate_text": certificate_text, "verified_paths": verified_paths,
             "material_head_sha": material,
             "result_only_changed_paths": [item["filename"] for item in files]}
 

@@ -17,14 +17,16 @@ import sys
 import zipfile
 from pathlib import Path
 
-from session_review import digest, require, strict_json
+from session_review import POLICY_PATH, digest, require, strict_json
+from session_review_handoff_layout import SKILL_PIN
 
 WORKFLOW = ".github/workflows/session-review-certificate.yml"
 RUN_NAME = "Verify certified handoff provenance"
 ARTIFACT_PREFIX = "trusted-session-handoff-"
 ATTESTATION_NAME = "session-review-handoff-attestation.json"
 TRUSTED_PATHS = (WORKFLOW, "scripts/prepare_session_review_packet.py",
-                 "scripts/session_review_packet_handoff.py", "scripts/session_review_certificate.py")
+                 "scripts/session_review_packet_handoff.py", "scripts/session_review_certificate.py",
+                 "scripts/session_review_handoff_layout.py", "scripts/session_review.py", POLICY_PATH)
 
 
 def artifact_zip(repo: str, artifact_id: int) -> bytes:
@@ -108,6 +110,34 @@ def verify_attestation(repo: str, pr: int, base: str, head: str,
             "artifact_digest": artifact["digest"]}
 
 
+def prove_scoped_checkout(skill: Path, layout, repo: str, pr: int, head: str, proof: dict) -> None:
+    """Validate pinned implementation and independently authenticate all local inputs."""
+    for root, expected in ((skill, SKILL_PIN), (Path("candidate"), head)):
+        result = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                capture_output=True, text=True, check=False, timeout=15)
+        require(result.returncode == 0 and result.stdout.strip() == expected,
+                "scoped validation checkout identity differs")
+    sys.path.insert(0, str(skill.resolve() / "entregar-issue/scripts"))
+    import action_handoff_selection
+    require(Path(action_handoff_selection.__file__).resolve() ==
+            skill.resolve() / "entregar-issue/scripts/action_handoff_selection.py",
+            "scoped Skill selection module differs from pinned checkout")
+    from action_handoff_selection import Profile, TrustedSelection
+    selected = TrustedSelection(repo, layout.issue, pr, Profile.ISSUE_DELIVERY,
+                                proof["certificate_sha256"])
+    require(selected.certificate_path == layout.certificate, "pinned Skill layout differs")
+    root = Path("candidate").absolute()
+    cert = selected.load_scoped(root, "handoff-ready.json", expected_sha256=proof["certificate_sha256"])
+    selected.require_supported_phase(cert)
+    selected.check_issue_subject(cert["subject"])
+    require(cert == proof["certificate"], "local scoped certificate differs from Git")
+    for path, sha in proof["verified_paths"].items():
+        item = selected.path_in(root, path)
+        require(item.is_file() and digest(item.read_bytes()) == sha,
+                "local scoped artifact differs from authenticated Git")
+    selected.check_artifacts(root, cert)
+
+
 def produce(repo: str, pr_number: int, base: str, head: str, run_id: int,
             skill: Path, output: Path) -> None:
     import prepare_session_review_packet as collector
@@ -119,21 +149,30 @@ def produce(repo: str, pr_number: int, base: str, head: str, run_id: int,
             and pr.get("base", {}).get("ref") in {"develop", "main"},
             "authenticated PR base/head changed")
     issue = collector.issue_reference(pr)
+    layout = collector.layout_for_pr(repo, pr_number, base, issue)
+    if layout.scoped:
+        require(pr.get("number") == pr_number
+                and pr["head"]["repo"]["full_name"] == repo
+                and pr["base"]["repo"]["full_name"] == repo,
+                "scoped producer live PR target differs")
     proof = handoff.inspect_handoff(
         repo, pr_number, base, head, expected_issue=issue,
         expected_head_ref=pr["head"]["ref"], expected_base_ref=pr["base"]["ref"],
         file_at=collector.file_at, api=collector.api,
-        api_json=collector.api_json, max_files=collector.MAX_FILES)
+        api_json=collector.api_json, max_files=collector.MAX_FILES, layout=layout)
     cert = proof["certificate"]
-    certificate_path = Path("candidate/.audit/entregar-issue/handoff-ready.json")
-    require(certificate_path.is_file()
-            and digest(certificate_path.read_bytes()) == proof["certificate_sha256"],
-            "checked-out certificate does not match authenticated Git blob")
+    certificate_path = Path("candidate") / layout.certificate
+    if layout.scoped:
+        prove_scoped_checkout(skill, layout, repo, pr_number, head, proof)
+    else:
+        require(certificate_path.is_file()
+                and digest(certificate_path.read_bytes()) == proof["certificate_sha256"],
+                "checked-out certificate does not match authenticated Git blob")
     command = [
         sys.executable,
         str(skill / "entregar-issue/scripts/validate_handoff_certificate.py"),
         "--certificate", str(certificate_path),
-        "--artifacts-dir", f"candidate/.audit/entregar-issue/issue-{issue}",
+        "--artifacts-dir", str(Path("candidate") / layout.prefix),
         "--head-sha", head, "--base-sha", base,
         "--candidate-parent-sha", proof["material_head_sha"],
         "--repository", repo, "--issue-number", str(issue),

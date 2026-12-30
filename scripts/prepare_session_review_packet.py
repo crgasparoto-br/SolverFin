@@ -3,7 +3,8 @@
 
 Bootstrap stage: this does NOT verify a review or publish an approval check.
 All authenticated data comes from GitHub; no candidate code is executed.
-Canonical contract: crgasparoto-br/skill@a28be10 (WEB_INDEPENDENT_AUDIT.md).
+Historical bootstrap contract: crgasparoto-br/skill@a28be10 (WEB_INDEPENDENT_AUDIT.md).
+Prospective scoped handoff preparation: crgasparoto-br/skill@62ee7ae (not activated).
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ from urllib.parse import quote
 from session_review import canonical, digest, safe_path, strict_json, require, POLICY_PATH
 import session_review_packet_handoff as handoff
 import session_review_certificate as certificate
+from session_review_handoff_layout import select_layout
 
 REPO_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
@@ -133,6 +135,15 @@ def trusted_policy(repo: str, base_sha: str, default_sha: str) -> tuple[dict, st
     return policy, digest(base.encode())
 
 
+def layout_for_pr(repo: str, number: int, base: str, issue: int):
+    repository = api(f"/repos/{repo}")
+    default = repository.get("default_branch")
+    require(isinstance(default, str) and bool(default), "default branch unavailable")
+    branch = api(f"/repos/{repo}/branches/{quote(default)}")
+    policy, _ = trusted_policy(repo, base, branch["commit"]["sha"])
+    return select_layout(policy, issue, number)
+
+
 def checked_preview(repo: str, sha: str, base: str, head: str) -> dict:
     require(isinstance(sha, str) and SHA_RE.fullmatch(sha), "missing merge preview")
     raw = api(f"/repos/{repo}/git/commits/{sha}")
@@ -158,11 +169,11 @@ def _verified_certificate_artifacts(repo: str, cert: dict, head: str) -> None:
 
 def inspect_handoff(repo: str, pr_number: int, base: str, head: str,
                     *, expected_issue: int | None = None, expected_head_ref: str | None = None,
-                    expected_base_ref: str | None = None) -> dict:
+                    expected_base_ref: str | None = None, layout=None) -> dict:
     proof = handoff.inspect_handoff(
         repo, pr_number, base, head, expected_issue=expected_issue,
         expected_head_ref=expected_head_ref, expected_base_ref=expected_base_ref,
-        file_at=file_at, api=api, api_json=api_json, max_files=MAX_FILES)
+        file_at=file_at, api=api, api_json=api_json, max_files=MAX_FILES, layout=layout)
     proof["trusted_producer"] = certificate.verify_attestation(
         repo, pr_number, base, head, proof["material_head_sha"],
         proof["certificate_sha256"], api=api, file_at=file_at)
@@ -221,11 +232,12 @@ def collect(repo: str, number: int) -> dict:
     repository = api(f"/repos/{repo}")
     default_branch = repository["default_branch"]
     branch = api(f"/repos/{repo}/branches/{quote(default_branch)}")
-    _, policy_sha = trusted_policy(repo, base, branch["commit"]["sha"])
+    policy, policy_sha = trusted_policy(repo, base, branch["commit"]["sha"])
+    layout = select_layout(policy, number_issue, number)
     preview = checked_preview(repo, raw_pr.get("merge_commit_sha"), base, head)
     handoff = inspect_handoff(repo, number, base, head, expected_issue=number_issue,
                               expected_head_ref=raw_pr["head"]["ref"],
-                              expected_base_ref=base_ref)
+                              expected_base_ref=base_ref, layout=layout)
     require(handoff["certificate"]["subject"]["issue_number"] == number_issue,
             "handoff canonical issue mismatch")
     material = handoff["material_head_sha"]

@@ -56,8 +56,12 @@ def require(condition: bool, reason: str) -> None:
 def validate_provenance_policy_option(policy: dict) -> None:
     """Check opt-in shape in enabled and disabled trusted session modes."""
     baseline = {"schema_version", "mode", "assurance", "acknowledgement", "operators"}
-    require(isinstance(policy, dict) and set(policy) in (baseline, baseline | {"implementation_provenance"}),
+    require(isinstance(policy, dict) and baseline <= set(policy)
+            and set(policy) <= baseline | {"implementation_provenance", "handoff_layout"},
             "unexpected policy fields")
+    if "handoff_layout" in policy:
+        from session_review_handoff_layout import select_layout
+        select_layout(policy, 1, 1)  # Validate shape only; never activate a target here.
     if "implementation_provenance" in policy:
         provenance = policy["implementation_provenance"]
         require(isinstance(provenance, dict) and set(provenance) == {"mode", "type"}

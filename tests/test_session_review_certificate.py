@@ -1,6 +1,7 @@
 """Adversarial controls for freshness and authenticated certificate provenance."""
 import io
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -97,6 +98,24 @@ def test_modified_candidate_producer_fails_before_green_status():
     assert HEAD in refs
 
 
+@pytest.mark.parametrize("path", ["scripts/session_review.py", ".github/session-review-policy.json"])
+@pytest.mark.parametrize("ref", [HEAD, "e" * 40])
+def test_producer_rejects_drift_of_selection_authority_before_run_lookup(path, ref):
+    reads = []
+    def read(repo, name, sha):
+        reads.append((name, sha))
+        if name == path and sha == ref:
+            return "tampered", "b" * 64
+        return trusted_file(repo, name, sha)
+    def protected_api(endpoint):
+        assert "/actions/" not in endpoint, "authority drift must block before run lookup"
+        return api(endpoint)
+    with pytest.raises(ValueError, match="differs from protected base: " + re.escape(path)):
+        source.verify_attestation(REPO, 10, BASE, HEAD, MATERIAL, DIGEST,
+                                  api=protected_api, file_at=read)
+    assert (path, BASE) in reads and (path, ref) in reads
+
+
 def test_forged_artifact_digest_and_foreign_zip_path_rejected():
     wrong = zip_data({**facts(), "certificate_sha256": "0" * 64})
     with pytest.raises(ValueError, match="transport digest mismatch"):
@@ -131,7 +150,7 @@ def test_workflow_is_read_only_and_uses_base_producer_and_pinned_skill():
     assert "persist-credentials: false" in source_text
     assert "trusted/scripts/session_review_certificate.py" in source_text
     assert "candidate/scripts/session_review_certificate.py" not in source_text
-    assert "a28be10db466631cd5e5e4dbe0429da250cd8b42" in source_text
+    assert "62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22" in source_text
 
 
 def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monkeypatch):
@@ -151,6 +170,7 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
           "head": {"sha": HEAD, "ref": "feature/governance"}}
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
+         patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
          patch.object(handoff, "inspect_handoff", return_value=proof), \
          patch.object(source.subprocess, "run", return_value=SimpleNamespace(
              returncode=0, stdout="PASS", stderr="")) as runner:
@@ -165,6 +185,7 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
 
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
+         patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
          patch.object(handoff, "inspect_handoff", return_value=proof), \
          patch.object(source.subprocess, "run", return_value=SimpleNamespace(
              returncode=2, stdout="BLOCK: invalid certified closure", stderr="")):
@@ -189,5 +210,70 @@ def test_code_growth_check_uses_official_pinned_tool_and_exact_pr_sha():
     assert "fetch-depth: 0" in workflow
     assert "entregar-issue/scripts/check_code_growth.py" in workflow
     assert '--base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"' in workflow
-    assert "a28be10db466631cd5e5e4dbe0429da250cd8b42" in workflow
+    assert "62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22" in workflow
     assert "session-review-code-growth-" in workflow
+
+def test_scoped_producer_uses_pinned_skill_and_checks_all_git_bytes(tmp_path, monkeypatch):
+    import hashlib
+    import os
+    import subprocess
+    from session_review_handoff_layout import HandoffLayout
+    skill = os.environ.get("SOLVERFIN_PREFLIGHT_SKILL_ROOT")
+    assert skill, "pinned Skill checkout required for scoped producer test"
+    monkeypatch.chdir(tmp_path)
+    root = tmp_path / "candidate"
+    root.mkdir()
+    layout = HandoffLayout(9, 10, True)
+    cert_path = root / layout.certificate
+    cert_path.parent.mkdir(parents=True)
+    closure = cert_path.parent / "requirement-closure.json"
+    closure.write_text('{"schema_version":1,"obligations":[]}')
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    cert = {"phase": "final", "subject": {"repository": REPO, "work_item_kind": "issue",
+             "issue_number": 9, "work_item_number": 9, "pull_request": 10, "pull_request_number": 10},
+            "certificate_commit_policy": {"allowed_paths": [layout.certificate,
+                                                            layout.prefix + closure.name]},
+            "artifacts": {"requirement_closure": {"name": closure.name, "sha256": sha(closure)}}}
+    cert_path.write_text(json.dumps(cert))
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(root), "-c", "user.name=fixture",
+            "-c", "user.email=fixture@example.invalid", *args], text=True).strip()
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-qm", "synthetic scoped delivery")
+    head = git("rev-parse", "HEAD")
+    proof = {"certificate_sha256": sha(cert_path), "certificate": cert,
+             "verified_paths": {layout.certificate: sha(cert_path), layout.prefix + closure.name: sha(closure)}}
+    source.prove_scoped_checkout(Path(skill), layout, REPO, 10, head, proof)
+    original = closure.read_bytes()
+    closure.write_bytes(original + b" ")
+    with pytest.raises(ValueError, match="differs from authenticated Git"):
+        source.prove_scoped_checkout(Path(skill), layout, REPO, 10, head, proof)
+    closure.unlink()
+    other = tmp_path / "historical-closure.json"
+    other.write_bytes(original)
+    closure.symlink_to(other)
+    with pytest.raises(ValueError, match="unsafe selected handoff"):
+        source.prove_scoped_checkout(Path(skill), layout, REPO, 10, head, proof)
+
+def test_scoped_producer_checks_namespace_before_reading_checkout(tmp_path, monkeypatch):
+    import prepare_session_review_packet as collector
+    import session_review_packet_handoff as handoff
+    from session_review_handoff_layout import HandoffLayout
+    monkeypatch.chdir(tmp_path)
+    layout = HandoffLayout(9, 10, True)
+    path = Path("candidate") / layout.certificate
+    path.parent.mkdir(parents=True)
+    path.symlink_to(tmp_path / "foreign-absent.json")
+    pr = {"number": 10, "state": "open",
+          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"full_name": REPO}},
+          "base": {"sha": BASE, "ref": "develop", "repo": {"full_name": REPO}}}
+    with patch.object(collector, "api", return_value=pr), \
+         patch.object(collector, "issue_reference", return_value=9), \
+         patch.object(collector, "layout_for_pr", return_value=layout), \
+         patch.object(handoff, "inspect_handoff", return_value={"certificate": {}}), \
+         patch.object(source, "prove_scoped_checkout", side_effect=ValueError("scope guard rejected")) as guard:
+        with pytest.raises(ValueError, match="scope guard rejected"):
+            source.produce(REPO, 10, BASE, HEAD, 42, Path("skill"), Path("failed.json"))
+    guard.assert_called_once()
+    assert not Path("failed.json").exists()

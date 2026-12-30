@@ -351,3 +351,139 @@ def test_critical_inventory_accepts_seven_real_stage_a_artifacts_and_known_exten
         check({**cert, "artifacts": {**artifacts, "untrusted_custom": {}}})
     with pytest.raises(ValueError, match="inventory"):
         check({**cert, "previous_independent_rejection": True})
+
+def test_protected_scoped_layout_is_explicit_and_target_bound():
+    from session_review_handoff_layout import select_layout
+    option = {"handoff_layout": {"profile": "issue-delivery-v1",
+                                "targets": [{"issue": 9, "pull_request": 10}]}}
+    selected = select_layout(option, 9, 10)
+    assert selected.scoped and selected.certificate.endswith("/issue-9/pr-10/handoff-ready.json")
+    assert not select_layout({}, 9, 10).scoped
+    assert not select_layout(option, 9, 11).scoped
+    assert not select_layout(option, 10, 10).scoped
+    with pytest.raises(ValueError, match="invalid protected"):
+        select_layout({"handoff_layout": None}, 9, 10)
+    option["handoff_layout"]["targets"].append({"issue": 9, "pull_request": 10})
+    with pytest.raises(ValueError, match="duplicate"):
+        select_layout(option, 9, 10)
+
+
+@pytest.fixture
+def scoped_critical_git():
+    from session_review_handoff_layout import HandoffLayout
+    import session_review_packet_handoff as handoff
+    layout = HandoffLayout(9, 10, True)
+    prefix = layout.prefix
+    docs = {
+        "specification_snapshot": {"repository": REPO, "issue": 9, "sources": [{"id": "x"}]},
+        "requirement_attack_matrix": {"head_sha": MATERIAL, "requirements": [{"id": "x"}],
+                                      "uncovered_requirements": []},
+        "risk_saturation": {"head_sha": MATERIAL, "families": [], "material_families_missing_controls": []},
+        "inherited_controls": {"head_sha": MATERIAL, "controls": [], "unresolved_controls": []},
+    }
+    def raw(value):
+        return json.dumps({"schema_version": 1, **value}).encode()
+    files = {prefix + handoff.CRITICAL_ARTIFACT_NAMES[key]: raw(value) for key, value in docs.items()}
+    snapshot_sha = collector.digest(files[prefix + "specification-snapshot.json"])
+    files[prefix + "requirement-closure.json"] = raw({
+        "obligations": [{"candidate_key": "x"}], "specification_snapshot": {"sha256": snapshot_sha},
+        "pass_c": {"status": "passed"}, "scope_reduction_review": {"status": "passed"}})
+    cert = {
+        "schema_version": 2, "phase": "final", "status": "ready", "evidence_profile": "critical",
+        "identity": {"base_sha": BASE, "material_head_sha": MATERIAL, "head_sha": MATERIAL},
+        "subject": {"repository": REPO, "work_item_kind": "issue", "issue_number": 9,
+                    "work_item_number": 9, "pull_request_number": 10, "pull_request": 10,
+                    "base_ref": "develop", "head_ref": "fix/example"},
+        "scope": {"work_item_start_sha": BASE, "material_head_sha": MATERIAL, "issue_changed_paths": ["README.md"]},
+        "certificate_commit_policy": {"mode": "result-only-child", "allowed_paths": [*files, layout.certificate]},
+        "artifacts": {},
+    }
+    for key in handoff.CRITICAL_REQUIRED_ARTIFACTS:
+        name = handoff.CRITICAL_ARTIFACT_NAMES[key]
+        data = files[prefix + name]
+        cert["artifacts"][key] = {"name": name, "sha256": collector.digest(data),
+                                  "logical_sha256": collector.digest(data), "logical_size": len(data)}
+    return layout, cert, files
+
+
+@pytest.mark.parametrize("mutation", [None, "missing", "foreign", "unlisted", "symlink", "replay", "bad-hash", "legacy-proof"])
+def test_scoped_collector_and_evidence_bind_same_authoritative_tree(tmp_path, scoped_critical_git, mutation):
+    import session_review_evidence as evidence
+    import session_review_packet_handoff as handoff
+    from unittest.mock import patch
+    layout, cert, files = scoped_critical_git
+    snapshot = layout.prefix + "specification-snapshot.json"
+    if mutation == "foreign":
+        cert["subject"]["pull_request_number"] = 809
+    elif mutation == "replay":
+        cert["previous_independent_rejection"] = True
+    elif mutation == "unlisted":
+        cert["certificate_commit_policy"]["allowed_paths"].remove(snapshot)
+    elif mutation == "missing":
+        del files[snapshot]
+    elif mutation == "bad-hash":
+        files[snapshot] += b" "
+    elif mutation == "legacy-proof":
+        path = layout.prefix + "codebase-grounding.json"
+        raw = json.dumps({"schema_version": 2, "subject_sha": MATERIAL, "base_sha": BASE,
+            "test_decisions": [{"verification": {"status": "passed",
+                "evidence_path": ".audit/entregar-issue/execution/old.log"}}]}).encode()
+        files[path] = raw
+        sha = collector.digest(raw)
+        cert["artifacts"]["codebase_grounding"] = {"name": "codebase-grounding.json",
+            "sha256": sha, "logical_sha256": sha, "logical_size": len(raw)}
+        cert["certificate_commit_policy"]["allowed_paths"].append(path)
+    files[layout.certificate] = json.dumps(cert).encode()
+    # Git Data API facade: exact commit and all ordinary path components.
+    trees = {}
+    dirs = sorted({str(Path(path).parent) for path in files} |
+                  {str(parent) for path in files for parent in Path(path).parents})
+    ids = {d: f"{i+1:040x}" for i, d in enumerate(dirs)}
+    for d in dirs:
+        rows = []
+        for name in dirs:
+            if name != d and str(Path(name).parent) == d:
+                rows.append({"path": Path(name).name, "type": "tree", "mode": "040000", "sha": ids[name]})
+        for path, data in files.items():
+            if str(Path(path).parent) == d:
+                rows.append({"path": Path(path).name, "type": "blob",
+                             "mode": "120000" if mutation == "symlink" and path == snapshot else "100644",
+                             "sha": collector.git_sha(data)})
+        trees[ids[d]] = {"sha": ids[d], "truncated": False, "tree": rows}
+    def api(path):
+        if "/git/commits/" in path:
+            return {"sha": HEAD, "tree": {"sha": ids["."]}, "parents": [{"sha": MATERIAL}]}
+        if "/git/trees/" in path:
+            return trees[path.rsplit("/", 1)[-1]]
+        if f"/compare/{MATERIAL}...{HEAD}" in path:
+            return {"total_commits": 1, "files": [
+                {"filename": p, "status": "added"} for p in cert["certificate_commit_policy"]["allowed_paths"]]}
+        if f"/compare/{BASE}...{MATERIAL}" in path:
+            return {"status": "ahead", "files": [{"filename": "README.md"}]}
+        raise AssertionError(path)
+    visited = []
+    def file_at(repo, path, sha):
+        assert (repo, sha) == (REPO, HEAD)
+        assert path.startswith(layout.prefix), "never use the singleton"
+        visited.append(path)
+        data = files[path]
+        return data.decode(), collector.digest(data)
+    pr = {"number": 10, "state": "open", "head": {"ref": "fix/example", "sha": HEAD, "repo": {"full_name": REPO}},
+          "base": {"ref": "develop", "sha": BASE, "repo": {"full_name": REPO}}}
+    xml = tmp_path / "junit.xml"
+    xml.write_text('<testsuite tests="1"><testcase classname="test" name="case"/></testsuite>')
+    output = tmp_path / "out"
+    with patch.object(evidence, "api", side_effect=api), patch.object(evidence, "file_at", side_effect=file_at):
+        if mutation:
+            with pytest.raises((ValueError, KeyError)):
+                evidence.write_selected_evidence(xml, output, REPO, 10, BASE, HEAD, pr=pr, layout=layout)
+            assert not output.exists()
+        else:
+            proof = handoff.inspect_handoff(REPO, 10, BASE, HEAD, expected_issue=9,
+                expected_base_ref="develop", expected_head_ref="fix/example", file_at=file_at,
+                api=api, api_json=collector.api_json, max_files=200, layout=layout)
+            evidence.write_selected_evidence(xml, output, REPO, 10, BASE, HEAD, pr=pr, layout=layout)
+            assert output.joinpath("handoff-ready.json").read_bytes() == files[layout.certificate]
+            assert proof["certificate_sha256"] == collector.digest(files[layout.certificate])
+            assert set(proof["verified_paths"]) == set(files)
+            assert set(visited) == set(files)

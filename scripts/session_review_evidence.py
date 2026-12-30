@@ -17,8 +17,8 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
-from session_review import canonical, digest, require, safe_path
-from prepare_session_review_packet import api, file_at
+from session_review import canonical, digest, require, safe_path, strict_json
+from prepare_session_review_packet import api, file_at, git_sha
 
 WORKFLOW = ".github/workflows/session-review-evidence.yml"
 RUN_NAME = "Session review evidence (exact SHA)"
@@ -97,11 +97,16 @@ def passed_cases(raw: bytes) -> set[str]:
 
 def write_evidence(junit: Path, certificate: Path, out: Path, repository: str,
                    number: int, base: str, head: str) -> None:
+    _write_evidence(junit, certificate.read_bytes, out, repository, number, base, head)
+
+
+def _write_evidence(junit: Path, read_certificate, out: Path, repository: str,
+                    number: int, base: str, head: str) -> None:
     require(bool(SHA.fullmatch(head)) and bool(SHA.fullmatch(base))
             and type(number) is int and number > 0, "invalid exact SHA evidence target")
     raw = junit.read_bytes()
     cases = passed_cases(raw)
-    cert = certificate.read_bytes()
+    cert = read_certificate()
     require(len(cert) < 2 * 1024 * 1024, "handoff certificate too large")
     document = json.loads(cert)
     require(document.get("schema_version") == 2 and document.get("status") == "ready"
@@ -117,6 +122,94 @@ def write_evidence(junit: Path, certificate: Path, out: Path, repository: str,
     (out / "junit.xml").write_bytes(raw)
     (out / "handoff-ready.json").write_bytes(cert)
     (out / "session-review-evidence.json").write_bytes(canonical(payload) + b"\n")
+
+
+def _scoped_certificate_blob(repository: str, tree_oid: object, path: str) -> str:
+    from session_review_handoff_layout import git_blob
+    return git_blob(repository, tree_oid, path, api=api)
+
+
+def write_scoped_evidence_from_git(
+    junit: Path, out: Path, repository: str, number: int, base: str, head: str,
+    *, issue: int, material: str,
+) -> None:
+    """Prepare evidence only; trusted caller supplies canonical issue, PR and SHAs.
+
+    This capability is not called by the existing workflow or CLI. A future
+    protected caller must bind the profile and target independently of the PR.
+    Never check a candidate checkout or fall back to the historical singleton.
+    """
+    require(isinstance(repository, str)
+            and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) is not None
+            and type(number) is int and 0 < number < 10**12
+            and type(issue) is int and 0 < issue < 10**12
+            and all(isinstance(sha, str) and SHA.fullmatch(sha)
+                    for sha in (base, head, material)) and head != material,
+            "invalid authenticated scoped evidence target")
+    root = f".audit/entregar-issue/handoffs/issue-{issue}/pr-{number}/"
+    path = root + "handoff-ready.json"
+    commit = api(f"/repos/{repository}/git/commits/{head}")
+    parents = commit.get("parents") if isinstance(commit, dict) else None
+    require(isinstance(parents, list) and len(parents) == 1
+            and isinstance(parents[0], dict) and parents[0].get("sha") == material
+            and commit.get("sha") == head, "scoped evidence HEAD is not the direct material child")
+    tree = commit.get("tree")
+    blob_oid = _scoped_certificate_blob(repository, tree.get("sha") if isinstance(tree, dict) else None, path)
+    text, verified_digest = file_at(repository, path, head)
+    raw = text.encode("utf-8")
+    require(0 < len(raw) < 2 * 1024 * 1024 and digest(raw) == verified_digest,
+            "scoped certificate differs from authenticated Git bytes")
+    require(git_sha(raw) == blob_oid, "scoped certificate bytes differ from the authenticated tree blob")
+    document = strict_json(text)
+    require(isinstance(document, dict) and document.get("schema_version") == 2
+            and document.get("phase") == "final" and document.get("status") == "ready"
+            and document.get("evidence_profile") == "critical",
+            "scoped certificate is not final critical evidence")
+    subject, identity = document.get("subject"), document.get("identity")
+    target = {"issue_number": issue, "work_item_number": issue,
+              "pull_request_number": number, "pull_request": number}
+    require(isinstance(subject, dict) and subject.get("repository") == repository
+            and subject.get("work_item_kind") == "issue"
+            and all(type(subject.get(k)) is int and subject[k] == v for k, v in target.items())
+            and isinstance(identity, dict) and identity.get("base_sha") == base
+            and identity.get("material_head_sha") == identity.get("head_sha") == material,
+            "scoped certificate is not bound to the exact issue/PR/base/material target")
+    policy = document.get("certificate_commit_policy")
+    allowed = policy.get("allowed_paths") if isinstance(policy, dict) else None
+    require(isinstance(policy, dict) and policy.get("mode") == "result-only-child"
+            and isinstance(allowed, list) and 0 < len(allowed) <= 200 and all(
+                isinstance(p, str) and safe_path(p) and p.startswith(root) and not p.endswith("/")
+                for p in allowed)
+            and len(set(allowed)) == len(allowed) and path in allowed
+            and root + "requirement-closure.json" in allowed,
+            "scoped certificate result-only inventory is not canonical")
+    comparison = api(f"/repos/{repository}/compare/{material}...{head}")
+    files = comparison.get("files") if isinstance(comparison, dict) else None
+    require(isinstance(files, list) and len(files) == len(allowed)
+            and comparison.get("total_commits") == 1 and all(
+                isinstance(row, dict) and isinstance(row.get("filename"), str)
+                and row.get("status") in {"added", "modified"} for row in files)
+            and {row["filename"] for row in files} == set(allowed),
+            "scoped certificate result-only inventory differs from the exact Git child")
+    _write_evidence(junit, lambda: raw, out, repository, number, base, head)
+
+
+def write_selected_evidence(junit: Path, out: Path, repository: str, number: int,
+                            base: str, head: str, *, pr: dict, layout) -> None:
+    """Trusted collector already authenticated event, policy and exact Git target."""
+    from prepare_session_review_packet import api_json, MAX_FILES
+    from session_review_packet_handoff import inspect_handoff
+    require(layout.scoped and layout.pr == number and pr.get("number") == number
+            and pr.get("state") == "open" and pr["head"]["sha"] == head
+            and pr["base"]["sha"] == base and pr["head"]["repo"]["full_name"] == repository
+            and pr["base"]["repo"]["full_name"] == repository,
+            "selected evidence requires scoped protected policy and exact live PR")
+    proof = inspect_handoff(repository, number, base, head,
+        expected_issue=layout.issue, expected_head_ref=pr["head"]["ref"],
+        expected_base_ref=pr["base"]["ref"], layout=layout,
+        file_at=file_at, api=api, api_json=api_json, max_files=MAX_FILES)
+    _write_evidence(junit, lambda: proof["certificate_text"].encode("utf-8"),
+                    out, repository, number, base, head)
 
 
 def artifact_zip(repo: str, artifact_id: int) -> bytes:
@@ -294,8 +387,15 @@ def collect_verified(repo: str, number: int, base: str, head: str, material: str
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--junit", type=Path, required=True)
-    parser.add_argument("--certificate", type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--junit", type=Path)
+    inputs.add_argument("--junit-archive-dir", type=Path)
+    route = parser.add_mutually_exclusive_group(required=True)
+    route.add_argument("--certificate", type=Path)
+    route.add_argument("--trusted-routing", action="store_true",
+                       help="Protected isolated binder, using same-run archive")
+    route.add_argument("--trusted-selection", action="store_true",
+                       help="Only protected isolated collector; derives scope from base/default policy")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--pr", type=int, required=True)
@@ -303,9 +403,28 @@ def main() -> int:
     parser.add_argument("--head", required=True)
     args = parser.parse_args()
     try:
-        write_evidence(args.junit, args.certificate, args.out, args.repo, args.pr,
-                       args.base, args.head)
-    except (ValueError, OSError, json.JSONDecodeError, ElementTree.ParseError) as exc:
+        if args.trusted_routing:
+            from session_review_evidence_transport import bind_uploaded_junit
+            require(args.junit_archive_dir is not None, "isolated binder requires same-run archive")
+            bind_uploaded_junit(args.junit_archive_dir, args.out, args.repo, args.pr, args.base, args.head)
+        elif args.trusted_selection:
+            from session_review_evidence_transport import write_routed_evidence
+            require(args.junit is not None, "scoped route requires local verified JUnit")
+            write_routed_evidence(args.junit, args.out, args.repo, args.pr, args.base, args.head, scoped_only=True)
+        else:
+            # Existing read-only job cannot activate scoped routing or fall back
+            # after a protected policy explicitly selects this PR.
+            require(args.junit is not None, "legacy route requires local JUnit")
+            from session_review import POLICY_PATH
+            policy = strict_json((Path(__file__).resolve().parents[1] / POLICY_PATH).read_text())
+            from session_review_handoff_layout import select_layout
+            select_layout(policy, 1, args.pr)  # Reject malformed protected routing.
+            targets = policy.get("handoff_layout", {}).get("targets", [])
+            require(not any(row.get("pull_request") == args.pr for row in targets),
+                    "scoped policy requires isolated trusted evidence collection")
+            write_evidence(args.junit, args.certificate, args.out, args.repo, args.pr,
+                           args.base, args.head)
+    except (ValueError, KeyError, TypeError, OSError, json.JSONDecodeError, ElementTree.ParseError, zipfile.BadZipFile) as exc:
         print(f"BLOCK: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
     print("Evidence built without approval; review must be conducted in a separate context")
