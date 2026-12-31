@@ -26,7 +26,7 @@ ARTIFACT_PREFIX = "trusted-session-handoff-"
 ATTESTATION_NAME = "session-review-handoff-attestation.json"
 TRUSTED_PATHS = (WORKFLOW, "scripts/prepare_session_review_packet.py",
                  "scripts/session_review_packet_handoff.py", "scripts/session_review_certificate.py",
-                 "scripts/session_review_handoff_layout.py", "scripts/session_review.py", POLICY_PATH)
+                 "scripts/session_review_handoff_layout.py", "scripts/session_review_release.py", "scripts/session_review.py", POLICY_PATH)
 
 
 def artifact_zip(repo: str, artifact_id: int) -> bytes:
@@ -148,6 +148,8 @@ def produce(repo: str, pr_number: int, base: str, head: str, run_id: int,
             and pr.get("head", {}).get("sha") == head
             and pr.get("base", {}).get("ref") in {"develop", "main"},
             "authenticated PR base/head changed")
+    from session_review_release import require_issue
+    require_issue(pr, repo, pr_number, base, head)
     issue = collector.issue_reference(pr)
     layout = collector.layout_for_pr(repo, pr_number, base, issue)
     if layout.scoped:

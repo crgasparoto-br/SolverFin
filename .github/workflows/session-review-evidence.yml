@@ -45,7 +45,7 @@ jobs:
           SOLVERFIN_PREFLIGHT_SKILL_ROOT: ${{ github.workspace }}/skill
         run: |
           python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py \
-            tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_target_preflight.py \
+            tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_target_preflight.py tests/test_session_review_release.py \
             --junitxml="$RUNNER_TEMP/session-review-governance.xml"
       - name: Run real documentary, negative and regression controls
         working-directory: candidate

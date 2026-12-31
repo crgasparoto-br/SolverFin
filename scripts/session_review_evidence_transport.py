@@ -14,7 +14,7 @@ TRUSTED_BINDER_PATHS = (
     "scripts/session_review.py", "scripts/session_review_evidence.py",
     "scripts/session_review_evidence_transport.py", "scripts/session_review_handoff_layout.py",
     "scripts/prepare_session_review_packet.py", "scripts/session_review_packet_handoff.py",
-    "scripts/session_review_certificate.py",
+    "scripts/session_review_certificate.py", "scripts/session_review_release.py",
 )
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,6 +77,8 @@ def write_routed_evidence(junit: Path, out: Path, repository: str, number: int,
             and pr["base"]["ref"] in {"develop", "main"},
             "live evidence target differs")
     authenticate_binding_source(repository, base, head)
+    from session_review_release import require_issue
+    require_issue(pr, repository, number, base, head)
     issue = collector.issue_reference(pr)
     layout = collector.layout_for_pr(repository, number, base, issue)
     if layout.scoped:

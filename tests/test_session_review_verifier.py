@@ -142,6 +142,15 @@ def test_material_ci_remains_valid_after_result_only_child_updates_pr_head():
     lambda row: row["pull_requests"][0]["head"].update({"ref": "foreign/branch"}),
     lambda row: row["pull_requests"][0]["head"]["repo"].update({"id": 999}),
     lambda row: row["pull_requests"][0]["base"]["repo"].update({"id": 999}),
+    lambda row: row["pull_requests"][0]["head"].update({"repo": None}),
+    lambda row: row["pull_requests"][0]["head"].update({"repo": ["malformed"]}),
+    lambda row: row["pull_requests"][0]["head"].update({"repo": "malformed"}),
+    lambda row: row["pull_requests"][0]["head"].update({"repo": {"id": True}}),
+    lambda row: row["pull_requests"][0]["base"].update({"repo": None}),
+    lambda row: row["pull_requests"][0]["base"].update({"repo": ["malformed"]}),
+    lambda row: row["pull_requests"][0]["base"].update({"repo": "malformed"}),
+    lambda row: row["pull_requests"][0]["base"].update({"repo": {"id": True}}),
+    lambda row: row["pull_requests"][0]["base"].update({"ref": ["develop"]}),
     lambda row: row.update({"head_repository": None}),
     lambda row: row.update({"pull_requests": []}),
 ])
@@ -150,6 +159,15 @@ def test_foreign_ci_identity_cannot_pass_with_mutable_pr_head(mutator):
     mutator(run)
     with patch.object(evidence, "api", return_value={"total_count": 1, "workflow_runs": [run]}):
         with pytest.raises(ValueError, match="exact PR/base/HEAD"):
+            evidence.prove_ci(REPO, HEAD, ("Repository CI",), 10, BASE)
+
+
+def test_malformed_newer_exact_target_ci_cannot_hide_behind_older_green():
+    old = workflow_run(id=10)
+    new = workflow_run(id=11, conclusion="failure")
+    new["pull_requests"][0]["head"]["repo"] = ["malformed"]
+    with patch.object(evidence, "api", return_value={"total_count": 2, "workflow_runs": [old, new]}):
+        with pytest.raises(ValueError, match="malformed technical workflow exact PR/base/HEAD association"):
             evidence.prove_ci(REPO, HEAD, ("Repository CI",), 10, BASE)
 
 
@@ -265,7 +283,9 @@ def test_workflow_never_checkout_candidate_under_writable_token():
 
 
 def test_disabled_or_missing_policy_can_only_publish_failure():
-    pr = {"head": {"sha": HEAD}, "base": {"sha": BASE}}
+    pr = {"number": 10, "state": "open",
+          "head": {"sha": HEAD, "ref": "feature/762-review", "repo": {"id": 123, "full_name": REPO}},
+          "base": {"sha": BASE, "ref": "develop", "repo": {"id": 123, "full_name": REPO}}}
     issued = []
 
     def finish(*args):
@@ -476,7 +496,9 @@ def test_complete_review_route_selects_provenance_without_bypassing_trust(mode, 
             return {"status": "ahead", "ahead_by": 4, "behind_by": 0,
                     "base_commit": {"sha": "e" * 40},
                     "merge_base_commit": {"sha": ancestor}}
-        return {"head": {"sha": HEAD}, "base": {"sha": BASE}}
+        return {"number": 10, "state": "open",
+          "head": {"sha": HEAD, "ref": "feature/762-review", "repo": {"id": 123, "full_name": REPO}},
+          "base": {"sha": BASE, "ref": "develop", "repo": {"id": 123, "full_name": REPO}}}
 
     with patch.object(verifier, "begin_check", return_value=88), \
          patch.object(verifier, "finish_check", side_effect=lambda *args: published.append(args)), \

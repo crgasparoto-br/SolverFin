@@ -306,18 +306,26 @@ def prove_ci(repo: str, head: str, required: tuple[str, ...],
                 or not isinstance(branch, str) or not branch):
             return False
         prs = run.get("pull_requests")
-        return isinstance(prs, list) and any(
-            isinstance(pr, dict) and pr.get("number") == number
-            and pr.get("url") == f"https://api.github.com/repos/{repo}/pulls/{number}"
-            and isinstance(pr.get("base"), dict)
-            and pr["base"].get("sha") == base
-            and pr["base"].get("ref") in {"develop", "main"}
-            and isinstance(pr.get("head"), dict)
-            and pr["head"].get("ref") == branch
-            and (pr["head"].get("repo") or {}).get("id") == source["id"]
-            and (pr["base"].get("repo") or {}).get("id") == source["id"]
-            for pr in prs
-        )
+        if not isinstance(prs, list):
+            return False
+        matched = False
+        for pr in prs:
+            if (not isinstance(pr, dict) or pr.get("number") != number
+                    or pr.get("url") != f"https://api.github.com/repos/{repo}/pulls/{number}"):
+                continue
+            # Do not let a malformed exact-target association hide a newer
+            # run behind an older successful one.
+            require(all(isinstance(pr.get(side), dict)
+                        and isinstance(pr[side].get("ref"), str)
+                        and isinstance(pr[side].get("repo"), dict)
+                        and type(pr[side]["repo"].get("id")) is int
+                        for side in ("head", "base")),
+                    "malformed technical workflow exact PR/base/HEAD association")
+            matched |= (pr["base"].get("sha") == base
+                        and pr["base"]["ref"] in ("develop", "main")
+                        and pr["head"]["ref"] == branch
+                        and all(pr[side]["repo"]["id"] == source["id"] for side in ("head", "base")))
+        return matched
 
     good: dict[str, dict] = {}
     for name in required:

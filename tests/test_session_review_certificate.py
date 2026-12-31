@@ -166,8 +166,9 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
              "material_head_sha": MATERIAL,
              "result_only_changed_paths": [".audit/entregar-issue/handoff-ready.json"],
              "certificate": {"scope": {"issue_changed_paths": ["scripts/foo.py"]}}}
-    pr = {"state": "open", "base": {"sha": BASE, "ref": "develop"},
-          "head": {"sha": HEAD, "ref": "feature/governance"}}
+    pr = {"number": 10, "state": "open",
+          "base": {"sha": BASE, "ref": "develop", "repo": {"id": 123, "full_name": REPO}},
+          "head": {"sha": HEAD, "ref": "feature/governance", "repo": {"id": 123, "full_name": REPO}}}
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
          patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
@@ -266,8 +267,8 @@ def test_scoped_producer_checks_namespace_before_reading_checkout(tmp_path, monk
     path.parent.mkdir(parents=True)
     path.symlink_to(tmp_path / "foreign-absent.json")
     pr = {"number": 10, "state": "open",
-          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"full_name": REPO}},
-          "base": {"sha": BASE, "ref": "develop", "repo": {"full_name": REPO}}}
+          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"id": 123, "full_name": REPO}},
+          "base": {"sha": BASE, "ref": "develop", "repo": {"id": 123, "full_name": REPO}}}
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
          patch.object(collector, "layout_for_pr", return_value=layout), \

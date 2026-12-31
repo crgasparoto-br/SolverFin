@@ -98,9 +98,9 @@ def test_file_inventory_rejects_path_traversal_and_oversize():
 @pytest.mark.parametrize("base_ref", ["develop", "main"])
 def test_neutral_packet_rederives_issue_and_checks_identity(base_ref):
     issue = "## Requisitos\n- Deve preservar os valores sem mistura de moeda.\n"
-    pr = {"state": "open", "draft": False, "body": "Refs #9", "merge_commit_sha": PREVIEW,
-          "head": {"sha": HEAD, "ref": "feature/audit", "repo": {"full_name": REPO}},
-          "base": {"sha": BASE, "ref": base_ref, "repo": {"full_name": REPO}}}
+    pr = {"number": 10, "state": "open", "draft": False, "body": "Refs #9", "merge_commit_sha": PREVIEW,
+          "head": {"sha": HEAD, "ref": "feature/audit", "repo": {"id": 123, "full_name": REPO}},
+          "base": {"sha": BASE, "ref": base_ref, "repo": {"id": 123, "full_name": REPO}}}
     cert = {"subject": {"issue_number": 9}, "material_head_sha": MATERIAL,
             "certificate_sha256": "f" * 64,
             "result_only_changed_paths": [".audit/entregar-issue/proof.json"],
