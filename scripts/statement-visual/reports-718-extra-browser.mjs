@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { evaluate, screenshot, setViewport } from "./cdp.mjs";
 import {
+  cashFlowTableMoneyFitExpression,
   reportPageViewportExpression,
   reportSelectedFilterFitExpression,
   trendMoneyTextFitExpression,
@@ -31,6 +32,7 @@ export async function validateCashFlow(cdp, context) {
         pageFitsViewport: viewport.fits,
         filterFit: ${reportSelectedFilterFitExpression(".cash-flow-filters")},
         trendMoney: ${trendMoneyTextFitExpression()},
+        tableMoney: ${cashFlowTableMoneyFitExpression()},
         blockCurrencies: blocks.map((block) => block.querySelector('.report-layer-topline h2')?.textContent?.trim()?.split(' - ').at(-1)),
         dailyTable: blocks.map((block) => {
           const table = block.querySelector('.cash-flow-table');
@@ -76,6 +78,11 @@ export async function validateCashFlow(cdp, context) {
       measurements.trendMoney.fits,
       `Cash flow ${viewport} trend values overlap adjacent columns`,
       measurements.trendMoney,
+    );
+    check(
+      measurements.tableMoney.fits,
+      `Cash flow ${viewport} daily table monetary values bleed into adjacent cells`,
+      measurements.tableMoney,
     );
     check(
       ["BRL", "USD"].every((currency) => measurements.blockCurrencies.includes(currency)),
@@ -179,6 +186,40 @@ export async function validateCashFlow(cdp, context) {
         moneyNegativeControl,
       );
     }
+    const tableMoneyNegativeControl =
+      width === 1024
+        ? await evaluate(
+            cdp,
+            `(() => {
+              const table = document.querySelector('.cash-flow-block .cash-flow-table');
+              if (!table) return { baseline: false, observed: false, restored: false };
+              const before = table.getAttribute('style');
+              const baseline = ${cashFlowTableMoneyFitExpression()}.fits;
+              let observed = false;
+              try {
+                table.style.setProperty('table-layout', 'fixed', 'important');
+                table.style.setProperty('min-width', '0', 'important');
+                table.style.setProperty('width', '300px', 'important');
+                const compressed = ${cashFlowTableMoneyFitExpression()};
+                observed = compressed.checked > 0 && !compressed.fits && compressed.violations.length > 0;
+              } finally {
+                if (before === null) table.removeAttribute('style');
+                else table.setAttribute('style', before);
+              }
+              const restored = ${cashFlowTableMoneyFitExpression()}.fits;
+              return { baseline, observed, restored };
+            })()`,
+          )
+        : null;
+    if (tableMoneyNegativeControl) {
+      check(
+        tableMoneyNegativeControl.baseline &&
+          tableMoneyNegativeControl.observed &&
+          tableMoneyNegativeControl.restored,
+        `Cash flow ${viewport} negative control missed daily table monetary overflow`,
+        tableMoneyNegativeControl,
+      );
+    }
     // A opcao Todas preserva o contrato multimoedas; em modo comum so uma moeda aparece.
     for (const selectedCurrency of ["BRL", "USD"]) {
       const selectedRoute = `/relatorios?view=cash-flow&referenceDate=${referenceDate}&horizonDays=30&currency=${selectedCurrency}`;
@@ -213,7 +254,14 @@ export async function validateCashFlow(cdp, context) {
         screenshots.push(file);
       }
     }
-    snapshots.push({ viewport, route, measurements, capturedSections, moneyNegativeControl });
+    snapshots.push({
+      viewport,
+      route,
+      measurements,
+      capturedSections,
+      moneyNegativeControl,
+      tableMoneyNegativeControl,
+    });
   }
   return snapshots;
 }

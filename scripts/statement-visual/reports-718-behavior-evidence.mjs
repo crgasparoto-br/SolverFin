@@ -10,6 +10,13 @@ export async function collectReport718Evidence(readEvidence) {
   assert.equal(report.mobile?.measurements?.tableScrollable, true);
   assert.equal(report.mobile?.measurements?.scrollerFocused, true);
 
+  for (const state of ["empty", "filterError"]) {
+    const proof = report[state];
+    assert.equal(proof?.viewport, "1024x700");
+    assert.equal(proof?.measurements?.pageFitsViewport, true, `Desktop ${state} expands viewport`);
+    assert.ok(report.screenshots?.includes(proof?.screenshot));
+  }
+
   const expectedViewports = ["1366x768", "1024x768", "390x844", "320x740"];
   const scenarios = report.multiCurrency ?? [];
   for (const viewport of expectedViewports) {
@@ -75,6 +82,14 @@ export async function collectReport718Evidence(readEvidence) {
     assert.equal(proof.measurements?.pageFitsViewport, true);
     assert.equal(proof.measurements?.filterFit?.fits, true, `${viewport} cuts cash-flow filters`);
     assert.equal(proof.measurements?.trendMoney?.fits, true, `${viewport} has overlapping money`);
+    assert.equal(
+      proof.measurements?.tableMoney?.fits,
+      true,
+      `${viewport} has clipped daily table money`,
+    );
+    assert.ok(Number.isInteger(proof.measurements?.tableMoney?.checked));
+    assert.ok(proof.measurements.tableMoney.checked > 0);
+    assert.deepEqual(proof.measurements.tableMoney.violations, []);
     assert.ok(proof.measurements?.blockCurrencies?.includes("BRL"));
     assert.ok(proof.measurements?.blockCurrencies?.includes("USD"));
     if (viewport === "390x844" || viewport === "320x740") {
@@ -101,6 +116,13 @@ export async function collectReport718Evidence(readEvidence) {
   assert.equal(moneyNegativeControl?.baseline, true);
   assert.equal(moneyNegativeControl?.observed, true);
   assert.equal(moneyNegativeControl?.restored, true);
+
+  const tableMoneyNegativeControl = cashFlow.find(
+    (item) => item.viewport === "1024x768",
+  )?.tableMoneyNegativeControl;
+  assert.equal(tableMoneyNegativeControl?.baseline, true);
+  assert.equal(tableMoneyNegativeControl?.observed, true);
+  assert.equal(tableMoneyNegativeControl?.restored, true);
 
   const mobileStates = report.mobileStates ?? [];
   for (const viewport of ["390x844", "320x740"]) {
@@ -137,7 +159,12 @@ export async function collectReport718Evidence(readEvidence) {
       currencies: ["BRL", "USD"],
       visualSectionCaptures: expectedViewports.length * 2 * 3 * 2,
       mobileStateCaptures: 6,
-      negativeControls: ["clipped-category", "uncontained-viewport", "overlapping-money"],
+      negativeControls: [
+        "clipped-category",
+        "uncontained-viewport",
+        "overlapping-money",
+        "compressed-daily-table-money",
+      ],
     },
   };
 }

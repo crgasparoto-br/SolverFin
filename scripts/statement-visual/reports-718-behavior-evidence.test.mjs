@@ -22,12 +22,15 @@ function fixture() {
       pageFitsViewport: true,
       filterFit: { fits: true },
       trendMoney: { fits: true, checked: 6, violations: [] },
+      tableMoney: { fits: true, checked: 120, violations: [] },
       blockCurrencies: ["BRL", "USD"],
       tableScrollLocal: true,
       trendScrollLocal: true,
     },
     moneyNegativeControl:
       viewport === "320x740" ? { baseline: true, observed: true, restored: true } : null,
+    tableMoneyNegativeControl:
+      viewport === "1024x768" ? { baseline: true, observed: true, restored: true } : null,
     capturedSections: ["BRL", "USD"].flatMap((currency) =>
       ["summary", "visualization", "detail"].map((layer) => ({
         currency,
@@ -56,6 +59,8 @@ function fixture() {
   return {
     screenshots: [
       ...sections.map((section) => section.screenshot),
+      "reports-category-evolution-empty.png",
+      "reports-category-evolution-filter-error.png",
       ...cashFlow.flatMap((scenario) =>
         scenario.capturedSections.map((section) => section.screenshot),
       ),
@@ -65,6 +70,16 @@ function fixture() {
     mobileStates,
     failures: [],
     desktop: { measurements: { pageFitsViewport: true } },
+    empty: {
+      viewport: "1024x700",
+      measurements: { pageFitsViewport: true },
+      screenshot: "reports-category-evolution-empty.png",
+    },
+    filterError: {
+      viewport: "1024x700",
+      measurements: { pageFitsViewport: true },
+      screenshot: "reports-category-evolution-filter-error.png",
+    },
     mobile: {
       measurements: {
         pageFitsViewport: true,
@@ -225,4 +240,49 @@ test("A718-05 adapter requires real tablet coverage", async () => {
     collectReport718Evidence(async () => missing),
     /1024x768/,
   );
+});
+
+test("#718 adapter rejects missing or overflowing daily-table monetary evidence and ineffective negatives", async () => {
+  for (const change of [
+    (proof) => {
+      delete proof.cashFlow[1].measurements.tableMoney;
+    },
+    (proof) => {
+      proof.cashFlow[1].measurements.tableMoney.fits = false;
+    },
+    (proof) => {
+      proof.cashFlow[1].measurements.tableMoney.checked = 0;
+    },
+    (proof) => {
+      proof.cashFlow[1].measurements.tableMoney.checked = "120";
+    },
+    (proof) => {
+      proof.cashFlow[1].measurements.tableMoney.violations = "";
+    },
+    (proof) => {
+      proof.cashFlow[1].measurements.tableMoney.violations = [{ columnIndex: 2 }];
+    },
+    (proof) => {
+      proof.cashFlow[1].tableMoneyNegativeControl.observed = false;
+    },
+    (proof) => {
+      proof.cashFlow[1].tableMoneyNegativeControl.restored = false;
+    },
+  ]) {
+    const proof = fixture();
+    change(proof);
+    await assert.rejects(collectReport718Evidence(async () => proof));
+  }
+});
+
+
+test("#718 adapter rejects unmeasured or overflowing desktop empty and error states", async () => {
+  for (const state of ["empty", "filterError"]) {
+    const missing = fixture();
+    delete missing[state];
+    await assert.rejects(collectReport718Evidence(async () => missing));
+    const overflowing = fixture();
+    overflowing[state].measurements.pageFitsViewport = false;
+    await assert.rejects(collectReport718Evidence(async () => overflowing));
+  }
 });

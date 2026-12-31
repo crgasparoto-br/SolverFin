@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import {
   reportPageViewportExpression,
   reportSelectedFilterFitExpression,
+  cashFlowTableMoneyFitExpression,
 } from "./report-page-viewport.mjs";
 
 function element(clientWidth, scrollWidth = clientWidth, overflowX = "clip") {
@@ -108,6 +109,16 @@ test("supports an explicit viewport boundary for cash-flow and SSR error states"
     runInNewContext(reportPageViewportExpression(".report-analysis-state"), context).fits,
     false,
   );
+  elements[".report-analysis-state"] = element(347);
+  assert.equal(
+    runInNewContext(reportPageViewportExpression(".report-analysis-state"), context).fits,
+    true,
+  );
+  elements[".report-analysis-state"].scrollWidth = 450;
+  assert.equal(
+    runInNewContext(reportPageViewportExpression(".report-analysis-state"), context).fits,
+    false,
+  );
 });
 
 function evaluateSelectedFilters(monthWidth, categoryWidth) {
@@ -152,4 +163,46 @@ test("A718-05: rejects missing filter form instead of silently accepting an empt
     document: { querySelector: () => null },
   });
   assert.equal(result.fits, false);
+});
+
+function evaluateDailyMoney(rects, missingBalance = false, missingTable = false) {
+  const values = [{ rects: rects[0] }, { rects: rects[1] }];
+  const cells = [
+    {},
+    { querySelector: () => values[0], getBoundingClientRect: () => ({ left: 100, right: 300 }) },
+    {
+      querySelector: () => (missingBalance ? null : values[1]),
+      getBoundingClientRect: () => ({ left: 300, right: 500 }),
+    },
+    {},
+  ];
+  const table = { querySelectorAll: () => [{ children: cells }] };
+  return runInNewContext(cashFlowTableMoneyFitExpression(), {
+    document: {
+      querySelectorAll: () => (missingTable ? [] : [table]),
+      createRange: () => {
+        let value;
+        return {
+          selectNodeContents: (node) => {
+            value = node;
+          },
+          getClientRects: () => value.rects,
+        };
+      },
+    },
+  });
+}
+
+test("daily-table money checks actual padded text bounds, not the neighboring trend", () => {
+  const good = [
+    [{ left: 120, right: 290, width: 170 }],
+    [{ left: 310, right: 490, width: 180 }],
+  ];
+  assert.equal(evaluateDailyMoney(good).fits, true);
+  assert.equal(evaluateDailyMoney(good).checked, 2);
+  assert.equal(evaluateDailyMoney([good[0], [{ left: 310, right: 498, width: 188 }]]).fits, false);
+  assert.equal(evaluateDailyMoney([good[0], [{ left: 298, right: 490, width: 192 }]]).fits, false);
+  assert.equal(evaluateDailyMoney([good[0], []]).fits, false);
+  assert.equal(evaluateDailyMoney(good, true).fits, false);
+  assert.equal(evaluateDailyMoney(good, false, true).fits, false);
 });

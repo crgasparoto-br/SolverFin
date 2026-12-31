@@ -33,7 +33,7 @@ export function reportPageStyles(): string {
     .cash-flow-filters { grid-template-columns:minmax(12rem,1fr) minmax(10rem,.7fr) minmax(9rem,.7fr) auto; }
     .cash-flow-report-list { display:grid; gap:20px; }
     .cash-flow-summary-grid { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .cash-flow-table { border-collapse:collapse; font-variant-numeric:tabular-nums; min-width:760px; table-layout:fixed; width:100%; }
+    .cash-flow-table { border-collapse:collapse; font-variant-numeric:tabular-nums; min-width:760px; table-layout:auto; width:100%; }
     .cash-flow-table .cash-flow-col-date { width:15%; }
     .cash-flow-table .cash-flow-col-movement { width:20%; }
     .cash-flow-table .cash-flow-col-balance { width:20%; }
