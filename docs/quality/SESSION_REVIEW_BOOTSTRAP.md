@@ -47,7 +47,7 @@ A receita abaixo acompanha a suite de governanca dos workflows de contrato e evi
 # 62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22 (preparacao candidata), sem credenciais no checkout.
 : "${SOLVERFIN_PREFLIGHT_SKILL_ROOT:?informe o checkout antecipadamente verificado}"
 export SOLVERFIN_PREFLIGHT_SKILL_ROOT
-python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_target_preflight.py
+python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_target_preflight.py tests/test_session_review_release.py
 ```
 
 ## Ativacao operacional M2 no plano original — registro historico
