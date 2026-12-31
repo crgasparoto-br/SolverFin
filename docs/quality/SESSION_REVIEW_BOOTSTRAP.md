@@ -47,7 +47,7 @@ A receita abaixo acompanha a suite de governanca dos workflows de contrato e evi
 # 62ee7ae7c0d3c58c63304cfbc83805b1a18e8a22 (preparacao candidata), sem credenciais no checkout.
 : "${SOLVERFIN_PREFLIGHT_SKILL_ROOT:?informe o checkout antecipadamente verificado}"
 export SOLVERFIN_PREFLIGHT_SKILL_ROOT
-python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_target_preflight.py
+python -m pytest -q tests/test_session_review.py tests/test_session_review_packet.py tests/test_session_review_verifier.py tests/test_session_review_certificate.py tests/test_session_review_trusted_producers.py tests/test_session_review_target_preflight.py tests/test_session_review_release.py
 ```
 
 ## Ativacao operacional M2 no plano original — registro historico
@@ -145,3 +145,47 @@ instalação, e as falhas por ausência de certificado/autoridade permanecem
 falhas. Esta descrição não aprova o merge nem dispensa os gates vigentes.
 A PR de instalação não deve ser usada como ensaio operacional M2; o alvo
 prospectivo elegível é decisão separada, sem apagar nenhuma rejeição anterior.
+
+## Classificação de release — correção prospectiva #804
+
+O certificado de issue e o handoff de release são escopos distintos (Skill
+fixada, `docs/RELEASE.md` e `config/release-handoff.json`). Uma PR de issue,
+inclusive a própria correção #804, continua sujeita ao certificado próprio e
+a todos os controles vigentes. A autorização de preparar a correção não
+autoriza sua própria avaliação, seleção de alvo M2 ou alteração de política.
+
+Somente uma promoção real `develop` → `main` no mesmo repositório, com os
+tips protegidos autenticados, identidade da PR, prévia de dois pais exatos
+e árvore de promoção idêntica à de develop, inventário integral de commits,
+PRs integradas, issues e delta de árvores, pode ser classificada como release.
+Ref, título ou descrição isolados não provam essa classificação. Inventário
+incompleto, ausência de delta material, identidade alterada ou fontes do
+roteamento diferentes nas bases e no executor bloqueiam. Uma alteração ainda
+não instalada do próprio verificador não pode autorizar sua promoção.
+
+Os produtores existentes não criam certificado de issue, recibo de sessão
+ou aprovação para uma release. A rota de release permanece explicitamente
+bloqueada enquanto não houver handoff próprio com parecer autenticado.
+O diagnóstico do verificador reaproveita o inventário e CI oficial exata
+(Repository CI, Delivery audit workspace, Chrome quando aplicável e os
+gates obrigatórios), sem retirar as etapas da CI. Quando esses dados estão
+disponíveis, imprime os cinco itens do contrato oficial como insumo
+`PENDING, NOT READY`; não produz atestação de issue. Um job anterior à
+conclusão dos checks pode bloquear antes de produzir o insumo; ele não é
+um gate positivo de release e não se reexecuta teste terminal para apenas
+preencher esse relatório.
+
+Para a decisão externa de uma release genuína, conferir novamente a PR,
+HEAD/base/prévia, inventário completo, logs da prévia e resultados oficiais,
+parecer técnico de sessão independente e autorização de merge. Consolidar
+os cinco itens oficiais em evidência própria e executar o
+`scripts/release_handoff.py` da Skill fixada com os SHAs exatos; verificar
+a procedência de cada item antes da decisão. O validador confere a declaração,
+não autentica o parecer por si e não concede autoridade de publicação.
+Não tratar `approved` preenchido pelo implementador como revisão independente.
+Não há novo workflow ou protocolo de assinatura, nem aprovação automática;
+Delivery V2 e todos os checks obrigatórios permanecem inalterados.
+
+As falhas históricas de #803/#805 e da instalação administrativa #822
+continuam falhas, sem certificação retroativa. A separação futura não encerra
+a #804 por si só, não ativa revisão de sessão obrigatória e não homologa M2.

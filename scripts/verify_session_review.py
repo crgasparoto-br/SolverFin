@@ -36,7 +36,7 @@ TRUSTED_PATHS = (
     "scripts/prepare_session_review_packet.py",
     "scripts/session_review_packet_handoff.py",
     "scripts/session_review_certificate.py",
-    "scripts/session_review_handoff_layout.py",
+    "scripts/session_review_handoff_layout.py", "scripts/session_review_release.py",
     ".github/workflows/session-review-certificate.yml",
     "scripts/session_review_evidence.py",
     "scripts/session_review_evidence_transport.py",
@@ -182,6 +182,8 @@ def evaluate(repo: str, number: int, issue_number: int, run_id: str) -> int:
     try:
         watermark = review_watermark(repo, head)
         receipt["minimum_comment_id"] = watermark
+        from session_review_release import require_issue
+        require_issue(pr, repo, number, pr["base"]["sha"], head)
         require(type(issue_number) is int and issue_number > 0, "unambiguous canonical issue required")
         initial_policy_text, _ = collector.file_at(repo, POLICY_PATH, pr["base"]["sha"])
         initial = live_identity(repo, number, issue_number, initial_policy_text.encode())

@@ -139,8 +139,9 @@ def test_trusted_producer_runs_official_validator_or_fails_closed(tmp_path, monk
              "material_head_sha": MATERIAL,
              "result_only_changed_paths": [".audit/entregar-issue/handoff-ready.json"],
              "certificate": {"scope": {"issue_changed_paths": ["scripts/foo.py"]}}}
-    pr = {"state": "open", "base": {"sha": BASE, "ref": "develop"},
-          "head": {"sha": HEAD, "ref": "feature/governance"}}
+    pr = {"number": 10, "state": "open",
+          "base": {"sha": BASE, "ref": "develop", "repo": {"id": 123, "full_name": REPO}},
+          "head": {"sha": HEAD, "ref": "feature/governance", "repo": {"id": 123, "full_name": REPO}}}
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "issue_reference", return_value=9), \
          patch.object(collector, "layout_for_pr", return_value=__import__("session_review_handoff_layout").HandoffLayout(9, 10, False)), \
@@ -419,8 +420,8 @@ def test_policy_scoped_binder_never_falls_back_to_historical_certificate(tmp_pat
     from session_review_evidence_transport import write_routed_evidence
     from session_review_handoff_layout import HandoffLayout
     pr = {"state": "open", "number": 10, "body": "Refs #9",
-          "base": {"sha": BASE, "ref": "develop", "repo": {"full_name": REPO}},
-          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"full_name": REPO}}}
+          "base": {"sha": BASE, "ref": "develop", "repo": {"id": 123, "full_name": REPO}},
+          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"id": 123, "full_name": REPO}}}
     layout = HandoffLayout(9, 10, True)
     with patch.object(collector, "api", return_value=pr), \
          patch.object(collector, "layout_for_pr", return_value=layout), \
@@ -437,8 +438,8 @@ def test_historical_binder_uses_only_authenticated_regular_git_bytes(tmp_path):
     from session_review_evidence_transport import write_routed_evidence
     from session_review_handoff_layout import HandoffLayout, LEGACY_CERT
     pr = {"state": "open", "number": 10, "body": "Refs #9",
-          "base": {"sha": BASE, "ref": "develop", "repo": {"full_name": REPO}},
-          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"full_name": REPO}}}
+          "base": {"sha": BASE, "ref": "develop", "repo": {"id": 123, "full_name": REPO}},
+          "head": {"sha": HEAD, "ref": "fix/example", "repo": {"id": 123, "full_name": REPO}}}
     raw = json.dumps({"schema_version": 2, "status": "ready",
           "subject": {"repository": REPO, "pull_request_number": 10},
           "identity": {"base_sha": BASE, "material_head_sha": MATERIAL}}).encode()
