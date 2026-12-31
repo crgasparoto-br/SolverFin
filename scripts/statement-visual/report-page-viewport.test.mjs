@@ -194,10 +194,7 @@ function evaluateDailyMoney(rects, missingBalance = false, missingTable = false)
 }
 
 test("daily-table money checks actual padded text bounds, not the neighboring trend", () => {
-  const good = [
-    [{ left: 120, right: 290, width: 170 }],
-    [{ left: 310, right: 490, width: 180 }],
-  ];
+  const good = [[{ left: 120, right: 290, width: 170 }], [{ left: 310, right: 490, width: 180 }]];
   assert.equal(evaluateDailyMoney(good).fits, true);
   assert.equal(evaluateDailyMoney(good).checked, 2);
   assert.equal(evaluateDailyMoney([good[0], [{ left: 310, right: 498, width: 188 }]]).fits, false);

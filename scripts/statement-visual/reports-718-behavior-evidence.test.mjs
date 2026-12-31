@@ -275,7 +275,6 @@ test("#718 adapter rejects missing or overflowing daily-table monetary evidence 
   }
 });
 
-
 test("#718 adapter rejects unmeasured or overflowing desktop empty and error states", async () => {
   for (const state of ["empty", "filterError"]) {
     const missing = fixture();
