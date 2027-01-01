@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 
 import { collectReport718Evidence } from "./reports-718-behavior-evidence.mjs";
-import { trendAXProof } from "./reports-718-visual-predicates.mjs";
+import {
+  analysisLayerOrderExpression,
+  headingCurrencyVisibleExpression,
+  trendAXProof,
+} from "./reports-718-visual-predicates.mjs";
 
 function analysisNegative() {
   return {
@@ -399,4 +404,61 @@ test("#718 actual AX legend proof discriminates inaccessible currency chart and 
     collectReport718Evidence(async () => missing),
     { name: "AssertionError" },
   );
+});
+
+test("layer predicate takes the caller's block, without a shadowed binding", () => {
+  const makeLayer = (name, top) => ({
+    dataset: { analysisLayer: name },
+    getBoundingClientRect: () => ({ top, bottom: top + 20, height: 20 }),
+  });
+  const layers = [makeLayer("summary", 0), makeLayer("detail", 20)];
+  const block = { querySelectorAll: () => layers };
+  const expression = analysisLayerOrderExpression("block", ["summary", "detail"]);
+  const sandbox = {
+    blocks: [block],
+    getComputedStyle: () => ({ visibility: "visible", opacity: 1 }),
+  };
+  const evaluate = () => runInNewContext(`blocks.every((block) => ${expression})`, sandbox);
+  assert.equal(evaluate(), true);
+  layers.reverse();
+  assert.equal(evaluate(), false);
+  layers.reverse();
+  assert.equal(evaluate(), true);
+});
+
+test("currency predicate takes the caller's heading and rejects hidden glyphs", () => {
+  const glyph = { left: 1, right: 20, top: 1, bottom: 10, width: 19, height: 9 };
+  const heading = {
+    textContent: "Resumo - BRL",
+    lastChild: { nodeType: 3, data: "Resumo - BRL" },
+    parentElement: null,
+    getBoundingClientRect: () => ({ left: 0, right: 30, top: 0, bottom: 20 }),
+  };
+  const style = {
+    visibility: "visible",
+    display: "block",
+    opacity: 1,
+    overflowX: "visible",
+    overflowY: "visible",
+  };
+  const expression = headingCurrencyVisibleExpression("heading", "BRL");
+  const sandbox = {
+    heading,
+    Node: { TEXT_NODE: 3 },
+    getComputedStyle: () => style,
+    document: {
+      documentElement: { clientWidth: 40, clientHeight: 40 },
+      createRange: () => ({
+        setStart() {},
+        setEnd() {},
+        getClientRects: () => [glyph],
+      }),
+    },
+  };
+  const evaluate = () => runInNewContext(expression, sandbox);
+  assert.equal(evaluate(), true);
+  style.visibility = "hidden";
+  assert.equal(evaluate(), false);
+  style.visibility = "visible";
+  assert.equal(evaluate(), true);
 });

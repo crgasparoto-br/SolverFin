@@ -1,7 +1,6 @@
 /** Actual rendered currency suffix and visual layer order, not DOM text alone. */
 export function headingCurrencyVisibleExpression(headingExpression, currency) {
-  return `(() => {
-    const heading = ${headingExpression};
+  return `((heading) => {
     const currency = ${JSON.stringify(currency)};
     if (!heading || !heading.textContent.trimEnd().endsWith(' - ' + currency)) return false;
     const last = heading.lastChild;
@@ -25,12 +24,11 @@ export function headingCurrencyVisibleExpression(headingExpression, currency) {
         (style.overflowY !== 'visible' && (rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1)))) return false;
     }
     return true;
-  })()`;
+  })(${headingExpression})`;
 }
 
 export function analysisLayerOrderExpression(blockExpression, expectedLayers) {
-  return `(() => {
-    const block = ${blockExpression};
+  return `((block) => {
     if (!block) return false;
     const layers = Array.from(block.querySelectorAll('[data-analysis-layer]'));
     if (layers.map((layer) => layer.dataset.analysisLayer).join('|') !== ${JSON.stringify(expectedLayers.join("|"))}) return false;
@@ -40,7 +38,7 @@ export function analysisLayerOrderExpression(blockExpression, expectedLayers) {
       return style.visibility === 'visible' && Number(style.opacity) > 0 && bounds[i].height > 0 &&
         (i === 0 || bounds[i].top >= bounds[i - 1].bottom - 1);
     });
-  })()`;
+  })(${blockExpression})`;
 }
 
 /** Discriminates two regressions by mutating actual rendered nodes and restoring them. */
