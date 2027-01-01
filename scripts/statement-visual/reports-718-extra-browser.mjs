@@ -6,6 +6,13 @@ import {
   reportSelectedFilterFitExpression,
   trendMoneyTextFitExpression,
 } from "./report-page-viewport.mjs";
+import {
+  analysisLayerOrderExpression,
+  analysisNegativeControlExpression,
+  headingCurrencyVisibleExpression,
+  readTrendAX,
+  trendAXNegativeControl,
+} from "./reports-718-visual-predicates.mjs";
 
 /** Evidence from the real SSR cash-flow view, not category-evolution markup. */
 export async function validateCashFlow(cdp, context) {
@@ -29,6 +36,7 @@ export async function validateCashFlow(cdp, context) {
       const blocks = Array.from(document.querySelectorAll('.cash-flow-block'));
       const viewport = ${reportPageViewportExpression(".cash-flow-report-list")};
       return {
+        analysisOrder: blocks.length === 2 && blocks.every((block) => ${analysisLayerOrderExpression("block", ["summary", "visualization", "detail"])}),
         pageFitsViewport: viewport.fits,
         filterFit: ${reportSelectedFilterFitExpression(".cash-flow-filters")},
         trendMoney: ${trendMoneyTextFitExpression()},
@@ -123,7 +131,7 @@ export async function validateCashFlow(cdp, context) {
           const visibleHeight = Math.max(0, Math.min(bounds.bottom, innerHeight) - Math.max(bounds.top, 0));
           const money = Array.from(target.querySelectorAll('.sf-money[data-currency]'));
           const heading = target.querySelector('.report-layer-heading h2, .report-layer-heading h3');
-          const correctCurrency = heading?.textContent?.trim()?.endsWith(' - ${currency}') === true
+          const correctCurrency = ${headingCurrencyVisibleExpression("heading", currency)}
             && money.every((item) => item.getAttribute('data-currency') === '${currency}')
             && Array.from(target.querySelectorAll('.sf-money-currency'))
               .every((item) => getComputedStyle(item).display === 'none');
@@ -220,6 +228,61 @@ export async function validateCashFlow(cdp, context) {
         tableMoneyNegativeControl,
       );
     }
+    const analysisNegativeControl =
+      width === 1024
+        ? await evaluate(
+            cdp,
+            analysisNegativeControlExpression("#cash-flow-brl", "BRL", [
+              "summary",
+              "visualization",
+              "detail",
+            ]),
+          )
+        : null;
+    if (analysisNegativeControl) {
+      for (const proof of Object.values(analysisNegativeControl))
+        check(
+          proof.baseline && proof.observed && proof.restored,
+          "Cash flow hidden currency or inverted hierarchy not rejected",
+          proof,
+        );
+    }
+    check(measurements.analysisOrder, "Cash flow visual layer order is invalid", measurements);
+
+    const trendAX = [];
+    for (const currency of ["BRL", "USD"]) {
+      const selector = `#cash-flow-${currency.toLowerCase()} [data-analysis-layer="visualization"]`;
+      const contract = {
+        currency,
+        listName: `Saldo projetado em ${currency} por data selecionada`,
+        legend:
+          "Amostra de saldos diários. As barras representam a magnitude relativa; a tabela seguinte preserva todos os dias e movimentos.",
+      };
+      const proof = await readTrendAX(cdp, evaluate, selector, contract);
+      check(proof.fits, `Cash flow ${viewport} ${currency} trend is not accessible`, proof);
+      trendAX.push(proof);
+    }
+    const trendAXNegative =
+      width === 1024
+        ? await trendAXNegativeControl(
+            cdp,
+            evaluate,
+            '#cash-flow-brl [data-analysis-layer="visualization"]',
+            {
+              currency: "BRL",
+              listName: "Saldo projetado em BRL por data selecionada",
+              legend:
+                "Amostra de saldos diários. As barras representam a magnitude relativa; a tabela seguinte preserva todos os dias e movimentos.",
+            },
+          )
+        : null;
+    if (trendAXNegative)
+      check(
+        trendAXNegative.baseline && trendAXNegative.observed && trendAXNegative.restored,
+        "Cash flow accessibility negative control did not discriminate",
+        trendAXNegative,
+      );
+
     // A opcao Todas preserva o contrato multimoedas; em modo comum so uma moeda aparece.
     for (const selectedCurrency of ["BRL", "USD"]) {
       const selectedRoute = `/relatorios?view=cash-flow&referenceDate=${referenceDate}&horizonDays=30&currency=${selectedCurrency}`;
@@ -261,6 +324,9 @@ export async function validateCashFlow(cdp, context) {
       capturedSections,
       moneyNegativeControl,
       tableMoneyNegativeControl,
+      analysisNegativeControl,
+      trendAX,
+      trendAXNegative,
     });
   }
   return snapshots;

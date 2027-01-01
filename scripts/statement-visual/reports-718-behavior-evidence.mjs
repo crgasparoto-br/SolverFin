@@ -55,6 +55,10 @@ export async function collectReport718Evidence(readEvidence) {
     assert.ok(measurements.currencies?.includes("BRL"));
     assert.ok(measurements.currencies?.includes("USD"));
     assert.equal(measurements.currenciesComplete, true);
+    assert.equal(measurements.analysisOrder, true);
+    if (viewport === "1366x768") assertAnalysisNegative(scenario.analysisNegativeControl);
+    assertTrendAX(scenario.trendAX, "evolution");
+    if (viewport === "1366x768") assertAXNegative(scenario.trendAXNegative);
     assert.equal(measurements.globalOverflow, false);
     assert.equal(
       measurements.filterFit?.fits,
@@ -80,6 +84,10 @@ export async function collectReport718Evidence(readEvidence) {
     assert.ok(proof, `${fileName} lacks real cash-flow evidence for ${viewport}.`);
     assert.match(proof.route, /view=cash-flow/);
     assert.equal(proof.measurements?.pageFitsViewport, true);
+    assert.equal(proof.measurements?.analysisOrder, true);
+    if (viewport === "1024x768") assertAnalysisNegative(proof.analysisNegativeControl);
+    assertTrendAX(proof.trendAX, "cash-flow");
+    if (viewport === "1024x768") assertAXNegative(proof.trendAXNegative);
     assert.equal(proof.measurements?.filterFit?.fits, true, `${viewport} cuts cash-flow filters`);
     assert.equal(proof.measurements?.trendMoney?.fits, true, `${viewport} has overlapping money`);
     assert.equal(
@@ -164,7 +172,41 @@ export async function collectReport718Evidence(readEvidence) {
         "uncontained-viewport",
         "overlapping-money",
         "compressed-daily-table-money",
+        "hidden-currency-heading",
+        "inverted-analysis-layer-order",
       ],
     },
   };
+}
+
+function assertAnalysisNegative(control) {
+  for (const key of ["currency", "order"]) {
+    for (const phase of ["baseline", "observed", "restored"])
+      assert.equal(control?.[key]?.[phase], true, `${key} ${phase} not proved`);
+  }
+}
+
+function assertTrendAX(proofs, kind) {
+  assert.equal(proofs?.length, 2, `${kind} AX proof must cover both currencies`);
+  for (const currency of ["BRL", "USD"]) {
+    const matches = proofs.filter((proof) => proof.currency === currency);
+    assert.equal(matches.length, 1);
+    const proof = matches[0];
+    assert.equal(
+      proof.listName,
+      kind === "cash-flow"
+        ? `Saldo projetado em ${currency} por data selecionada`
+        : "Resultado por período",
+    );
+    assert.ok(Number.isInteger(proof.pointCount) && proof.pointCount > 0);
+    assert.equal(proof.accessiblePointCount, proof.pointCount);
+    assert.equal(proof.legendAccessible, true);
+    assert.equal(proof.fits, true);
+  }
+}
+
+function assertAXNegative(proof) {
+  assert.equal(proof?.baseline, true);
+  assert.equal(proof?.observed, true);
+  assert.equal(proof?.restored, true);
 }

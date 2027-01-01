@@ -2,6 +2,28 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { collectReport718Evidence } from "./reports-718-behavior-evidence.mjs";
+import { trendAXProof } from "./reports-718-visual-predicates.mjs";
+
+function analysisNegative() {
+  return {
+    currency: { baseline: true, observed: true, restored: true },
+    order: { baseline: true, observed: true, restored: true },
+  };
+}
+
+function axFixture(kind) {
+  return ["BRL", "USD"].map((currency) => ({
+    currency,
+    listName:
+      kind === "cash-flow"
+        ? `Saldo projetado em ${currency} por data selecionada`
+        : "Resultado por período",
+    pointCount: 3,
+    accessiblePointCount: 3,
+    legendAccessible: true,
+    fits: true,
+  }));
+}
 
 function fixture() {
   const sections = ["1366x768", "1024x768", "390x844", "320x740"].flatMap((viewport) =>
@@ -23,12 +45,17 @@ function fixture() {
       filterFit: { fits: true },
       trendMoney: { fits: true, checked: 6, violations: [] },
       tableMoney: { fits: true, checked: 120, violations: [] },
+      analysisOrder: true,
       blockCurrencies: ["BRL", "USD"],
       tableScrollLocal: true,
       trendScrollLocal: true,
     },
     moneyNegativeControl:
       viewport === "320x740" ? { baseline: true, observed: true, restored: true } : null,
+    analysisNegativeControl: viewport === "1024x768" ? analysisNegative() : null,
+    trendAX: axFixture("cash-flow"),
+    trendAXNegative:
+      viewport === "1024x768" ? { baseline: true, observed: true, restored: true } : null,
     tableMoneyNegativeControl:
       viewport === "1024x768" ? { baseline: true, observed: true, restored: true } : null,
     capturedSections: ["BRL", "USD"].flatMap((currency) =>
@@ -91,10 +118,15 @@ function fixture() {
       viewport,
       capturedSections: sections.filter((section) => section.viewport === viewport),
       filterNegativeControl: viewport === "1366x768" ? { rejected: true, restored: true } : null,
+      analysisNegativeControl: viewport === "1366x768" ? analysisNegative() : null,
+      trendAX: axFixture("evolution"),
+      trendAXNegative:
+        viewport === "1366x768" ? { baseline: true, observed: true, restored: true } : null,
       measurements: {
         filterFit: { fits: true },
         currencies: ["BRL", "USD"],
         currenciesComplete: true,
+        analysisOrder: true,
         globalOverflow: false,
         longLabelsReadable: true,
         trendFitsWithoutScroll: true,
@@ -284,4 +316,87 @@ test("#718 adapter rejects unmeasured or overflowing desktop empty and error sta
     overflowing[state].measurements.pageFitsViewport = false;
     await assert.rejects(collectReport718Evidence(async () => overflowing));
   }
+});
+
+test("#718 rejects missing genuine currency-heading and visual-order observations", async () => {
+  await collectReport718Evidence(async () => fixture());
+  for (const [surface, index] of [
+    ["multiCurrency", 0],
+    ["cashFlow", 1],
+  ]) {
+    for (const key of ["currency", "order"]) {
+      for (const phase of ["baseline", "observed", "restored"]) {
+        const invalid = fixture();
+        invalid[surface][index].analysisNegativeControl[key][phase] = false;
+        await assert.rejects(collectReport718Evidence(async () => invalid));
+      }
+    }
+    const reordered = fixture();
+    reordered[surface][index].measurements.analysisOrder = false;
+    await assert.rejects(collectReport718Evidence(async () => reordered));
+    const absent = fixture();
+    delete absent[surface][index].analysisNegativeControl;
+    await assert.rejects(collectReport718Evidence(async () => absent));
+  }
+});
+
+test("#718 actual AX legend proof discriminates inaccessible currency chart and point text", async () => {
+  const node = (id, role, name, childIds = []) => ({
+    nodeId: id,
+    role: { value: role },
+    name: { value: name },
+    childIds,
+    ignored: false,
+  });
+  const nodes = [
+    node("region", "region", "Visualização em BRL", ["legend", "list"]),
+    node("legend", "StaticText", "Amostra de saldos diários"),
+    node("list", "list", "Saldo projetado em BRL por data selecionada", ["item"]),
+    node("item", "listitem", "", ["date", "amount"]),
+    node("date", "StaticText", "01/01/2027"),
+    node("amount", "StaticText", "R$ 10,00"),
+  ];
+  const contract = {
+    currency: "BRL",
+    listName: "Saldo projetado em BRL por data selecionada",
+    points: [{ label: "01/01/2027", amount: "R$ 10,00" }],
+    legend: "Amostra de saldos diários",
+  };
+  assert.equal(trendAXProof(nodes, contract).fits, true);
+  for (const id of ["region", "legend", "list", "item", "date", "amount"]) {
+    const mutated = structuredClone(nodes);
+    mutated.find((entry) => entry.nodeId === id).ignored = true;
+    assert.equal(trendAXProof(mutated, contract).fits, false, id);
+  }
+  const otherCurrency = structuredClone(nodes);
+  otherCurrency[0].name.value = "Visualização em USD";
+  assert.equal(trendAXProof(otherCurrency, contract).fits, false);
+  for (const surface of ["multiCurrency", "cashFlow"]) {
+    for (const field of [
+      "fits",
+      "legendAccessible",
+      "accessiblePointCount",
+      "listName",
+      "pointCount",
+    ]) {
+      const evidence = fixture();
+      evidence[surface][2].trendAX[1][field] = false;
+      await assert.rejects(
+        collectReport718Evidence(async () => evidence),
+        { name: "AssertionError" },
+      );
+    }
+  }
+  const hidden = fixture();
+  hidden.cashFlow[1].trendAXNegative.restored = false;
+  await assert.rejects(
+    collectReport718Evidence(async () => hidden),
+    { name: "AssertionError" },
+  );
+  const missing = fixture();
+  delete missing.multiCurrency[0].trendAX;
+  await assert.rejects(
+    collectReport718Evidence(async () => missing),
+    { name: "AssertionError" },
+  );
 });

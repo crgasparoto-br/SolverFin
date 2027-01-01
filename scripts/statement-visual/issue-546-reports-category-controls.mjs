@@ -41,7 +41,7 @@ try {
   const seeded = await seedScenario(browser.cdp);
   report.desktop = await validateDesktop(browser.cdp, seeded);
   report.mobile = await validateMobile(browser.cdp, seeded);
-  report.apiError = await validateApiError(browser.cdp);
+  report.apiError = await validateApiError(browser.cdp, seeded);
 } catch (error) {
   failures.push({ message: "Issue 546 visual validation crashed", details: serializeError(error) });
 } finally {
@@ -237,7 +237,7 @@ async function validateDesktop(cdp, seeded) {
   return { viewport: "1440x900", interaction, measurements, screenshot: screenshots.at(-1) };
 }
 
-async function validateApiError(cdp) {
+async function validateApiError(cdp, seeded) {
   await setViewport(cdp, 1024, 700);
   await navigateWithRetry(
     cdp,
@@ -245,13 +245,69 @@ async function validateApiError(cdp) {
     "issue 546 api error",
   );
   await waitForState(cdp, "api-error");
-  const measurements = await evaluate(cdp, measurementExpression());
+  const measurements = await evaluate(cdp, measurementExpression(".report-analysis-state"));
   await screenshot(cdp, join(outputDir, "issue-546-reports-category-controls-api-error.png"));
   screenshots.push("issue-546-reports-category-controls-api-error.png");
 
   check(measurements.state === "api-error", "Safe API error state was not rendered", measurements);
   check(!measurements.hasReadyReport, "API error exposed a partial ready report", measurements);
-  return { viewport: "1024x700", measurements, screenshot: screenshots.at(-1) };
+  check(
+    measurements.pageFitsViewport,
+    "Desktop API error leaks horizontal overflow or lacks its state wrapper",
+    measurements,
+  );
+  check(
+    measurements.retryHref === measurements.route,
+    "Desktop API error retry lost its filter context",
+    measurements,
+  );
+  const errorScreenshot = screenshots.at(-1);
+  const recoverySelection = await evaluate(
+    cdp,
+    `(() => {
+    const form = document.querySelector('form.evolution-filters');
+    const origin = form?.querySelector('select[name="origin"]');
+    const start = form?.querySelector('input[name="start"]');
+    if (!(form instanceof HTMLFormElement) || !(origin instanceof HTMLSelectElement) || !(start instanceof HTMLInputElement)) return { queued: false };
+    origin.value = ${JSON.stringify(`account:${seeded.accountId}`)};
+    start.value = ${JSON.stringify(seeded.month)};
+    if (origin.value !== ${JSON.stringify(`account:${seeded.accountId}`)} || start.value !== ${JSON.stringify(seeded.month)}) return { queued: false };
+    setTimeout(() => form.requestSubmit(), 0);
+    return { queued: true };
+  })()`,
+  );
+  check(
+    recoverySelection.queued,
+    "Desktop API error did not permit correction of the filters",
+    recoverySelection,
+  );
+  await waitForState(cdp, "ready");
+  const recovery = await evaluate(cdp, measurementExpression());
+  await screenshot(cdp, join(outputDir, "issue-546-reports-category-controls-api-recovered.png"));
+  screenshots.push("issue-546-reports-category-controls-api-recovered.png");
+  check(
+    recovery.hasReadyReport && recovery.pageFitsViewport,
+    "Corrected report did not recover within the desktop viewport",
+    recovery,
+  );
+  check(
+    recovery.accountId === seeded.accountId && recovery.cardId === null,
+    "Recovered report lost corrected origin",
+    recovery,
+  );
+  const recoveredUrl = new URL(recovery.route, baseUrl);
+  check(
+    recoveredUrl.searchParams.get("start") === seeded.month,
+    "Recovered report lost corrected period",
+    recovery,
+  );
+  return {
+    viewport: "1024x700",
+    measurements,
+    screenshot: errorScreenshot,
+    recovery,
+    recoveryScreenshot: screenshots.at(-1),
+  };
 }
 
 async function validateMobile(cdp, seeded) {
@@ -289,16 +345,18 @@ async function validateMobile(cdp, seeded) {
   return { viewport: "390x844", measurements, screenshot: screenshots.at(-1) };
 }
 
-function measurementExpression() {
+function measurementExpression(boundarySelector = ".currency-report-list") {
   return `(() => {
     const scroller = document.querySelector('.evolution-table-scroll');
     const form = document.querySelector('.evolution-filters');
     const style = form ? getComputedStyle(form) : null;
     const url = new URL(window.location.href);
-    const pageViewport = ${reportPageViewportExpression()};
+    const pageViewport = ${reportPageViewportExpression(boundarySelector)};
     return {
       state: document.querySelector('[data-report-state]')?.getAttribute('data-report-state') || '',
       hasReadyReport: Boolean(document.querySelector('[data-report-state="ready"]')),
+      route: url.pathname + url.search,
+      retryHref: document.querySelector('.report-retry')?.getAttribute('href') ?? null,
       viewportWidth: window.innerWidth,
       pageFitsViewport: pageViewport.fits,
       pageViewport,

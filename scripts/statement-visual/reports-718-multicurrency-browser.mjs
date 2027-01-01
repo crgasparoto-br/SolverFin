@@ -4,6 +4,13 @@ import {
   reportPageViewportExpression,
   reportSelectedFilterFitExpression,
 } from "./report-page-viewport.mjs";
+import {
+  analysisLayerOrderExpression,
+  analysisNegativeControlExpression,
+  headingCurrencyVisibleExpression,
+  readTrendAX,
+  trendAXNegativeControl,
+} from "./reports-718-visual-predicates.mjs";
 
 /** Chrome proof of independently scoped BRL and USD analytics across viewports. */
 export async function validateMultiCurrency(cdp, month, context) {
@@ -40,6 +47,7 @@ export async function validateMultiCurrency(cdp, month, context) {
             && money.every((node) => node.getAttribute('data-currency') === currency)
             && Boolean(block.querySelector('[data-emphasis="true"]'));
         }),
+        analysisOrder: blocks.length === 2 && blocks.every((block) => ${analysisLayerOrderExpression("block", ["summary", "visualization", "highlights", "detail"])}),
         globalOverflow: !pageViewport.fits,
         filterFit: ${reportSelectedFilterFitExpression(".evolution-filters")},
         pageViewport,
@@ -97,7 +105,7 @@ export async function validateMultiCurrency(cdp, month, context) {
                 : Boolean(target.querySelector('table, .sf-table-wrap'));
             return {
               visible: bounds.top >= -2 && bounds.top <= viewportHeight - 100 && visibleHeight >= 100,
-              correctCurrency: title?.textContent?.endsWith(' - ${currency}') === true && !duplicateCurrency,
+              correctCurrency: ${headingCurrencyVisibleExpression("title", currency)} && !duplicateCurrency,
               hasContent,
               viewportTop: Math.round(bounds.top),
               visibleHeight: Math.round(visibleHeight),
@@ -161,6 +169,56 @@ export async function validateMultiCurrency(cdp, month, context) {
         "Evolution desktop negative control missed selected-value clipping",
         filterNegativeControl,
       );
+    const analysisNegativeControl =
+      width === 1366
+        ? await evaluate(
+            cdp,
+            analysisNegativeControlExpression(
+              '[data-report-analysis="a5"][data-currency="BRL"]',
+              "BRL",
+              ["summary", "visualization", "highlights", "detail"],
+            ),
+          )
+        : null;
+    if (analysisNegativeControl) {
+      for (const proof of Object.values(analysisNegativeControl))
+        check(
+          proof.baseline && proof.observed && proof.restored,
+          "Evolution hidden currency or inverted hierarchy not rejected",
+          proof,
+        );
+    }
+    check(measurements.analysisOrder, "Evolution visual layer order is invalid", measurements);
+
+    const trendAX = [];
+    for (const currency of ["BRL", "USD"]) {
+      const selector = `[data-report-analysis="a5"][data-currency="${currency}"] [data-analysis-layer="visualization"]`;
+      const proof = await readTrendAX(cdp, evaluate, selector, {
+        currency,
+        listName: "Resultado por período",
+      });
+      check(proof.fits, `Evolution ${width}x${height} ${currency} trend is not accessible`, proof);
+      trendAX.push(proof);
+    }
+    const trendAXNegative =
+      width === 1366
+        ? await trendAXNegativeControl(
+            cdp,
+            evaluate,
+            '[data-report-analysis="a5"][data-currency="BRL"] [data-analysis-layer="visualization"]',
+            {
+              currency: "BRL",
+              listName: "Resultado por período",
+            },
+          )
+        : null;
+    if (trendAXNegative)
+      check(
+        trendAXNegative.baseline && trendAXNegative.observed && trendAXNegative.restored,
+        "Evolution accessibility negative control did not discriminate",
+        trendAXNegative,
+      );
+
     check(measurements.longLabelsReadable, "Reports category labels are truncated", measurements);
     check(
       measurements.trendFitsWithoutScroll,
@@ -186,6 +244,9 @@ export async function validateMultiCurrency(cdp, month, context) {
       measurements,
       capturedSections,
       filterNegativeControl,
+      analysisNegativeControl,
+      trendAX,
+      trendAXNegative,
     });
   }
   // Layout de 12 meses em uma única linha constitui um breakpoint diferente
