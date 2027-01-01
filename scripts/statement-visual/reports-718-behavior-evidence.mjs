@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { cashFlowCurrencyPopulationMatches } from "./reports-718-visual-predicates.mjs";
 
 /** Validate the actual Chrome capture emitted by the #718 scenario, not a sibling's proof. */
 export async function collectReport718Evidence(readEvidence) {
@@ -98,8 +99,18 @@ export async function collectReport718Evidence(readEvidence) {
     assert.ok(Number.isInteger(proof.measurements?.tableMoney?.checked));
     assert.ok(proof.measurements.tableMoney.checked > 0);
     assert.deepEqual(proof.measurements.tableMoney.violations, []);
-    assert.ok(proof.measurements?.blockCurrencies?.includes("BRL"));
-    assert.ok(proof.measurements?.blockCurrencies?.includes("USD"));
+    assert.ok(
+      cashFlowCurrencyPopulationMatches(
+        proof.measurements?.expectedBlockCurrencies,
+        proof.measurements?.blockCurrencies,
+      ),
+      `${viewport} cash-flow currency population mismatch`,
+    );
+    assert.equal(
+      proof.measurements?.currencyBlocksScoped,
+      true,
+      `${viewport} cash-flow currency scope mismatch`,
+    );
     if (viewport === "390x844" || viewport === "320x740") {
       assert.equal(proof.measurements?.tableScrollLocal, true);
       assert.equal(proof.measurements?.trendScrollLocal, true);

@@ -41,6 +41,21 @@ export function analysisLayerOrderExpression(blockExpression, expectedLayers) {
   })(${blockExpression})`;
 }
 
+/** The projection's independent currency population must match every rendered block. */
+export function cashFlowCurrencyPopulationMatches(expected, rendered) {
+  const valid = (currencies) =>
+    Array.isArray(currencies) &&
+    currencies.every((currency) => typeof currency === "string" && /^[A-Z]{3}$/u.test(currency)) &&
+    new Set(currencies).size === currencies.length &&
+    ["BRL", "USD"].every((currency) => currencies.includes(currency));
+  return (
+    valid(expected) &&
+    valid(rendered) &&
+    expected.length === rendered.length &&
+    expected.every((currency) => rendered.includes(currency))
+  );
+}
+
 /** Discriminates two regressions by mutating actual rendered nodes and restoring them. */
 export function analysisNegativeControlExpression(selector, currency, layers) {
   const headingProof = headingCurrencyVisibleExpression("heading", currency);

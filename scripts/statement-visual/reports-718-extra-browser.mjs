@@ -9,6 +9,7 @@ import {
 import {
   analysisLayerOrderExpression,
   analysisNegativeControlExpression,
+  cashFlowCurrencyPopulationMatches,
   headingCurrencyVisibleExpression,
   readTrendAX,
   trendAXNegativeControl,
@@ -30,13 +31,32 @@ export async function validateCashFlow(cdp, context) {
     await setViewport(cdp, width, height);
     await navigateWithRetry(cdp, `${baseUrl}${route}`, `cash flow ${viewport}`);
     await waitForState(cdp, "ready");
+    // The backend projection is the source for the all-currencies UI population;
+    // earlier registered scenarios legitimately create additional active currencies.
+    const expectedBlockCurrencies = await evaluate(
+      cdp,
+      `(async () => {
+      const response = await fetch(${JSON.stringify(`/api/cash-flow-projection?referenceDate=${referenceDate}&horizonDays=30`)}, { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) throw new Error('Cash flow projection oracle HTTP ' + response.status);
+      const projection = await response.json();
+      if (projection.referenceDate !== ${JSON.stringify(referenceDate)} || projection.horizonDays !== 30 || !Array.isArray(projection.currencyBlocks))
+        throw new Error('Cash flow projection oracle returned the wrong window or shape');
+      return projection.currencyBlocks.map((block) => block.currency);
+    })()`,
+    );
     const measurements = await evaluate(
       cdp,
       `(() => {
       const blocks = Array.from(document.querySelectorAll('.cash-flow-block'));
       const viewport = ${reportPageViewportExpression(".cash-flow-report-list")};
       return {
-        analysisOrder: blocks.length === 2 && blocks.every((block) => ${analysisLayerOrderExpression("block", ["summary", "visualization", "detail"])}),
+        analysisOrder: blocks.every((block) => ${analysisLayerOrderExpression("block", ["summary", "visualization", "detail"])}),
+        currencyBlocksScoped: blocks.every((block) => {
+          const currency = block.querySelector('.report-layer-topline h2')?.textContent?.trim()?.split(' - ').at(-1);
+          const monetaryNodes = Array.from(block.querySelectorAll('.sf-money[data-currency]'));
+          return currency && block.id === 'cash-flow-' + currency.toLowerCase() && monetaryNodes.length > 0 &&
+            monetaryNodes.every((node) => node.getAttribute('data-currency') === currency);
+        }),
         pageFitsViewport: viewport.fits,
         filterFit: ${reportSelectedFilterFitExpression(".cash-flow-filters")},
         trendMoney: ${trendMoneyTextFitExpression()},
@@ -75,6 +95,13 @@ export async function validateCashFlow(cdp, context) {
         }),
       };
     })()`,
+    );
+    measurements.expectedBlockCurrencies = expectedBlockCurrencies;
+    check(
+      cashFlowCurrencyPopulationMatches(expectedBlockCurrencies, measurements.blockCurrencies) &&
+        measurements.currencyBlocksScoped,
+      `Cash flow ${viewport} currency population or monetary scope differs from projection`,
+      measurements,
     );
     check(measurements.pageFitsViewport, `Cash flow ${viewport} expands the page`, measurements);
     check(

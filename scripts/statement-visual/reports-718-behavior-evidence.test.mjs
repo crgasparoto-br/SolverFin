@@ -52,6 +52,8 @@ function fixture() {
       tableMoney: { fits: true, checked: 120, violations: [] },
       analysisOrder: true,
       blockCurrencies: ["BRL", "USD"],
+      expectedBlockCurrencies: ["BRL", "USD"],
+      currencyBlocksScoped: true,
       tableScrollLocal: true,
       trendScrollLocal: true,
     },
@@ -461,4 +463,31 @@ test("currency predicate takes the caller's heading and rejects hidden glyphs", 
   assert.equal(evaluate(), false);
   style.visibility = "visible";
   assert.equal(evaluate(), true);
+});
+
+test("cash-flow adapter validates every projected currency, not a fixed count", async () => {
+  const expanded = fixture();
+  for (const { measurements } of expanded.cashFlow) {
+    measurements.blockCurrencies.push("EUR");
+    measurements.expectedBlockCurrencies.push("EUR");
+  }
+  await collectReport718Evidence(async () => expanded);
+  for (const change of [
+    (m) => m.blockCurrencies.pop(),
+    (m) => m.blockCurrencies.push("JPY"),
+    (m) => m.blockCurrencies.push("EUR"),
+    (m) => {
+      m.currencyBlocksScoped = false;
+    },
+    (m) => {
+      delete m.expectedBlockCurrencies;
+    },
+    (m) => {
+      m.analysisOrder = false;
+    },
+  ]) {
+    const invalid = structuredClone(expanded);
+    change(invalid.cashFlow[0].measurements);
+    await assert.rejects(collectReport718Evidence(async () => invalid));
+  }
 });
