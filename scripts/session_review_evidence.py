@@ -423,7 +423,10 @@ def main() -> int:
             # Existing read-only job cannot activate scoped routing or fall back
             # after a protected policy explicitly selects this PR.
             require(args.junit is not None, "legacy route requires local JUnit")
-            from session_review import POLICY_PATH
+            from session_review import POLICY_PATH, TECHNICAL_REVIEW_TARGET
+            require((args.repo, args.pr) != (TECHNICAL_REVIEW_TARGET["repository"],
+                                            TECHNICAL_REVIEW_TARGET["pull_request"]),
+                    "exact technical-review target requires isolated trusted evidence routing")
             policy = strict_json((Path(__file__).resolve().parents[1] / POLICY_PATH).read_text())
             from session_review_handoff_layout import select_layout
             select_layout(policy, 1, args.pr)  # Reject malformed protected routing.

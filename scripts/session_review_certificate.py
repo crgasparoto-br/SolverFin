@@ -148,6 +148,8 @@ def produce(repo: str, pr_number: int, base: str, head: str, run_id: int,
             and pr.get("head", {}).get("sha") == head
             and pr.get("base", {}).get("ref") in {"develop", "main"},
             "authenticated PR base/head changed")
+    require(collector.technical_review_route(repo, pr_number, base, head) is None,
+            "legacy certificate not applicable to authorized technical review; no attestation produced")
     from session_review_release import require_issue
     require_issue(pr, repo, pr_number, base, head)
     issue = collector.issue_reference(pr)

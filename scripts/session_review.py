@@ -22,6 +22,12 @@ SHA = re.compile(r"[0-9a-f]{40}\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 MAX_BODY = 60000
 PROVENANCE_TYPE = "github-implementation-provenance"
+TECHNICAL_REVIEW_TARGET = {
+    "repository": "crgasparoto-br/SolverFin", "issue": 718,
+    "pull_request": 827, "base_ref": "develop",
+    "authorization": "https://github.com/crgasparoto-br/SolverFin/pull/827#issuecomment-8307570082",
+}
+TECHNICAL_REVIEW_OPTION = "technical_review_327"
 
 
 def digest(raw: bytes) -> str:
@@ -57,11 +63,21 @@ def validate_provenance_policy_option(policy: dict) -> None:
     """Check opt-in shape in enabled and disabled trusted session modes."""
     baseline = {"schema_version", "mode", "assurance", "acknowledgement", "operators"}
     require(isinstance(policy, dict) and baseline <= set(policy)
-            and set(policy) <= baseline | {"implementation_provenance", "handoff_layout"},
+            and set(policy) <= baseline | {"implementation_provenance", "handoff_layout", TECHNICAL_REVIEW_OPTION},
             "unexpected policy fields")
+    if TECHNICAL_REVIEW_OPTION in policy:
+        target = policy[TECHNICAL_REVIEW_OPTION]
+        require(isinstance(target, dict) and target == TECHNICAL_REVIEW_TARGET
+                and type(target["issue"]) is int and type(target["pull_request"]) is int
+                and policy["mode"] == "enabled",
+                "invalid exact-target technical review policy")
     if "handoff_layout" in policy:
         from session_review_handoff_layout import select_layout
         select_layout(policy, 1, 1)  # Validate shape only; never activate a target here.
+        require(TECHNICAL_REVIEW_OPTION not in policy
+                or not select_layout(policy, TECHNICAL_REVIEW_TARGET["issue"],
+                                     TECHNICAL_REVIEW_TARGET["pull_request"]).scoped,
+                "conflicting technical review and scoped certificate policies")
     if "implementation_provenance" in policy:
         provenance = policy["implementation_provenance"]
         require(isinstance(provenance, dict) and set(provenance) == {"mode", "type"}
