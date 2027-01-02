@@ -99,7 +99,6 @@ Ainda exigidos para ativacao:
 
 Esta etapa nao toca runtime financeiro nem reduz seguranca. F-714-06 continua pendente. O modo aprovado futuramente continuara sendo revisao de sessao de operador unico, nao auditoria humana de terceiro.
 
-
 ## Decisão prospectiva de 02/01/2027: rotação pontual para #727/#831
 
 A proprietária autorizou a adoção da Skill #327 **somente para #727/#831 com destino a develop** às 17h01 BRT ([decisão específica](https://github.com/crgasparoto-br/SolverFin/issues/727#issuecomment-8315529121)). Às 17h07 BRT autorizou a instalação pontual em ambas as bases exatas ([autorização técnica](https://github.com/crgasparoto-br/SolverFin/issues/727#issuecomment-8315627690)): main `d2845987f6c8ff11be3551747615ccd3f27defc7`, develop `c1562b29a0e272d1aa1ba86fd9c1293c1a4684b9`. A #718 foi concluída pela #827 integrada; sua autoridade, pareceres, resultados, rejeições e registro histórico permanecem intactos. A decisão rotaciona o seletor único prospectivamente; não reabre nem reclassifica #827, nem transfere certificados, cobertura ou pareceres. A #758 e a OBL011 histórica da #727 permanecem preservadas, sem recertificação retroativa.
