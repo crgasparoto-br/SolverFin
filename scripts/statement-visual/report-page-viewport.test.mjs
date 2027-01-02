@@ -121,7 +121,7 @@ test("supports an explicit viewport boundary for cash-flow and SSR error states"
   );
 });
 
-function evaluateSelectedFilters(monthWidth, categoryWidth) {
+function evaluateSelectedFilters(monthWidth, categoryWidth, collapsed = false, canOpen = true) {
   const fields = [
     { name: "month", tagName: "INPUT", type: "month", value: "2026-10", width: monthWidth },
     {
@@ -131,8 +131,16 @@ function evaluateSelectedFilters(monthWidth, categoryWidth) {
       width: categoryWidth,
     },
   ];
-  for (const field of fields) field.getBoundingClientRect = () => ({ width: field.width });
-  const form = { querySelectorAll: () => fields };
+  const details = collapsed ? { open: false, querySelector: () => trigger } : null;
+  const trigger = {
+    getBoundingClientRect: () => ({ height: 44 }),
+    click: () => {
+      if (canOpen) details.open = !details.open;
+    },
+  };
+  for (const field of fields)
+    field.getBoundingClientRect = () => ({ width: !details || details.open ? field.width : 0 });
+  const form = { querySelectorAll: () => fields, closest: () => details };
   const context = {
     document: {
       querySelector: () => form,
@@ -143,7 +151,7 @@ function evaluateSelectedFilters(monthWidth, categoryWidth) {
     getComputedStyle: (node) =>
       node === form
         ? { gridTemplateColumns: "280px 280px 280px" }
-        : { font: "14px Arial", paddingLeft: "12px", paddingRight: "12px" },
+        : { font: "14px Arial", visibility: "visible", paddingLeft: "12px", paddingRight: "12px" },
   };
   return runInNewContext(reportSelectedFilterFitExpression(".installment-filters"), context);
 }
@@ -156,6 +164,15 @@ test("A718-05: catches visually clipped selected values even without global over
   assert.equal(clipped.controls[0].fits, false);
   assert.equal(clipped.controls[1].fits, false);
   assert.equal(evaluateSelectedFilters(280, 280).fits, true);
+});
+
+test("A718-05: opens progressive filters for real width measurement and restores them", () => {
+  const proof = evaluateSelectedFilters(280, 280, true);
+  assert.equal(proof.fits, true);
+  for (const field of ["wasClosed", "triggerVisible", "opened", "restored"])
+    assert.equal(proof.disclosure[field], true);
+  assert.equal(evaluateSelectedFilters(280, 280, true, false).fits, false);
+  assert.equal(evaluateSelectedFilters(150, 155, true).fits, false);
 });
 
 test("A718-05: rejects missing filter form instead of silently accepting an empty set", () => {

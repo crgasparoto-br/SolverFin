@@ -341,6 +341,15 @@ function renderCategoryEvolutionAnalysis(
     periodCount: analysis.periodCount,
     summaryItems: [
       {
+        label: "Resultado",
+        emphasis: true,
+        primaryHtml: renderMoney({
+          amountMinor: analysis.summary.resultMinor,
+          currency: analysis.currency,
+        }),
+        tone: analysis.summary.resultMinor < 0 ? "negative" : "information",
+      },
+      {
         label: "Receitas",
         primaryHtml: renderMoney({
           amountMinor: analysis.summary.incomeMinor,
@@ -355,15 +364,6 @@ function renderCategoryEvolutionAnalysis(
           currency: analysis.currency,
         }),
         tone: "negative",
-      },
-      {
-        label: "Resultado",
-        emphasis: true,
-        primaryHtml: renderMoney({
-          amountMinor: analysis.summary.resultMinor,
-          currency: analysis.currency,
-        }),
-        tone: analysis.summary.resultMinor < 0 ? "negative" : "information",
       },
       {
         label: "Resultado médio",
@@ -454,7 +454,7 @@ function renderEvolutionFilterForm(
   const currencyOptions = renderReportCurrencyOptions(filters.currency || "all", currencies);
 
   return `
-    <section class="panel report-filter-panel" aria-label="Filtros da evolução por categoria">
+    <details open class="panel report-filter-panel report-progressive-filter-panel" aria-label="Filtros da evolução por categoria"><summary class="report-filter-summary"><strong>Ajustar filtros</strong><span data-applied-report-filters></span></summary>
       <form class="report-filters evolution-filters" method="get" action="/relatorios" data-current-profile-id="${escapeHtml(filters.profileId ?? "")}">
         <input type="hidden" name="view" value="category-evolution" />
         ${filters.profileId ? `<input type="hidden" name="profileId" value="${escapeHtml(filters.profileId)}" />` : ""}
@@ -483,7 +483,7 @@ function renderEvolutionFilterForm(
         ${renderButton({ label: "Atualizar relatório", type: "submit", className: "report-apply-button" })}
       </form>
       <p class="filter-hint">Todas as contas e cartões mantêm a visão geral. O estado de expansão da árvore reinicia ao aplicar filtros.</p>
-    </section>`;
+    </details>`;
 }
 
 function intervalSwitchLink(

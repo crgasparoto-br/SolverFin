@@ -607,9 +607,13 @@ async function inspectReportStructure(cdp, focusScroller) {
     cdp,
     `(() => {
       const scroller = document.querySelector('.evolution-table-scroll');
-      if (${JSON.stringify(focusScroller)}) scroller?.focus();
       const form = document.querySelector('.evolution-filters');
+      const details = form?.closest('details.report-progressive-filter-panel');
+      const collapsed = details && !details.open;
+      if (collapsed) details.querySelector('summary')?.click();
       const formRect = form?.getBoundingClientRect();
+      if (collapsed) details.querySelector('summary')?.click();
+      if (${JSON.stringify(focusScroller)}) scroller?.focus();
       const tables = Array.from(document.querySelectorAll('table.evolution-table'));
       const pageViewport = ${reportPageViewportExpression()};
       return {

@@ -1,6 +1,11 @@
 import { join } from "node:path";
 import { evaluate, screenshot, setViewport } from "./cdp.mjs";
 import {
+  reportFirstScreenExpression,
+  reportFirstScreenNegativeExpression,
+} from "./reports-718-first-screen.mjs";
+import { recoverMobileReport } from "./reports-718-mobile-recovery.mjs";
+import {
   cashFlowTableMoneyFitExpression,
   reportPageViewportExpression,
   reportSelectedFilterFitExpression,
@@ -31,6 +36,37 @@ export async function validateCashFlow(cdp, context) {
     await setViewport(cdp, width, height);
     await navigateWithRetry(cdp, `${baseUrl}${route}`, `cash flow ${viewport}`);
     await waitForState(cdp, "ready");
+    const firstScreen =
+      width <= 390
+        ? await evaluate(
+            cdp,
+            reportFirstScreenExpression(
+              '.cash-flow-report-list [data-analysis-layer="summary"] .report-summary-metric',
+            ),
+          )
+        : null;
+    const densityNegative =
+      width === 320
+        ? await evaluate(
+            cdp,
+            reportFirstScreenNegativeExpression(
+              '.cash-flow-report-list [data-analysis-layer="summary"] .report-summary-metric',
+            ),
+          )
+        : null;
+    if (firstScreen)
+      check(firstScreen.fits, "Mobile decision must be visible with applied filters", firstScreen);
+    if (firstScreen) {
+      firstScreen.screenshot = `reports-cash-flow-first-screen-${viewport}.png`;
+      await screenshot(cdp, join(outputDir, firstScreen.screenshot));
+      screenshots.push(firstScreen.screenshot);
+    }
+    if (densityNegative)
+      check(
+        densityNegative.baseline && densityNegative.observed && densityNegative.restored,
+        "Mobile density negative must discriminate",
+        densityNegative,
+      );
     // The backend projection is the source for the all-currencies UI population;
     // earlier registered scenarios legitimately create additional active currencies.
     const expectedBlockCurrencies = await evaluate(
@@ -305,7 +341,12 @@ export async function validateCashFlow(cdp, context) {
         : null;
     if (trendAXNegative)
       check(
-        trendAXNegative.baseline && trendAXNegative.observed && trendAXNegative.restored,
+        trendAXNegative.baseline &&
+          trendAXNegative.observed &&
+          trendAXNegative.restored &&
+          trendAXNegative.legend?.baseline &&
+          trendAXNegative.legend.observed &&
+          trendAXNegative.legend.restored,
         "Cash flow accessibility negative control did not discriminate",
         trendAXNegative,
       );
@@ -349,6 +390,8 @@ export async function validateCashFlow(cdp, context) {
       route,
       measurements,
       capturedSections,
+      firstScreen,
+      densityNegative,
       moneyNegativeControl,
       tableMoneyNegativeControl,
       analysisNegativeControl,
@@ -439,6 +482,9 @@ export async function validateMobileStates(cdp, context) {
         route: scenario.route,
         screenshot: screenshotName,
         measurements,
+        ...(scenario.state === "api-error"
+          ? { recoveries: await recoverMobileReport(cdp, scenario.route, viewport, context) }
+          : {}),
       });
     }
   }

@@ -1,6 +1,10 @@
 import { join } from "node:path";
 import { evaluate, screenshot, setViewport } from "./cdp.mjs";
 import {
+  reportFirstScreenExpression,
+  reportFirstScreenNegativeExpression,
+} from "./reports-718-first-screen.mjs";
+import {
   reportPageViewportExpression,
   reportSelectedFilterFitExpression,
 } from "./report-page-viewport.mjs";
@@ -29,6 +33,32 @@ export async function validateMultiCurrency(cdp, month, context) {
       `reports multi-currency ${label}`,
     );
     await waitForState(cdp, "ready");
+    const firstScreen =
+      width <= 390
+        ? await evaluate(
+            cdp,
+            reportFirstScreenExpression(
+              '.currency-report-list [data-analysis-layer="summary"] [data-emphasis="true"]',
+            ),
+          )
+        : null;
+    const densityNegative =
+      width === 320
+        ? await evaluate(
+            cdp,
+            reportFirstScreenNegativeExpression(
+              '.currency-report-list [data-analysis-layer="summary"] [data-emphasis="true"]',
+            ),
+          )
+        : null;
+    if (firstScreen)
+      check(firstScreen.fits, "Mobile decision must be visible with applied filters", firstScreen);
+    if (densityNegative)
+      check(
+        densityNegative.baseline && densityNegative.observed && densityNegative.restored,
+        "Mobile density negative must discriminate",
+        densityNegative,
+      );
     const measurements = await evaluate(
       cdp,
       `(() => {
@@ -131,6 +161,7 @@ export async function validateMultiCurrency(cdp, month, context) {
     const filename = `reports-multicurrency-${label}-${width}x${height}.png`;
     await screenshot(cdp, join(outputDir, filename));
     screenshots.push(filename);
+    if (firstScreen) firstScreen.screenshot = filename;
     check(measurements.currencies.includes("BRL"), "Missing BRL block", measurements);
     check(measurements.currencies.includes("USD"), "Missing USD block", measurements);
     check(
@@ -196,6 +227,8 @@ export async function validateMultiCurrency(cdp, month, context) {
       const proof = await readTrendAX(cdp, evaluate, selector, {
         currency,
         listName: "Resultado por período",
+        legend:
+          "Os valores representam o resultado de cada período na moeda indicada. As barras mostram a magnitude relativa; o sinal e o valor identificam ganhos e perdas.",
       });
       check(proof.fits, `Evolution ${width}x${height} ${currency} trend is not accessible`, proof);
       trendAX.push(proof);
@@ -209,12 +242,19 @@ export async function validateMultiCurrency(cdp, month, context) {
             {
               currency: "BRL",
               listName: "Resultado por período",
+              legend:
+                "Os valores representam o resultado de cada período na moeda indicada. As barras mostram a magnitude relativa; o sinal e o valor identificam ganhos e perdas.",
             },
           )
         : null;
     if (trendAXNegative)
       check(
-        trendAXNegative.baseline && trendAXNegative.observed && trendAXNegative.restored,
+        trendAXNegative.baseline &&
+          trendAXNegative.observed &&
+          trendAXNegative.restored &&
+          trendAXNegative.legend?.baseline &&
+          trendAXNegative.legend.observed &&
+          trendAXNegative.legend.restored,
         "Evolution accessibility negative control did not discriminate",
         trendAXNegative,
       );
@@ -243,6 +283,8 @@ export async function validateMultiCurrency(cdp, month, context) {
       screenshot: filename,
       measurements,
       capturedSections,
+      firstScreen,
+      densityNegative,
       filterNegativeControl,
       analysisNegativeControl,
       trendAX,

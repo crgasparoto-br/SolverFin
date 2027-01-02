@@ -50,7 +50,10 @@ try {
   report.negativeControl = await validateClippedCategoryNegativeControl(browser.cdp);
   report.viewportNegativeControl = await validateReportViewportNegativeControl(browser.cdp);
   report.cashFlow = await validateCashFlow(browser.cdp, extraContext);
-  report.mobileStates = await validateMobileStates(browser.cdp, extraContext);
+  report.mobileStates = await validateMobileStates(browser.cdp, {
+    ...extraContext,
+    month: seeded.month,
+  });
 } catch (error) {
   failures.push({ message: "Reports visual validation crashed", details: serializeError(error) });
 } finally {

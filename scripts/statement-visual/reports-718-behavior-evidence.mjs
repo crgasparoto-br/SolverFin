@@ -58,8 +58,12 @@ export async function collectReport718Evidence(readEvidence) {
     assert.equal(measurements.currenciesComplete, true);
     assert.equal(measurements.analysisOrder, true);
     if (viewport === "1366x768") assertAnalysisNegative(scenario.analysisNegativeControl);
+    assertFirstScreen(scenario, report.screenshots);
     assertTrendAX(scenario.trendAX, "evolution");
-    if (viewport === "1366x768") assertAXNegative(scenario.trendAXNegative);
+    if (viewport === "1366x768") {
+      assertAXNegative(scenario.trendAXNegative);
+      assertAXNegative(scenario.trendAXNegative?.legend);
+    }
     assert.equal(measurements.globalOverflow, false);
     assert.equal(
       measurements.filterFit?.fits,
@@ -87,8 +91,12 @@ export async function collectReport718Evidence(readEvidence) {
     assert.equal(proof.measurements?.pageFitsViewport, true);
     assert.equal(proof.measurements?.analysisOrder, true);
     if (viewport === "1024x768") assertAnalysisNegative(proof.analysisNegativeControl);
+    assertFirstScreen(proof, report.screenshots);
     assertTrendAX(proof.trendAX, "cash-flow");
-    if (viewport === "1024x768") assertAXNegative(proof.trendAXNegative);
+    if (viewport === "1024x768") {
+      assertAXNegative(proof.trendAXNegative);
+      assertAXNegative(proof.trendAXNegative?.legend);
+    }
     assert.equal(proof.measurements?.filterFit?.fits, true, `${viewport} cuts cash-flow filters`);
     assert.equal(proof.measurements?.trendMoney?.fits, true, `${viewport} has overlapping money`);
     assert.equal(
@@ -155,6 +163,23 @@ export async function collectReport718Evidence(readEvidence) {
       assert.equal(proof.measurements?.hasReadyReport, false);
       if (state === "api-error") {
         assert.equal(proof.measurements?.retryHref, proof.route, "Retry must preserve filters.");
+        assert.equal(proof.recoveries?.length, 2, "Both mobile currency recoveries are required.");
+        for (const currency of ["BRL", "USD"]) {
+          const recovery = proof.recoveries.find((item) => item.currency === currency);
+          assert.ok(recovery && report.screenshots?.includes(recovery.screenshot));
+          assert.equal(recovery.before, true);
+          assert.equal(recovery.state, "ready");
+          assert.deepEqual(recovery.currencies, [currency]);
+          assert.equal(recovery.selectedCurrency, currency);
+          assert.equal(recovery.pageFitsViewport, true);
+          assert.equal(recovery.errorGone, true);
+          assert.match(recovery.month, /^\d{4}-\d{2}$/u);
+          const params = new URL(recovery.route, "https://example.invalid").searchParams;
+          assert.equal(params.get("start"), recovery.month);
+          assert.equal(params.get("currency"), currency);
+          assert.equal(params.has("cardId"), false);
+          assert.ok(!params.get("origin"));
+        }
       }
       if (state === "filter-error") {
         assert.ok(proof.measurements?.invalidControls >= 3);
@@ -177,21 +202,36 @@ export async function collectReport718Evidence(readEvidence) {
       viewports: expectedViewports,
       currencies: ["BRL", "USD"],
       visualSectionCaptures: expectedViewports.length * 2 * 3 * 2,
-      mobileStateCaptures: 6,
+      mobileStateCaptures: 10,
       negativeControls: [
         "clipped-category",
         "uncontained-viewport",
         "overlapping-money",
         "compressed-daily-table-money",
         "hidden-currency-heading",
+        "occluded-analysis-heading",
         "inverted-analysis-layer-order",
       ],
     },
   };
 }
 
+function assertFirstScreen(scenario, screenshots) {
+  if (!["390x844", "320x740"].includes(scenario.viewport)) return;
+  const proof = scenario.firstScreen;
+  for (const field of ["fits", "collapsed", "contextFits", "visible"])
+    assert.equal(proof?.[field], true, field);
+  assert.ok(
+    proof.metricText && proof.metricBottom > 0 && proof.metricBottom <= proof.viewportHeight,
+  );
+  assert.ok(screenshots?.includes(proof.screenshot), "First screen capture is required");
+  for (const field of ["wasClosed", "triggerVisible", "opened", "restored"])
+    assert.equal(scenario.measurements.filterFit?.disclosure?.[field], true, field);
+  if (scenario.viewport === "320x740") assertAXNegative(scenario.densityNegative);
+}
+
 function assertAnalysisNegative(control) {
-  for (const key of ["currency", "order"]) {
+  for (const key of ["currency", "order", "occlusion"]) {
     for (const phase of ["baseline", "observed", "restored"])
       assert.equal(control?.[key]?.[phase], true, `${key} ${phase} not proved`);
   }

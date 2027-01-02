@@ -3,18 +3,34 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 
 import { collectReport718Evidence } from "./reports-718-behavior-evidence.mjs";
-import {
-  analysisLayerOrderExpression,
-  headingCurrencyVisibleExpression,
-  trendAXProof,
-} from "./reports-718-visual-predicates.mjs";
+import { analysisLayerOrderExpression, trendAXProof } from "./reports-718-visual-predicates.mjs";
 
 function analysisNegative() {
   return {
     currency: { baseline: true, observed: true, restored: true },
+    occlusion: { baseline: true, observed: true, restored: true },
     order: { baseline: true, observed: true, restored: true },
   };
 }
+
+function firstScreenFixture(viewport, surface) {
+  if (!["390x844", "320x740"].includes(viewport)) return {};
+  return {
+    firstScreen: {
+      fits: true,
+      collapsed: true,
+      contextFits: true,
+      visible: true,
+      metricText: "Resultado R$ 10,00",
+      metricBottom: 600,
+      viewportHeight: Number(viewport.split("x")[1]),
+      screenshot: `first-${surface}-${viewport}.png`,
+    },
+    densityNegative:
+      viewport === "320x740" ? { baseline: true, observed: true, restored: true } : null,
+  };
+}
+const filterDisclosure = { wasClosed: true, triggerVisible: true, opened: true, restored: true };
 
 function axFixture(kind) {
   return ["BRL", "USD"].map((currency) => ({
@@ -45,9 +61,10 @@ function fixture() {
   const cashFlow = ["1366x768", "1024x768", "390x844", "320x740"].map((viewport) => ({
     viewport,
     route: "/relatorios?view=cash-flow&horizonDays=30",
+    ...firstScreenFixture(viewport, "cash-flow"),
     measurements: {
       pageFitsViewport: true,
-      filterFit: { fits: true },
+      filterFit: { fits: true, disclosure: filterDisclosure },
       trendMoney: { fits: true, checked: 6, violations: [] },
       tableMoney: { fits: true, checked: 120, violations: [] },
       analysisOrder: true,
@@ -62,7 +79,14 @@ function fixture() {
     analysisNegativeControl: viewport === "1024x768" ? analysisNegative() : null,
     trendAX: axFixture("cash-flow"),
     trendAXNegative:
-      viewport === "1024x768" ? { baseline: true, observed: true, restored: true } : null,
+      viewport === "1024x768"
+        ? {
+            baseline: true,
+            observed: true,
+            restored: true,
+            legend: { baseline: true, observed: true, restored: true },
+          }
+        : null,
     tableMoneyNegativeControl:
       viewport === "1024x768" ? { baseline: true, observed: true, restored: true } : null,
     capturedSections: ["BRL", "USD"].flatMap((currency) =>
@@ -80,6 +104,22 @@ function fixture() {
       state,
       route: `/relatorios?state=${state}`,
       screenshot: `state-${viewport}-${state}.png`,
+      ...(state === "api-error"
+        ? {
+            recoveries: ["BRL", "USD"].map((currency) => ({
+              currency,
+              month: "2027-01",
+              before: true,
+              state: "ready",
+              currencies: [currency],
+              selectedCurrency: currency,
+              pageFitsViewport: true,
+              errorGone: true,
+              screenshot: `recovered-${viewport}-${currency}.png`,
+              route: `/relatorios?start=2027-01&currency=${currency}`,
+            })),
+          }
+        : {}),
       measurements: {
         state,
         visible: true,
@@ -93,12 +133,18 @@ function fixture() {
   return {
     screenshots: [
       ...sections.map((section) => section.screenshot),
+      ...["390x844", "320x740"].flatMap((viewport) =>
+        ["cash-flow", "evolution"].map((surface) => `first-${surface}-${viewport}.png`),
+      ),
       "reports-category-evolution-empty.png",
       "reports-category-evolution-filter-error.png",
       ...cashFlow.flatMap((scenario) =>
         scenario.capturedSections.map((section) => section.screenshot),
       ),
       ...mobileStates.map((scenario) => scenario.screenshot),
+      ...mobileStates.flatMap((scenario) =>
+        (scenario.recoveries ?? []).map((item) => item.screenshot),
+      ),
     ],
     cashFlow,
     mobileStates,
@@ -124,13 +170,21 @@ function fixture() {
     multiCurrency: ["1366x768", "1024x768", "390x844", "320x740"].map((viewport) => ({
       viewport,
       capturedSections: sections.filter((section) => section.viewport === viewport),
+      ...firstScreenFixture(viewport, "evolution"),
       filterNegativeControl: viewport === "1366x768" ? { rejected: true, restored: true } : null,
       analysisNegativeControl: viewport === "1366x768" ? analysisNegative() : null,
       trendAX: axFixture("evolution"),
       trendAXNegative:
-        viewport === "1366x768" ? { baseline: true, observed: true, restored: true } : null,
+        viewport === "1366x768"
+          ? {
+              baseline: true,
+              observed: true,
+              restored: true,
+              legend: { baseline: true, observed: true, restored: true },
+            }
+          : null,
       measurements: {
-        filterFit: { fits: true },
+        filterFit: { fits: true, disclosure: filterDisclosure },
         currencies: ["BRL", "USD"],
         currenciesComplete: true,
         analysisOrder: true,
@@ -151,6 +205,19 @@ test("#718 adapter validates original Chrome evidence and full viewport coverage
   const proof = await collectReport718Evidence(async () => fixture());
   assert.deepEqual(proof.assertions, ["behavior:layout:desktop", "behavior:layout:mobile"]);
   assert.deepEqual(proof.files, ["reports-category-evolution.json"]);
+});
+
+test("#718 adapter rejects obscured conclusion or inaccessible progressive filter", async () => {
+  for (const surface of ["cashFlow", "multiCurrency"]) {
+    for (const field of ["visible", "contextFits", "collapsed"]) {
+      const evidence = fixture();
+      evidence[surface][2].firstScreen[field] = false;
+      await assert.rejects(collectReport718Evidence(async () => evidence));
+    }
+    const evidence = fixture();
+    evidence[surface][3].densityNegative.observed = false;
+    await assert.rejects(collectReport718Evidence(async () => evidence));
+  }
 });
 
 test("#718 adapter rejects category trend scrollbar, tall matrix rows or detached review alerts", async () => {
@@ -234,6 +301,21 @@ test("#718 rejects cash-flow money mix, mobile overflow and broken recovery link
   const overflow = fixture();
   overflow.mobileStates[0].measurements.pageFitsViewport = false;
   await assert.rejects(collectReport718Evidence(async () => overflow));
+  for (const bad of [
+    (recovery) => {
+      recovery.state = "api-error";
+    },
+    (recovery) => {
+      recovery.currencies = ["EUR"];
+    },
+    (recovery) => {
+      recovery.route += "&cardId=wrong";
+    },
+  ]) {
+    const evidence = fixture();
+    bad(evidence.mobileStates[2].recoveries[0]);
+    await assert.rejects(collectReport718Evidence(async () => evidence));
+  }
   const brokenRetry = fixture();
   brokenRetry.mobileStates[2].measurements.retryHref = "/relatorios";
   await assert.rejects(
@@ -331,7 +413,7 @@ test("#718 rejects missing genuine currency-heading and visual-order observation
     ["multiCurrency", 0],
     ["cashFlow", 1],
   ]) {
-    for (const key of ["currency", "order"]) {
+    for (const key of ["currency", "order", "occlusion"]) {
       for (const phase of ["baseline", "observed", "restored"]) {
         const invalid = fixture();
         invalid[surface][index].analysisNegativeControl[key][phase] = false;
@@ -370,6 +452,9 @@ test("#718 actual AX legend proof discriminates inaccessible currency chart and 
     legend: "Amostra de saldos diários",
   };
   assert.equal(trendAXProof(nodes, contract).fits, true);
+  for (const legend of [undefined, "", "   "]) {
+    assert.equal(trendAXProof(nodes, { ...contract, legend }).fits, false);
+  }
   for (const id of ["region", "legend", "list", "item", "date", "amount"]) {
     const mutated = structuredClone(nodes);
     mutated.find((entry) => entry.nodeId === id).ignored = true;
@@ -428,43 +513,6 @@ test("layer predicate takes the caller's block, without a shadowed binding", () 
   assert.equal(evaluate(), true);
 });
 
-test("currency predicate takes the caller's heading and rejects hidden glyphs", () => {
-  const glyph = { left: 1, right: 20, top: 1, bottom: 10, width: 19, height: 9 };
-  const heading = {
-    textContent: "Resumo - BRL",
-    lastChild: { nodeType: 3, data: "Resumo - BRL" },
-    parentElement: null,
-    getBoundingClientRect: () => ({ left: 0, right: 30, top: 0, bottom: 20 }),
-  };
-  const style = {
-    visibility: "visible",
-    display: "block",
-    opacity: 1,
-    overflowX: "visible",
-    overflowY: "visible",
-  };
-  const expression = headingCurrencyVisibleExpression("heading", "BRL");
-  const sandbox = {
-    heading,
-    Node: { TEXT_NODE: 3 },
-    getComputedStyle: () => style,
-    document: {
-      documentElement: { clientWidth: 40, clientHeight: 40 },
-      createRange: () => ({
-        setStart() {},
-        setEnd() {},
-        getClientRects: () => [glyph],
-      }),
-    },
-  };
-  const evaluate = () => runInNewContext(expression, sandbox);
-  assert.equal(evaluate(), true);
-  style.visibility = "hidden";
-  assert.equal(evaluate(), false);
-  style.visibility = "visible";
-  assert.equal(evaluate(), true);
-});
-
 test("cash-flow adapter validates every projected currency, not a fixed count", async () => {
   const expanded = fixture();
   for (const { measurements } of expanded.cashFlow) {
@@ -489,5 +537,16 @@ test("cash-flow adapter validates every projected currency, not a fixed count", 
     const invalid = structuredClone(expanded);
     change(invalid.cashFlow[0].measurements);
     await assert.rejects(collectReport718Evidence(async () => invalid));
+  }
+});
+
+test("#718 requires a legend-only negative in both report scenarios", async () => {
+  for (const [surface, index] of [
+    ["multiCurrency", 0],
+    ["cashFlow", 1],
+  ]) {
+    const evidence = fixture();
+    delete evidence[surface][index].trendAXNegative.legend;
+    await assert.rejects(collectReport718Evidence(async () => evidence));
   }
 });

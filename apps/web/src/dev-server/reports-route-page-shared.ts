@@ -4,6 +4,7 @@ import {
   type ReportAnalysisState,
 } from "./reports-analysis-archetype.js";
 import { reportPageStyles } from "./reports-route-page-styles.js";
+import { renderReportFilterDisclosureRuntime } from "./reports-filter-disclosure.js";
 
 /** Presentation-only choice. Financial blocks are never converted or combined. */
 export function parseReportCurrencyFilter(value: string | null): string | undefined {
@@ -117,7 +118,7 @@ export function renderReportState(
 export function renderReportsShell(content: string): string {
   return renderAuthenticatedShellDocument({
     activePathname: "/relatorios",
-    content,
+    content: content + renderReportFilterDisclosureRuntime(),
     currentLabel: "Relatórios",
     styles: reportPageStyles(),
   });
