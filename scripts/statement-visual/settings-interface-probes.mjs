@@ -1,6 +1,68 @@
 import { evaluate, screenshot } from "./cdp.mjs";
 import { join } from "node:path";
 
+// Shared by both existing Chrome entrypoints. Vertical scrolling is allowed; horizontal
+// geometry must fit the dialog's usable area, including actions and their actual text.
+export function dialogReflowExpression() {
+  return `(${function measureDialogReflow() {
+    const dialog = document.querySelector("dialog[open]");
+    const form = dialog?.querySelector("form[data-api-form]");
+    if (!dialog || !form) return { passed: false, reason: "missing open settings form" };
+    const measure = () => {
+      const rect = dialog.getBoundingClientRect();
+      const left = rect.left + dialog.clientLeft;
+      const right = left + dialog.clientWidth;
+      const visible = Array.from(
+        dialog.querySelectorAll(
+          "form, fieldset, legend, label, input, select, textarea, button, .dialog-heading, .dialog-heading h2, .settings-dialog-context, .settings-rule-fields, .settings-dialog-actions, .field-warning, .field-error, [data-form-status]",
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+      const candidates = visible.filter((element) => {
+        const box = element.getBoundingClientRect();
+        if (box.left < left - 1 || box.right > right + 1) return true;
+        if (element.matches("input, select, textarea")) return false;
+        if (element.scrollWidth > element.clientWidth + 1) return true;
+        // Detect clipped button/label text as well as oversized element boxes.
+        return Array.from(element.childNodes).some((node) => {
+          if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) return false;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return Array.from(range.getClientRects()).some(
+            (text) => text.left < box.left - 1 || text.right > box.right + 1,
+          );
+        });
+      });
+      return {
+        scrollWidth: dialog.scrollWidth,
+        clientWidth: dialog.clientWidth,
+        overflowing: candidates
+          .map((element) => element.tagName + ":" + element.className)
+          .slice(0, 8),
+        contained: dialog.scrollWidth <= dialog.clientWidth + 1 && candidates.length === 0,
+      };
+    };
+    const before = measure();
+    const style = form.getAttribute("style");
+    const scrollLeft = dialog.scrollLeft;
+    let negative;
+    try {
+      form.style.width = dialog.clientWidth + 80 + "px";
+      negative = measure();
+    } finally {
+      if (style === null) form.removeAttribute("style");
+      else form.setAttribute("style", style);
+      dialog.scrollLeft = scrollLeft;
+    }
+    const after = measure();
+    return {
+      before,
+      negative,
+      after,
+      passed: before.contained && !negative.contained && after.contained,
+    };
+  }.toString()})()`;
+}
+
 /** Chrome-only visual assertions with explicit evidence output ownership. */
 export function createSettingsInterfaceProbes({ outputDir, screenshots }) {
   async function validateDecimalFormBehavior(cdp) {
@@ -171,10 +233,12 @@ export function createSettingsInterfaceProbes({ outputDir, screenshots }) {
           rect.left >= -1 && rect.right <= innerWidth + 1;
       }));
       const tabsScrollable = Boolean(nav && nav.scrollWidth > nav.clientWidth + 1);
+      const dialogReflow = ${dialogReflowExpression()};
       return {
         viewport: { width: window.innerWidth, height: window.innerHeight },
         rootFontSizePx: parseFloat(getComputedStyle(document.documentElement).fontSize),
-        noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1 &&
+        dialogReflow,
+        noHorizontalOverflow: dialogReflow.passed && document.documentElement.scrollWidth <= window.innerWidth + 1 &&
           (window.innerWidth > 430 || (allTabsVisible && !tabsScrollable)),
         documentScrollWidth: document.documentElement.scrollWidth,
         horizontalOverflowCandidates: Array.from(document.querySelectorAll("body *")).filter((element) => {
