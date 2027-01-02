@@ -296,6 +296,12 @@ async function captureSettingsTextScale(
           rootFontSizePx: parseFloat(getComputedStyle(document.documentElement).fontSize),
           dialogReflow,
           noHorizontalOverflow: dialogReflow.passed && document.documentElement.scrollWidth <= window.innerWidth + 1,
+          documentScrollWidth: document.documentElement.scrollWidth,
+          viewportWidth: window.innerWidth,
+          outerOverflowCandidates: Array.from(document.querySelectorAll('.settings-page *')).filter((element) => {
+            const box = element.getBoundingClientRect();
+            return box.width > 0 && (box.left < -1 || box.right > innerWidth + 1);
+          }).slice(0, 12).map((element) => ({ tag: element.tagName, className: String(element.className).slice(0, 80), width: Math.round(element.getBoundingClientRect().width), right: Math.round(element.getBoundingClientRect().right) })),
           dialogInsideViewport: Boolean(rect && rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight),
           headingVisible: document.querySelector('#${section}-section-title')?.textContent?.trim() === ${JSON.stringify(section === "profiles" ? "Perfis financeiros" : "Regras automáticas")},
           profileItems: document.querySelectorAll('${section === "profiles" ? ".profile-item" : ".rule-item"}').length,
