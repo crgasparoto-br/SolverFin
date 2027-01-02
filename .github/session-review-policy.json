@@ -12,5 +12,12 @@
   "implementation_provenance": {
     "mode": "enabled",
     "type": "github-implementation-provenance"
+  },
+  "technical_review_327": {
+    "repository": "crgasparoto-br/SolverFin",
+    "issue": 718,
+    "pull_request": 827,
+    "base_ref": "develop",
+    "authorization": "https://github.com/crgasparoto-br/SolverFin/pull/827#issuecomment-8307570082"
   }
 }

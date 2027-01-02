@@ -8,7 +8,7 @@ import subprocess
 from urllib.parse import quote
 
 import prepare_session_review_packet as collector
-from session_review import CHECK_NAME, canonical, require, strict_json
+from session_review import CHECK_NAME, TECHNICAL_REVIEW_TARGET, canonical, require, strict_json
 
 def write_api(path: str, method: str, payload: dict) -> dict:
     require(method in {"POST", "PATCH"}
@@ -67,23 +67,39 @@ def begin_check(repo: str, head: str, number: int, run_id: str) -> int:
 
 
 def finish_check(repo: str, head: str, check_id: int, run_id: str, receipt: dict,
-                 success: bool, message: str) -> None:
+                 success: bool | None, message: str) -> None:
+    require(type(success) is bool or success is None, "invalid review conclusion")
+    if success is None:
+        route = receipt.get("technical_review_327")
+        require(isinstance(route, dict) and repo == route.get("repository")
+                and head == route.get("head_sha")
+                and all(route.get(k) == v for k, v in TECHNICAL_REVIEW_TARGET.items())
+                and receipt.get("status") == "not-applicable"
+                and receipt.get("review_approved") is False
+                and "fingerprint" not in receipt and "review_comment_id" not in receipt,
+                "neutral disposition is not authorized for this exact target")
+    conclusion = "neutral" if success is None else ("success" if success else "failure")
     current = collector.api(f"/repos/{repo}/check-runs/{check_id}")
     require(current.get("id") == check_id and current.get("head_sha") == head
             and current.get("name") == CHECK_NAME
             and (current.get("app") or {}).get("id") == 15368,
             "Check Run was replaced or is not published by GitHub Actions")
+    if success is None:
+        refreshed = collector._technical_review_snapshot(
+            repo, route["pull_request"], route["base_sha"], head)
+        require(all(route.get(k) == value for k, value in refreshed.items()),
+                "technical-review authority, identity or protection drift before neutral disposition")
     result = write_api(f"/repos/{repo}/check-runs/{check_id}", "PATCH", {
         "name": CHECK_NAME, "status": "completed",
-        "conclusion": "success" if success else "failure",
-        "external_id": receipt.get("fingerprint", "blocked"),
+        "conclusion": conclusion,
+        "external_id": "not-applicable-no-approval" if success is None else receipt.get("fingerprint", "blocked"),
         "details_url": f"https://github.com/{repo}/actions/runs/{run_id}",
-        "output": {"title": "Operator-attested session review",
+        "output": {"title": "Legacy session not applicable (no approval)" if success is None else "Operator-attested session review",
                    "summary": message[:65000],
                    "text": json.dumps(receipt, ensure_ascii=False, sort_keys=True)[:65000]},
     })
     require(result.get("head_sha") == head and result.get("id") == check_id
-            and result.get("conclusion") == ("success" if success else "failure"),
+            and result.get("conclusion") == conclusion,
             "terminal review Check Run publication not confirmed")
 
 

@@ -242,3 +242,211 @@ def test_legacy_real_sessions_still_work_with_provenance_feature_enabled():
     active = policy()
     active["implementation_provenance"] = {"mode": "enabled", "type": gate.PROVENANCE_TYPE}
     assert verify(selected_policy=active)["identity"]["pull_request"] == 10
+
+
+# Exact #718/#827 technical-review selection: synthetic GitHub facts only.
+@pytest.fixture
+def technical_review_facts(monkeypatch):
+    import prepare_session_review_packet as collector
+
+    root = Path(__file__).resolve().parents[1]
+    repo = gate.TECHNICAL_REVIEW_TARGET["repository"]
+    base, head, default, preview = ("a" * 40, "b" * 40, "c" * 40, "d" * 40)
+    refs = {base: "1" * 40, head: "2" * 40, default: "3" * 40}
+    origin = {"full_name": repo, "id": 123}
+    pr = {"number": 827, "state": "open", "draft": True, "body": "Refs #718",
+          "base": {"ref": "develop", "sha": base, "repo": dict(origin)},
+          "head": {"ref": "fix/718", "sha": head, "repo": dict(origin)},
+          "merge_commit_sha": preview}
+    def branch(ref, sha):
+        return {"name": ref, "protected": True, "commit": {"sha": sha},
+                "protection": {"enabled": False, "required_status_checks": {"contexts": [], "checks": []}}}
+    rules = [{"type": key} for key in ("deletion", "non_fast_forward", "pull_request")]
+    rules.append({"type": "required_status_checks", "parameters": {
+        "required_status_checks": [{"context": "Delivery V2 gate", "integration_id": 15368}]}})
+    paths = [*root.glob("scripts/session_review*.py"), *root.glob("scripts/ci*"),
+             *root.glob(".github/workflows/*.yml"), root / "scripts/verify_session_review.py",
+             root / "scripts/prepare_session_review_packet.py", root / gate.POLICY_PATH,
+             root / "docs/adr/0019-operator-attested-session-review.md"]
+    entries = [{"path": str(p.relative_to(root)), "type": "blob", "mode": "100644",
+                "sha": collector.git_sha(p.read_bytes())} for p in paths if p.is_file()]
+    records = {"": {**origin, "default_branch": "main"}, "/pulls/827": pr,
+               "/issues/718": {"number": 718, "state": "open", "body": "canonical issue"},
+               "/branches/develop": branch("develop", base), "/branches/main": branch("main", default),
+               "/rules/branches/develop": rules,
+               f"/git/commits/{preview}": {"sha": preview, "tree": {"sha": "4" * 40},
+                                           "parents": [{"sha": base}, {"sha": head}]}}
+    for ref, tree in refs.items():
+        records[f"/git/commits/{ref}"] = {"sha": ref, "tree": {"sha": tree}}
+        records[f"/git/trees/{tree}?recursive=1"] = {"sha": tree, "truncated": False,
+                                                    "tree": copy.deepcopy(entries)}
+    associated = [copy.deepcopy(pr)]
+    prefix = f"/repos/{repo}"
+    monkeypatch.setattr(collector, "api", lambda path: copy.deepcopy(records[path[len(prefix):]]))
+    monkeypatch.setattr(collector, "paged", lambda *_: copy.deepcopy(associated))
+    file_overrides = {}
+    def file_at(_repo, path, ref):
+        data = file_overrides.get((path, ref), (root / path).read_text(encoding="utf-8"))
+        return data, gate.digest(data.encode())
+    monkeypatch.setattr(collector, "file_at", file_at)
+    return collector, repo, base, head, default, records, associated, file_overrides
+
+
+def test_technical_review_only_exact_target_and_no_self_authorization(technical_review_facts):
+    c, repo, base, head, default, records, _, overrides = technical_review_facts
+    route = c.technical_review_route(repo, 827, base, head)
+    assert route["issue"] == 718 and route["base_ref"] == "develop"
+    assert route["head_sha"] == head and route["base_sha"] == base
+    assert "fingerprint" not in route and "certificate_sha256" not in route
+    assert c.technical_review_route(repo, 828, base, head) is None
+    assert c.technical_review_route("foreign/repo", 827, base, head) is None
+    # A candidate-only option cannot activate a new route from the old base.
+    overrides[(gate.POLICY_PATH, base)] = json.dumps(policy())
+    assert c.technical_review_route(repo, 827, base, head) is None
+
+
+@pytest.mark.parametrize("attack", [
+    "issue", "base-ref", "head-drift", "fork", "wrong-repo", "unprotected",
+    "shared-head", "legacy-required", "classic-on", "missing-delivery", "wrong-integration",
+    "preview-parents", "tree-truncated", "tree-foreign", "symlink", "candidate-workflow",
+    "default-source", "candidate-policy", "malformed-policy", "duplicate-policy",
+])
+def test_scope_technical_review_attacks_fail_closed(technical_review_facts, attack):
+    c, repo, base, head, default, r, shared, overrides = technical_review_facts
+    pr = r["/pulls/827"]
+    required = r["/rules/branches/develop"][-1]["parameters"]["required_status_checks"]
+    tree = r["/git/trees/" + "2" * 40 + "?recursive=1"]
+    workflow = ".github/workflows/session-review-certificate.yml"
+    if attack == "issue": pr["body"] = "Refs #714"
+    if attack == "base-ref": pr["base"]["ref"] = "main"
+    if attack == "head-drift": pr["head"]["sha"] = "9" * 40
+    if attack == "fork": pr["head"]["repo"]["id"] = 999
+    if attack == "wrong-repo": pr["base"]["repo"]["full_name"] = "foreign/repo"
+    if attack == "unprotected": r["/branches/develop"]["protected"] = False
+    if attack == "shared-head": shared.append({**shared[0], "number": 829})
+    if attack == "legacy-required": required.append({"context": gate.CHECK_NAME, "integration_id": 15368})
+    if attack == "classic-on": r["/branches/develop"]["protection"]["enabled"] = True
+    if attack == "missing-delivery": required.clear()
+    if attack == "wrong-integration": required[0]["integration_id"] = 9
+    if attack == "preview-parents": r["/git/commits/" + "d" * 40]["parents"].reverse()
+    if attack == "tree-truncated": tree["truncated"] = True
+    if attack == "tree-foreign": tree["sha"] = "0" * 40
+    if attack == "symlink":
+        next(row for row in tree["tree"] if row["path"] == workflow)["mode"] = "120000"
+    if attack == "candidate-workflow":
+        next(row for row in tree["tree"] if row["path"] == workflow)["sha"] = "9" * 40
+    if attack == "default-source":
+        other = r["/git/trees/" + "3" * 40 + "?recursive=1"]
+        next(row for row in other["tree"] if row["path"] == "scripts/session_review.py")["sha"] = "9" * 40
+    if attack == "candidate-policy": overrides[(gate.POLICY_PATH, head)] = json.dumps(policy())
+    if attack == "malformed-policy":
+        overrides[(gate.POLICY_PATH, base)] = json.dumps({**policy(), gate.TECHNICAL_REVIEW_OPTION: {
+            **gate.TECHNICAL_REVIEW_TARGET, "pull_request": 828}})
+    if attack == "duplicate-policy":
+        overrides[(gate.POLICY_PATH, base)] = '{"mode":"enabled","mode":"disabled"}'
+    with pytest.raises(ValueError):
+        c.technical_review_route(repo, 827, base, head)
+
+
+def test_technical_review_rechecks_live_identity_before_return(technical_review_facts, monkeypatch):
+    c, repo, base, head, _, records, _, _ = technical_review_facts
+    original = c._technical_regular_files
+    def drift(*args):
+        result = original(*args)
+        records["/pulls/827"]["body"] = "Refs #714"
+        return result
+    monkeypatch.setattr(c, "_technical_regular_files", drift)
+    with pytest.raises(ValueError, match="PR, issue"):
+        c.technical_review_route(repo, 827, base, head)
+
+
+def test_technical_review_check_is_neutral_and_no_certificate(technical_review_facts, monkeypatch):
+    import verify_session_review as verifier
+    import session_review_checks as checks
+
+    c, repo, base, head, _, _, _, _ = technical_review_facts
+    monkeypatch.setattr(verifier, "begin_check", lambda *_: 12)
+    monkeypatch.setattr(verifier, "review_watermark", lambda *_: 39)
+    monkeypatch.setattr(verifier, "prepare", lambda *_: pytest.fail("legacy proof invoked"))
+    current = {"id": 12, "head_sha": head, "name": gate.CHECK_NAME, "app": {"id": 15368}}
+    original = c.api
+    monkeypatch.setattr(c, "api", lambda path: current if path.endswith("/check-runs/12") else original(path))
+    written = []
+    def write_api(_path, method, payload):
+        assert method == "PATCH"
+        written.append(payload)
+        return {**current, "conclusion": payload["conclusion"]}
+    monkeypatch.setattr(checks, "write_api", write_api)
+    assert verifier.evaluate(repo, 827, 718, "42") == 0
+    assert len(written) == 1 and written[0]["conclusion"] == "neutral"
+    assert written[0]["external_id"] == "not-applicable-no-approval"
+    disposition = json.loads(written[0]["output"]["text"])
+    assert disposition["status"] == "not-applicable" and disposition["review_approved"] is False
+    assert disposition["minimum_comment_id"] == 39 and "fingerprint" not in disposition
+    forged = {**disposition, "fingerprint": "a" * 64}
+    with pytest.raises(ValueError, match="neutral disposition"):
+        checks.finish_check(repo, head, 12, "42", forged, None, "forged")
+    assert len(written) == 1
+
+
+def test_technical_review_producers_cannot_publish_legacy_artifacts(technical_review_facts, tmp_path):
+    import session_review_certificate as source
+    import session_review_evidence_transport as transport
+
+    _, repo, base, head, _, _, _, _ = technical_review_facts
+    attestation, session = tmp_path / "attestation.json", tmp_path / "session-evidence"
+    with pytest.raises(ValueError, match="no attestation produced"):
+        source.produce(repo, 827, base, head, 42, tmp_path / "skill", attestation)
+    with pytest.raises(ValueError, match="no session artifact produced"):
+        transport.write_routed_evidence(tmp_path / "junit.xml", session, repo, 827, base, head)
+    assert not attestation.exists() and not session.exists()
+
+
+def test_technical_review_cli_outputs_only_route_not_approval(technical_review_facts, monkeypatch, capsys):
+    c, repo, base, head, _, _, _, _ = technical_review_facts
+    args = ["collector", "--repo", repo, "--route-only", "--pr", "827",
+            "--base", base, "--head", head]
+    monkeypatch.setattr(sys, "argv", args)
+    assert c.main() == 0
+    output = capsys.readouterr()
+    assert output.out == "technical-review-327\n" and "NO approval or certificate" in output.err
+    args[5] = "828"
+    assert c.main() == 0 and capsys.readouterr().out == "legacy\n"
+
+
+def test_technical_review_new_required_legacy_check_blocks_neutral_after_readback(
+        technical_review_facts, monkeypatch):
+    import session_review_checks as checks
+    c, repo, base, head, _, records, _, _ = technical_review_facts
+    route = c.technical_review_route(repo, 827, base, head)
+    old_api = c.api
+    required = records["/rules/branches/develop"][-1]["parameters"]["required_status_checks"]
+    def mutate_rules_after_check(path):
+        if path.endswith("/check-runs/12"):
+            required.append({"context": gate.CHECK_NAME, "integration_id": 15368})
+            return {"id": 12, "head_sha": head, "name": gate.CHECK_NAME, "app": {"id": 15368}}
+        return old_api(path)
+    monkeypatch.setattr(c, "api", mutate_rules_after_check)
+    monkeypatch.setattr(checks, "write_api", lambda *_: pytest.fail("check illegally published"))
+    with pytest.raises(ValueError, match="required checks changed"):
+        checks.finish_check(repo, head, 12, "42", {
+            "status": "not-applicable", "review_approved": False, "technical_review_327": route,
+        }, None, "no approval")
+
+
+def test_technical_review_workflows_keep_real_legacy_upload_requirements():
+    root = Path(__file__).resolve().parents[1]
+    for name, steps in (
+        ("session-review-certificate.yml", ("Produce trusted certificate attestation",
+                                            "Upload exact-SHA trusted attestation")),
+        ("session-review-evidence.yml", ("Download same-run and attempt JUnit without extraction",
+                                         "Bind test execution to immutable certificate and exact SHA",
+                                         "Upload real exact-SHA evidence (no approval)")),
+    ):
+        text = (root / ".github/workflows" / name).read_text()
+        assert 'python trusted/scripts/prepare_session_review_packet.py --route-only' in text
+        assert 'case "$route" in legacy|technical-review-327) ;; *) exit 1 ;; esac' in text
+        for step in steps:
+            assert "- name: " + step + "\n        if: steps.review_route.outputs.route == 'legacy'" in text
+        # Missing evidence still fails for legacy; no alternate fake artifact.
+        assert "if-no-files-found: error" in text
