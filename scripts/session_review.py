@@ -23,9 +23,9 @@ DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 MAX_BODY = 60000
 PROVENANCE_TYPE = "github-implementation-provenance"
 TECHNICAL_REVIEW_TARGET = {
-    "repository": "crgasparoto-br/SolverFin", "issue": 718,
-    "pull_request": 827, "base_ref": "develop",
-    "authorization": "https://github.com/crgasparoto-br/SolverFin/pull/827#issuecomment-8307570082",
+    "repository": "crgasparoto-br/SolverFin", "issue": 727,
+    "pull_request": 831, "base_ref": "develop",
+    "authorization": "https://github.com/crgasparoto-br/SolverFin/issues/727#issuecomment-8315627690",
 }
 TECHNICAL_REVIEW_OPTION = "technical_review_327"
 
