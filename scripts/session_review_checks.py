@@ -85,9 +85,9 @@ def finish_check(repo: str, head: str, check_id: int, run_id: str, receipt: dict
             and (current.get("app") or {}).get("id") == 15368,
             "Check Run was replaced or is not published by GitHub Actions")
     if success is None:
-        refreshed = collector._technical_review_snapshot(
+        refreshed = collector.technical_review_route(
             repo, route["pull_request"], route["base_sha"], head)
-        require(all(route.get(k) == value for k, value in refreshed.items()),
+        require(refreshed is not None and refreshed == route,
                 "technical-review authority, identity or protection drift before neutral disposition")
     result = write_api(f"/repos/{repo}/check-runs/{check_id}", "PATCH", {
         "name": CHECK_NAME, "status": "completed",

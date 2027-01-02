@@ -446,7 +446,54 @@ def test_technical_review_workflows_keep_real_legacy_upload_requirements():
         text = (root / ".github/workflows" / name).read_text()
         assert 'python trusted/scripts/prepare_session_review_packet.py --route-only' in text
         assert 'case "$route" in legacy|technical-review-327) ;; *) exit 1 ;; esac' in text
+        condition = "github.repository == 'crgasparoto-br/SolverFin' && github.event.pull_request.number == 827"
+        assert "id: review_route\n        if: " + condition in text
+        legacy = ("github.repository != 'crgasparoto-br/SolverFin' || "
+                  "github.event.pull_request.number != 827 || steps.review_route.outputs.route == 'legacy'")
         for step in steps:
-            assert "- name: " + step + "\n        if: steps.review_route.outputs.route == 'legacy'" in text
+            assert "- name: " + step + "\n        if: " + legacy in text
         # Missing evidence still fails for legacy; no alternate fake artifact.
         assert "if-no-files-found: error" in text
+
+
+def test_direct_certificate_cli_cannot_create_legacy_artifact_for_827(
+        technical_review_facts, tmp_path, monkeypatch, capsys):
+    import session_review_evidence as evidence
+
+    _, repo, base, head, _, _, _, _ = technical_review_facts
+    out = tmp_path / "legacy-evidence"
+    args = ["evidence", "--junit", str(tmp_path / "junit.xml"), "--certificate",
+            str(tmp_path / "handoff-ready.json"), "--out", str(out), "--repo", repo,
+            "--pr", "827", "--base", base, "--head", head]
+    writes = []
+    monkeypatch.setattr(sys, "argv", args)
+    monkeypatch.setattr(evidence, "write_evidence", lambda *a: writes.append(a))
+    assert evidence.main() == 2 and not writes and not out.exists()
+    assert "requires isolated trusted evidence routing" in capsys.readouterr().err
+    args[args.index("--pr") + 1] = "828"
+    assert evidence.main() == 0 and len(writes) == 1 and writes[0][4] == 828
+
+
+@pytest.mark.parametrize("attack", ["no-installed-authority", "changed-candidate-source"])
+def test_direct_neutral_writer_recomputes_full_authority_after_readback(
+        technical_review_facts, monkeypatch, attack):
+    import session_review_checks as checks
+
+    c, repo, base, head, _, records, _, overrides = technical_review_facts
+    route = c.technical_review_route(repo, 827, base, head)
+    old_api = c.api
+    def mutate(path):
+        if path.endswith("/check-runs/12"):
+            if attack == "no-installed-authority":
+                overrides[(gate.POLICY_PATH, base)] = json.dumps(policy())
+            else:
+                tree = records["/git/trees/" + "2" * 40 + "?recursive=1"]["tree"]
+                next(row for row in tree if row["path"] == "scripts/session_review.py")["sha"] = "9" * 40
+            return {"id": 12, "head_sha": head, "name": gate.CHECK_NAME, "app": {"id": 15368}}
+        return old_api(path)
+    monkeypatch.setattr(c, "api", mutate)
+    monkeypatch.setattr(checks, "write_api", lambda *_: pytest.fail("check illegally published"))
+    with pytest.raises(ValueError, match="technical-review authority"):
+        checks.finish_check(repo, head, 12, "42", {
+            "status": "not-applicable", "review_approved": False, "technical_review_327": route,
+        }, None, "no approval")
