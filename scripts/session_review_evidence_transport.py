@@ -76,6 +76,8 @@ def write_routed_evidence(junit: Path, out: Path, repository: str, number: int,
             and pr["base"]["repo"]["full_name"] == repository
             and pr["base"]["ref"] in {"develop", "main"},
             "live evidence target differs")
+    require(collector.technical_review_route(repository, number, base, head) is None,
+            "legacy evidence not applicable to authorized technical review; no session artifact produced")
     authenticate_binding_source(repository, base, head)
     from session_review_release import require_issue
     require_issue(pr, repository, number, base, head)

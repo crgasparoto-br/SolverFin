@@ -182,6 +182,15 @@ def evaluate(repo: str, number: int, issue_number: int, run_id: str) -> int:
     try:
         watermark = review_watermark(repo, head)
         receipt["minimum_comment_id"] = watermark
+        route = collector.technical_review_route(repo, number, pr["base"]["sha"], head)
+        if route is not None:
+            require(issue_number == route["issue"], "technical-review issue drift")
+            disposition = {"status": "not-applicable", "technical_review_327": route,
+                           "review_approved": False, "minimum_comment_id": watermark}
+            finish_check(repo, head, check_id, run_id, disposition, None,
+                         "Legacy session review not applicable by exact protected #327 policy. "
+                         "NO independent approval or certificate; technical CI and separate review remain mandatory.")
+            return 0
         from session_review_release import require_issue
         require_issue(pr, repo, number, pr["base"]["sha"], head)
         require(type(issue_number) is int and issue_number > 0, "unambiguous canonical issue required")
