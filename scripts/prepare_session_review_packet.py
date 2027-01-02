@@ -20,7 +20,10 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
-from session_review import canonical, digest, safe_path, strict_json, require, POLICY_PATH
+from session_review import (
+    canonical, digest, safe_path, strict_json, require, POLICY_PATH,
+    TECHNICAL_REVIEW_OPTION, TECHNICAL_REVIEW_TARGET, validate_policy,
+)
 import session_review_packet_handoff as handoff
 import session_review_certificate as certificate
 from session_review_handoff_layout import select_layout
@@ -142,6 +145,141 @@ def layout_for_pr(repo: str, number: int, base: str, issue: int):
     branch = api(f"/repos/{repo}/branches/{quote(default)}")
     policy, _ = trusted_policy(repo, base, branch["commit"]["sha"])
     return select_layout(policy, issue, number)
+
+
+def _technical_review_snapshot(repo: str, number: int, base: str, head: str) -> dict:
+    """Authenticate exact current target and rules before any not-applicable result."""
+    repository = api(f"/repos/{repo}")
+    require(isinstance(repository, dict), "technical-review repository metadata malformed")
+    rid = repository.get("id")
+    require(repository.get("full_name") == repo and type(rid) is int and rid > 0
+            and repository.get("default_branch") == "main", "technical-review repository differs")
+    pr = api(f"/repos/{repo}/pulls/{number}")
+    require(isinstance(pr, dict) and all(isinstance(pr.get(k), dict)
+                and isinstance(pr[k].get("repo"), dict) for k in ("base", "head")),
+            "technical-review PR metadata malformed")
+    require(pr.get("state") == "open" and pr.get("number") == number
+            and pr["base"]["ref"] == TECHNICAL_REVIEW_TARGET["base_ref"]
+            and pr["base"]["sha"] == base and pr["head"]["sha"] == head
+            and all(pr[k]["repo"]["full_name"] == repo and pr[k]["repo"]["id"] == rid
+                    for k in ("base", "head"))
+            and issue_reference(pr) == TECHNICAL_REVIEW_TARGET["issue"],
+            "technical-review PR, issue, origin or base differs")
+    issue = api(f"/repos/{repo}/issues/{TECHNICAL_REVIEW_TARGET['issue']}")
+    require(isinstance(issue, dict) and issue.get("number") == TECHNICAL_REVIEW_TARGET["issue"]
+            and issue.get("state") == "open" and "pull_request" not in issue
+            and isinstance(issue.get("body"), str), "technical-review canonical issue unavailable")
+    branches = {ref: api(f"/repos/{repo}/branches/{ref}") for ref in ("main", "develop")}
+    require(all(isinstance(branch, dict) and branch.get("name") == ref and branch.get("protected") is True
+                and isinstance(branch.get("commit"), dict)
+                and isinstance(branch["commit"]["sha"], str) and SHA_RE.fullmatch(branch["commit"]["sha"])
+                for ref, branch in branches.items()) and branches["develop"]["commit"]["sha"] == base,
+            "technical-review protected tips differ")
+    # GitHub treats neutral as passing for a required check. Never publish even
+    # neutral for this route if the legacy check becomes required.
+    classic = branches["develop"].get("protection")
+    require(isinstance(classic, dict) and classic.get("enabled") is False
+            and isinstance(classic.get("required_status_checks"), dict)
+            and classic["required_status_checks"].get("contexts") == []
+            and classic.get("required_status_checks", {}).get("checks") == [],
+            "technical-review classic protection changed or unavailable")
+    rules = api(f"/repos/{repo}/rules/branches/develop")
+    require(isinstance(rules, list) and all(isinstance(row, dict) for row in rules)
+            and {"pull_request", "non_fast_forward", "deletion"} <= {row.get("type") for row in rules},
+            "technical-review required branch protections unavailable")
+    status_rules = [row["parameters"]["required_status_checks"] for row in rules
+                    if row.get("type") == "required_status_checks"]
+    require(status_rules == [[{"context": "Delivery V2 gate", "integration_id": 15368}]],
+            "technical-review required checks changed or legacy check is required")
+    associated = paged(repo, f"commits/{head}/pulls")
+    require(all(isinstance(row.get("head"), dict) for row in associated),
+            "technical-review shared HEAD inventory malformed")
+    shared = [row for row in associated
+              if row.get("state") == "open" and row["head"].get("sha") == head]
+    require(len(shared) == 1 and shared[0].get("number") == number,
+            "technical-review HEAD shared by another open PR or missing")
+    preview = checked_preview(repo, pr.get("merge_commit_sha"), base, head)
+    return {
+        "repository": repo, "pull_request": number, "issue": issue["number"],
+        "base_ref": pr["base"]["ref"], "base_sha": base, "head_sha": head,
+        "head_ref": pr["head"]["ref"], "default_sha": branches["main"]["commit"]["sha"],
+        "merge_preview_sha": preview["sha"], "merge_preview_tree_sha": preview["tree_sha"],
+        "issue_sha256": digest(issue["body"].encode()), "rules_sha256": digest(canonical(rules)),
+    }
+
+
+def _technical_regular_files(repo: str, ref: str, paths: set[str]) -> dict:
+    commit = api(f"/repos/{repo}/git/commits/{ref}")
+    require(isinstance(commit, dict) and commit.get("sha") == ref
+            and isinstance(commit.get("tree"), dict)
+            and isinstance(commit["tree"].get("sha"), str) and SHA_RE.fullmatch(commit["tree"]["sha"]),
+            "technical-review authority commit differs")
+    tree_sha = commit["tree"]["sha"]
+    tree = api(f"/repos/{repo}/git/trees/{tree_sha}?recursive=1")
+    require(isinstance(tree, dict) and tree.get("sha") == tree_sha and tree.get("truncated") is False
+            and isinstance(tree.get("tree"), list), "technical-review authority tree incomplete")
+    result = {}
+    for entry in tree["tree"]:
+        require(isinstance(entry, dict) and isinstance(entry.get("path"), str),
+                "technical-review authority tree malformed")
+        name = entry["path"]
+        if name in paths:
+            require(name not in result and entry.get("type") == "blob"
+                    and entry.get("mode") in ("100644", "100755")
+                    and isinstance(entry.get("sha"), str) and SHA_RE.fullmatch(entry["sha"]),
+                    "technical-review authority member not regular: " + name)
+            result[name] = entry["sha"]
+    require(set(result) == paths, "technical-review authority member missing")
+    return result
+
+
+def technical_review_route(repo: str, number: int, base: str, head: str) -> dict | None:
+    """Return authority for one reviewed target, never an approval or certificate."""
+    if (repo, number) != (TECHNICAL_REVIEW_TARGET["repository"],
+                          TECHNICAL_REVIEW_TARGET["pull_request"]):
+        return None  # Other deliveries retain the original legacy path.
+    require(type(number) is int and all(isinstance(s, str) and SHA_RE.fullmatch(s)
+                for s in (base, head)), "invalid technical-review exact SHA")
+    # The candidate is never the authority, even if it carries the option.
+    base_text, _ = file_at(repo, POLICY_PATH, base)
+    policy = strict_json(base_text)
+    if TECHNICAL_REVIEW_OPTION not in policy:
+        return None  # No activation before protected-base installation.
+    validate_policy(policy)
+    snapshot = _technical_review_snapshot(repo, number, base, head)
+    trusted, policy_sha = trusted_policy(repo, base, snapshot["default_sha"])
+    require(trusted == policy, "technical-review trusted policy changed")
+    # Reuse all existing trust inventories. Inspect local trusted checkout, base,
+    # default and candidate bytes; no candidate path participates in authority.
+    from verify_session_review import TRUSTED_PATHS
+    from session_review_evidence_transport import TRUSTED_BINDER_PATHS
+    from session_review_release import TRUSTED_ROUTING
+    from session_review_evidence import CI_WORKFLOWS
+    paths = set(TRUSTED_PATHS) | set(TRUSTED_BINDER_PATHS) | set(TRUSTED_ROUTING)
+    paths.update(certificate.TRUSTED_PATHS)
+    paths.update(CI_WORKFLOWS.values())
+    paths.update({
+        "docs/adr/0019-operator-attested-session-review.md",
+        "scripts/ci-gate.mjs", "scripts/ci-gate.test.mjs", "scripts/ci-classifier.mjs",
+        "scripts/ci-repository-risk-policy.mjs", "scripts/ci-risk-policy.json",
+        "scripts/ci-risk-profile.mjs",
+    })
+    local_hashes = {}
+    for name in sorted(paths):
+        local = ROOT / name
+        require(local.is_file() and local.resolve() == local,
+                "technical-review local authority member not regular: " + name)
+        local_hashes[name] = git_sha(local.read_bytes())
+    for ref in (base, snapshot["default_sha"], head):
+        require(_technical_regular_files(repo, ref, paths) == local_hashes,
+                "technical-review authority differs from local trusted Git bytes")
+        latest_policy, latest_policy_sha = file_at(repo, POLICY_PATH, ref)
+        require(latest_policy == base_text and latest_policy_sha == policy_sha,
+                "technical-review exact policy bytes differ")
+    require(_technical_review_snapshot(repo, number, base, head) == snapshot,
+            "technical-review identity or protections changed during selection")
+    return {**snapshot, "policy_sha256": policy_sha,
+            "authorization": TECHNICAL_REVIEW_TARGET["authorization"]}
 
 
 def checked_preview(repo: str, sha: str, base: str, head: str) -> dict:
@@ -304,11 +442,24 @@ def main() -> int:
     parser.add_argument("--repo", required=True)
     parser.add_argument("--pr", type=int)
     parser.add_argument("--event", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--route-only", action="store_true")
+    parser.add_argument("--base")
+    parser.add_argument("--head")
     args = parser.parse_args()
     require(bool(args.pr) != bool(args.event), "provide exactly one PR selector")
     try:
         pr = args.pr if args.pr else validate_event(args.repo, args.event)
+        if args.route_only:
+            require(args.pr and not args.output and args.base and args.head,
+                    "route-only requires exact PR, base and HEAD")
+            route = technical_review_route(args.repo, pr, args.base, args.head)
+            if route is not None:
+                print("Technical review #327: legacy session not applicable; NO approval or certificate",
+                      file=sys.stderr)
+            print("technical-review-327" if route is not None else "legacy")
+            return 0
+        require(args.output and not args.base and not args.head, "packet output is required")
         packet = collect(args.repo, pr)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(canonical(packet) + b"\n")
