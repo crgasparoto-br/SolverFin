@@ -177,7 +177,7 @@ function renderFilters(
   availableCurrencies: readonly string[] = [],
 ): string {
   return `
-    <section class="panel report-filter-panel">
+    <details open class="panel report-filter-panel report-progressive-filter-panel"><summary class="report-filter-summary"><strong>Ajustar filtros</strong><span data-applied-report-filters></span></summary>
       <form class="report-filters cash-flow-filters" method="get" action="/relatorios">
         <input type="hidden" name="view" value="cash-flow">
         ${profileId ? `<input type="hidden" name="profileId" value="${escapeHtml(profileId)}">` : ""}
@@ -200,7 +200,7 @@ function renderFilters(
         ${renderButton({ label: "Atualizar projeção", type: "submit", className: "report-apply-button" })}
       </form>
       <p class="filter-hint">A data de referência compõe o saldo inicial; a série começa no dia seguinte.</p>
-    </section>
+    </details>
   `;
 }
 

@@ -56,7 +56,17 @@ describe("issue 611 reports analysis archetype", () => {
     assert.match(html, /tabindex="0" aria-label="Matriz de evolução em BRL"/);
     assert.doesNotMatch(html, /class="report-analysis-heading"/);
     assert.match(html, /Leitura do período - BRL/);
+    assert.match(
+      html,
+      /<details open class="panel report-filter-panel report-progressive-filter-panel"/,
+    );
+    assert.match(html, /<summary class="report-filter-summary"><strong>Ajustar filtros<\/strong>/);
     assert.match(html, /Resultado ao longo do tempo - USD/);
+    assert.equal(
+      (html.match(/Os valores representam o resultado de cada período na moeda indicada\./g) ?? [])
+        .length,
+      2,
+    );
     assert.match(html, /Pontos para revisar - USD/);
     assert.match(html, /Matriz por categoria - BRL/);
 
@@ -68,6 +78,9 @@ describe("issue 611 reports analysis archetype", () => {
     const highlights = firstBlock.indexOf('data-analysis-layer="highlights"');
     const detail = firstBlock.indexOf('data-analysis-layer="detail"');
     assert.ok(summary >= 0 && summary < visualization);
+    const result = firstBlock.indexOf(">Resultado</span>");
+    const income = firstBlock.indexOf(">Receitas</span>");
+    assert.ok(result >= 0 && income >= 0 && result < income);
     assert.ok(visualization < highlights);
     assert.ok(highlights < detail);
   });

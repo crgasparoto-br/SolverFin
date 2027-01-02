@@ -173,7 +173,11 @@ export function renderResultTrend(
   const layoutClass = layout === "grid" ? " report-trend-grid" : "";
   const layoutStyle =
     layout === "grid" ? ` style="--report-trend-columns:${Math.min(points.length || 1, 12)}"` : "";
-  return `<ol class="report-trend${layoutClass}" data-trend-layout="${layout}"${layoutStyle} tabindex="0" aria-label="${renderText(ariaLabel)}">${points
+  const legendHtml =
+    layout === "grid"
+      ? `<p class="report-visual-legend">Os valores representam o resultado de cada período na moeda indicada. As barras mostram a magnitude relativa; o sinal e o valor identificam ganhos e perdas.</p>`
+      : "";
+  return `${legendHtml}<ol class="report-trend${layoutClass}" data-trend-layout="${layout}"${layoutStyle} tabindex="0" aria-label="${renderText(ariaLabel)}">${points
     .map((point) => {
       const scale =
         point.amountMinor === 0

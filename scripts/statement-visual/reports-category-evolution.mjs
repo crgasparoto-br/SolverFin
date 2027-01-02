@@ -50,7 +50,10 @@ try {
   report.negativeControl = await validateClippedCategoryNegativeControl(browser.cdp);
   report.viewportNegativeControl = await validateReportViewportNegativeControl(browser.cdp);
   report.cashFlow = await validateCashFlow(browser.cdp, extraContext);
-  report.mobileStates = await validateMobileStates(browser.cdp, extraContext);
+  report.mobileStates = await validateMobileStates(browser.cdp, {
+    ...extraContext,
+    month: seeded.month,
+  });
 } catch (error) {
   failures.push({ message: "Reports visual validation crashed", details: serializeError(error) });
 } finally {
@@ -319,10 +322,11 @@ async function validateEmptyState(cdp) {
     "reports empty",
   );
   await waitForState(cdp, "empty");
-  const measurements = await evaluate(cdp, measurementExpression());
+  const measurements = await evaluate(cdp, measurementExpression(".report-analysis-state"));
   await screenshot(cdp, join(outputDir, "reports-category-evolution-empty.png"));
   screenshots.push("reports-category-evolution-empty.png");
 
+  check(measurements.pageFitsViewport, "Desktop empty state overflows viewport", measurements);
   check(measurements.state === "empty", "Reports empty state was not rendered", measurements);
   check(measurements.rowHeaders >= 3, "Reports empty state lost its principal rows", measurements);
   check(
@@ -342,10 +346,11 @@ async function validateFilterError(cdp) {
     "reports filter error",
   );
   await waitForState(cdp, "filter-error");
-  const measurements = await evaluate(cdp, measurementExpression());
+  const measurements = await evaluate(cdp, measurementExpression(".report-analysis-state"));
   await screenshot(cdp, join(outputDir, "reports-category-evolution-filter-error.png"));
   screenshots.push("reports-category-evolution-filter-error.png");
 
+  check(measurements.pageFitsViewport, "Desktop filter error overflows viewport", measurements);
   check(
     measurements.intervalValue === "quarterly",
     "Invalid interval was not preserved",
@@ -408,7 +413,7 @@ async function validateClippedCategoryNegativeControl(cdp) {
   return checkClip;
 }
 
-function measurementExpression() {
+function measurementExpression(listSelector = ".currency-report-list") {
   return `(() => {
     const scroller = document.querySelector('.evolution-table-scroll');
     const table = document.querySelector('.evolution-table');
@@ -418,7 +423,7 @@ function measurementExpression() {
     const action = form?.querySelector('button[type="submit"]');
     const style = form ? getComputedStyle(form) : null;
     const text = document.body.textContent || '';
-    const pageViewport = ${reportPageViewportExpression()};
+    const pageViewport = ${reportPageViewportExpression(listSelector)};
     return {
       state: document.querySelector('[data-report-state]')?.getAttribute('data-report-state') || '',
       viewportWidth: window.innerWidth,

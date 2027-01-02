@@ -67,11 +67,48 @@ export function trendMoneyTextFitExpression() {
   })()`;
 }
 
+/** Monetary text must fit its own daily-table cell with readable inter-column spacing. */
+export function cashFlowTableMoneyFitExpression() {
+  return `(() => {
+    const tables = Array.from(document.querySelectorAll('.cash-flow-block .cash-flow-table'));
+    let checked = 0;
+    const violations = [];
+    for (const [tableIndex, table] of tables.entries()) {
+      const rows = Array.from(table.querySelectorAll('tbody tr.cash-flow-day-row'));
+      if (!rows.length) { violations.push({ tableIndex, reason: 'no daily rows' }); continue; }
+      for (const [rowIndex, row] of rows.entries()) {
+        for (const columnIndex of [1, 2]) {
+          const cell = row.children[columnIndex];
+          const value = cell?.querySelector('.sf-money-value');
+          if (!value) { violations.push({ tableIndex, rowIndex, columnIndex, reason: 'missing money' }); continue; }
+          checked += 1;
+          const bounds = cell.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(value);
+          const textRects = Array.from(range.getClientRects());
+          if (!textRects.length || textRects.some((rect) => rect.width <= 0 || rect.left < bounds.left + 7 || rect.right > bounds.right - 7)) {
+            violations.push({ tableIndex, rowIndex, columnIndex, cellLeft: bounds.left, cellRight: bounds.right,
+              textRects: textRects.map((rect) => ({ left: rect.left, right: rect.right })) });
+          }
+        }
+      }
+    }
+    return { fits: tables.length > 0 && checked > 0 && violations.length === 0, checked, violations };
+  })()`;
+}
+
 /** Selected filter text fits the *visible native field*, not just its page boundary. */
 export function reportSelectedFilterFitExpression(selector) {
   return `(() => {
     const form = document.querySelector(${JSON.stringify(selector)});
     if (!form) return { fits: false, reason: 'missing filter form', controls: [] };
+    const details = form.closest('details.report-progressive-filter-panel');
+    const trigger = details?.querySelector('summary');
+    const wasClosed = Boolean(details && !details.open);
+    const triggerVisible = !wasClosed || (trigger && trigger.getBoundingClientRect().height > 0 &&
+      getComputedStyle(trigger).visibility === 'visible');
+    if (wasClosed) trigger?.click();
+    const opened = !wasClosed || details.open;
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     const controls = Array.from(form.querySelectorAll('input:not([type="hidden"]), select')).map((node) => {
@@ -92,7 +129,10 @@ export function reportSelectedFilterFitExpression(selector) {
       return { name: node.name, label, width: rect.width, labelWidth, available,
         fits: Boolean(label) && rect.width > 0 && labelWidth <= available + 1 };
     });
-    return { fits: controls.length > 0 && controls.every((control) => control.fits),
-      controls, columns: getComputedStyle(form).gridTemplateColumns.split(' ').filter(Boolean).length };
+    const columns = getComputedStyle(form).gridTemplateColumns.split(' ').filter(Boolean).length;
+    if (wasClosed && details.open) trigger.click();
+    const restored = !wasClosed || !details.open;
+    return { fits: Boolean(triggerVisible && opened && restored && controls.length > 0 && controls.every((control) => control.fits)),
+      controls, columns, disclosure: { wasClosed, triggerVisible: Boolean(triggerVisible), opened, restored } };
   })()`;
 }
