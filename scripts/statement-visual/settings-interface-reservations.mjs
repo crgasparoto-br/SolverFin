@@ -5,6 +5,7 @@ import { join } from "node:path";
 
 import { evaluate, launchChrome, navigate, screenshot, setViewport, sleep } from "./cdp.mjs";
 import { loginExpression } from "./fixtures.mjs";
+import { dialogReflowExpression } from "./settings-interface-probes.mjs";
 
 const baseUrl = process.env.SOLVERFIN_WEB_URL ?? "http://127.0.0.1:5173";
 const outputDir = process.env.STATEMENT_VISUAL_OUTPUT ?? "artifacts/statement-visual";
@@ -18,9 +19,17 @@ if (!chromePath) {
 await mkdir(outputDir, { recursive: true });
 
 const mutationCoverage = await validateMutationSectionPreservation();
-const profilesNormal = await captureProfilesTextScale("profiles-mobile-baseline", false);
-const profilesZoom = await captureProfilesTextScale("profiles-mobile-zoom-200", true);
+const profilesNormal = await captureSettingsTextScale("profiles-mobile-baseline", false);
+const profilesZoom = await captureSettingsTextScale("profiles-mobile-zoom-200", true);
 const profilesZoomEvidence = await compareScreenshots(profilesNormal, profilesZoom);
+const profilesSmallZoom = await captureSettingsTextScale("profiles-320-zoom-200", true, 320, 740);
+const rulesSmallZoom = await captureSettingsTextScale(
+  "rules-320-zoom-200",
+  true,
+  320,
+  740,
+  "rules",
+);
 
 check(
   profilesZoomEvidence.available,
@@ -42,6 +51,8 @@ const report = {
   profilesNormal,
   profilesZoom,
   profilesZoomEvidence,
+  profilesSmallZoom,
+  rulesSmallZoom,
 };
 
 await writeFile(
@@ -238,19 +249,21 @@ async function submitAndAssertReload(
   );
 }
 
-async function captureProfilesTextScale(name, zoom) {
+async function captureSettingsTextScale(
+  name,
+  zoom,
+  width = 390,
+  height = 844,
+  section = "profiles",
+) {
   let browser;
   try {
     browser = await launchChrome({ baseUrl, chromePath });
     browserVersion = browser.version;
-    await setViewport(browser.cdp, 390, 844);
+    await setViewport(browser.cdp, width, height);
     await login(browser.cdp, name);
-    await navigateWithRetry(
-      browser.cdp,
-      `${baseUrl}/configuracoes?section=profiles`,
-      "mutation-profiles",
-    );
-    await waitForSettings(browser.cdp, "profiles");
+    await navigateWithRetry(browser.cdp, `${baseUrl}/configuracoes?section=${section}`, name);
+    await waitForSettings(browser.cdp, section);
 
     const beforePx = await evaluate(
       browser.cdp,
@@ -265,27 +278,27 @@ async function captureProfilesTextScale(name, zoom) {
       "parseFloat(getComputedStyle(document.documentElement).fontSize)",
     );
 
+    const dialogId = section === "profiles" ? "new-profile-dialog" : "new-automation-rule-dialog";
     await evaluate(
       browser.cdp,
-      `document.querySelector('[data-open-dialog="new-profile-dialog"]')?.click()`,
+      `document.querySelector('[data-open-dialog="${dialogId}"]')?.click()`,
     );
-    await waitForExpression(
-      browser.cdp,
-      "Boolean(document.querySelector('#new-profile-dialog[open]'))",
-    );
+    await waitForExpression(browser.cdp, `Boolean(document.querySelector('#${dialogId}[open]'))`);
 
     const measurements = await evaluate(
       browser.cdp,
       `(() => {
-        const dialog = document.querySelector('#new-profile-dialog[open]');
+        const dialog = document.querySelector('#${dialogId}[open]');
         const rect = dialog?.getBoundingClientRect();
+        const dialogReflow = ${dialogReflowExpression()};
         return {
           search: window.location.search,
           rootFontSizePx: parseFloat(getComputedStyle(document.documentElement).fontSize),
-          noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
+          dialogReflow,
+          noHorizontalOverflow: dialogReflow.passed && document.documentElement.scrollWidth <= window.innerWidth + 1,
           dialogInsideViewport: Boolean(rect && rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight),
-          headingVisible: document.querySelector('#profiles-section-title')?.textContent?.trim() === 'Perfis financeiros',
-          profileItems: document.querySelectorAll('.profile-item').length,
+          headingVisible: document.querySelector('#${section}-section-title')?.textContent?.trim() === ${JSON.stringify(section === "profiles" ? "Perfis financeiros" : "Regras automáticas")},
+          profileItems: document.querySelectorAll('${section === "profiles" ? ".profile-item" : ".rule-item"}').length,
         };
       })()`,
     );
@@ -301,14 +314,15 @@ async function captureProfilesTextScale(name, zoom) {
     };
 
     check(
-      measurements.search === "?section=profiles",
-      `${name}: seção de perfis não foi preservada`,
+      measurements.search === `?section=${section}`,
+      `${name}: seção de configurações não foi preservada`,
       measurements,
     );
     check(measurements.noHorizontalOverflow, `${name}: overflow horizontal`, measurements);
     check(measurements.dialogInsideViewport, `${name}: diálogo excede o viewport`, measurements);
     check(measurements.headingVisible, `${name}: título da seção ausente`, measurements);
-    check(measurements.profileItems > 0, `${name}: perfis preenchidos ausentes`, measurements);
+    if (section === "profiles")
+      check(measurements.profileItems > 0, `${name}: perfis preenchidos ausentes`, measurements);
     if (zoom) {
       check(
         textScale.ratio >= 1.95 && textScale.ratio <= 2.05,

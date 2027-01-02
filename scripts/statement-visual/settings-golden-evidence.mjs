@@ -32,7 +32,11 @@ export async function captureSettingsGoldenEvidence({
 
   const createError = await submitWithNetworkFailure(cdp);
   check(
-    createError.visible && createError.retryEnabled && createError.valuePreserved,
+    createError.visible &&
+      createError.retryEnabled &&
+      createError.valuePreserved &&
+      createError.feedbackInCapture &&
+      createError.retryInCapture,
     name + ": erro de criação não é recuperável ou perde dados",
     createError,
   );
@@ -63,7 +67,11 @@ export async function captureSettingsGoldenEvidence({
 
     const editError = await submitWithNetworkFailure(cdp);
     check(
-      editError.visible && editError.retryEnabled && editError.valuePreserved,
+      editError.visible &&
+        editError.retryEnabled &&
+        editError.valuePreserved &&
+        editError.feedbackInCapture &&
+        editError.retryInCapture,
       name + ": erro de edição não é recuperável ou perde dados",
       editError,
     );
@@ -89,11 +97,17 @@ export async function captureSettingsGoldenEvidence({
         'if (!existing || !replacement) throw Error("missing settings SSR state section");' +
         "existing.replaceWith(document.importNode(replacement, true));" +
         "const root = document.querySelector(selector);" +
-        'return { empty: Boolean(root.querySelector(".empty-state")), error: Boolean(root.querySelector(".load-error[role=alert]")), noOverflow: document.documentElement.scrollWidth <= innerWidth + 1, scrollWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth };' +
+        "const target = root.querySelector(" +
+        JSON.stringify(state === "empty" ? ".empty-state" : ".load-error[role=alert]") +
+        ");" +
+        'target?.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});' +
+        "const box = target?.getBoundingClientRect();" +
+        "const inCapture = Boolean(box && box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth);" +
+        'return { empty: Boolean(root.querySelector(".empty-state")), error: Boolean(root.querySelector(".load-error[role=alert]")), inCapture, noOverflow: document.documentElement.scrollWidth <= innerWidth + 1, scrollWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth };' +
         "})()",
     );
     check(
-      probe[state] === true && probe.noOverflow === true,
+      probe[state] === true && probe.noOverflow === true && probe.inCapture === true,
       name + ": estado SSR " + state + " não é responsivo ou está ausente",
       probe,
     );
@@ -127,7 +141,12 @@ async function submitWithNetworkFailure(cdp) {
       'if (form.querySelector("[data-form-status].error")?.textContent.includes("Falha de conexão")) break;' +
       "await new Promise((resolve) => setTimeout(resolve, 25));" +
       "}" +
-      'return { visible: Boolean(form.querySelector("[data-form-status].error")?.textContent.includes("Falha de conexão")), retryEnabled: form.querySelector("button[type=submit]")?.disabled === false, valuePreserved: name.value === label, liveRegion: form.querySelector("[data-form-status]")?.getAttribute("aria-live") };' +
+      'const feedback = form.querySelector("[data-form-status].error");' +
+      'const retry = form.querySelector("button[type=submit]");' +
+      'feedback?.scrollIntoView({block:"end",inline:"nearest",behavior:"instant"});' +
+      "const clip = dialog.getBoundingClientRect();" +
+      "const inCapture = el => { const r = el?.getBoundingClientRect(); return Boolean(r && r.width > 0 && r.height > 0 && r.left >= Math.max(0,clip.left)-1 && r.right <= Math.min(innerWidth,clip.right)+1 && r.top >= Math.max(0,clip.top)-1 && r.bottom <= Math.min(innerHeight,clip.bottom)+1); };" +
+      'return { visible: Boolean(feedback?.textContent.includes("Falha de conexão")), retryEnabled: retry?.disabled === false, valuePreserved: name.value === label, liveRegion: feedback?.getAttribute("aria-live"), feedbackInCapture: inCapture(feedback), retryInCapture: inCapture(retry) };' +
       "} finally { window.fetch = originalFetch; }" +
       "})()",
   );
